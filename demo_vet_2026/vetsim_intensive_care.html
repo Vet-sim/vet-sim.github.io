@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Интенсивная терапия: неотложные состояния | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ДЕМО-ШАПКА -->
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Интенсивная терапия</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+    <!-- КОНЕЦ ДЕМО-ШАПКИ -->
+
+    <div class="container">
+        <h1>🚑 Интенсивная терапия: неотложные состояния</h1>
+        <div class="sub">Шок, СЛР, критические пациенты и интенсивный мониторинг</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Клинический разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Собака 6 лет, внезапный коллапс на приёме. Пульс не определяется, дыхание отсутствует, слизистые цианотичные. Вы начинаете реанимацию. Что делаете в первую очередь?",
+    "options": [
+      "Немедленно начать компрессии грудной клетки 100–120/мин с минимальными перерывами",
+      "Сначала дождаться ЭКГ и только потом начать компрессии",
+      "Ввести адреналин до начала компрессий",
+      "Сначала интубировать, затем начать компрессии"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущее состояние — остановка сердца. По RECOVER 2024 базовый этап начинается с немедленных непрерывных компрессий грудной клетки: 100–120/мин, перерывы менее 10 секунд, вентиляция 10 вдохов/мин после интубации. Задержка компрессий ради ЭКГ или препаратов ухудшает прогноз.",
+    "redFlags": "Перерывы в компрессиях, гипервентиляция, неправильное положение рук, отсутствие мониторинга качества СЛР, поздняя дефибрилляция при ФЖ.",
+    "nextSteps": "BLS: компрессии и вентиляция. ALS: ЭКГ, дефибрилляция при ФЖ/ЖТ без пульса, адреналин по алгоритму, поиск обратимых причин (5H/5T).",
+    "differentials": "Обморок, эпилептический приступ, тяжёлая гипогликемия, шок, интоксикация.",
+    "source": "RECOVER 2024 CPR Guidelines",
+    "url": "https://recoverinitiative.org/2024-guidelines/"
+  },
+  {
+    "description": "Собака 4 года, сбита автомобилем. Бледные слизистые, тахикардия, слабый пульс, холодные конечности, СНК 4 с. Живот умеренно болезненный. Гематокрит 38%, что близко к норме.",
+    "options": [
+      "Геморрагический шок",
+      "Кардиогенный шок",
+      "Септический шок",
+      "Обструктивный шок"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — гиповолемический/геморрагический шок на фоне травмы. Бледность, тахикардия, слабый пульс, холодные конечности и удлинённое СНК указывают на нарушение перфузии. Нормальный гематокрит не исключает острую кровопотерю: он может оставаться нормальным за счёт гемодилюции и сокращения селезёнки.",
+    "redFlags": "Продолжающееся кровотечение, гипотензия, лактатацидоз, коагулопатия, скрытая кровопотеря в грудную или брюшную полость.",
+    "nextSteps": "Остановка кровотечения, две широкие венозные линии, кристаллоиды 10–15 мл/кг болюсом, препараты крови при продолжающейся кровопотере, POCUS/FAST, контроль лактата и давления.",
+    "differentials": "Кардиогенный шок, сепсис, обструктивный шок, травма спинного мозга, анафилаксия.",
+    "source": "Merck Veterinary Manual — Trauma in Emergency Medicine",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/specific-diagnostics-and-therapy/trauma-in-emergency-medicine-in-small-animals"
+  },
+  {
+    "description": "Собака 7 лет, не стерилизована. На фоне пиометры — лихорадка, тахикардия, гипотензия, олигурия, спутанность сознания. Лактат 6 ммоль/л, лейкоцитоз со сдвигом влево, тромбоцитопения.",
+    "options": [
+      "Септический шок",
+      "Анафилактический шок",
+      "Кардиогенный шок",
+      "Геморрагический шок"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — септический шок с полиорганной дисфункцией. Инфекционный очаг, лихорадка, гипотензия, олигурия, лактатацидоз и лейкоцитарный сдвиг соответствуют сепсису. Это распределительный шок, при котором нужны не только жидкости, но и контроль источника и вазопрессоры.",
+    "redFlags": "Септический шок, ДВС, ОРДС, острое повреждение почек, гипогликемия, смерть.",
+    "nextSteps": "Гемокультура, лактат, газы, коагулограмма, ранняя инфузия 20–30 мл/кг, антибиотики широкого спектра, вазопрессоры при гипотензии, экстренная хирургия источника.",
+    "differentials": "Анафилаксия, кардиогенный шок, тяжёлая гиповолемия, аддисонический криз.",
+    "source": "Merck Veterinary Manual — Sepsis and SIRS",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/sepsis-and-sirs-in-animals"
+  },
+  {
+    "description": "Собака 3 года, после укуса пчелы. Острое угнетение, отёк морды, рвота, крапивница, затруднённое дыхание, гипотензия. Слизистые гиперемированы, пульс слабый.",
+    "options": [
+      "Анафилаксия",
+      "Септический шок",
+      "Тепловой удар",
+      "Болезнь Аддисона"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — анафилактическая реакция I типа с распределительным шоком. Острое начало после контакта с аллергеном, отёк морды, крапивница, рвота, бронхоспазм и гипотензия типичны для анафилаксии. Адреналин — препарат первой линии, а не антигистаминные средства.",
+    "redFlags": "Обструкция дыхательных путей, бронхоспазм, гипотензия, коллапс, остановка сердца.",
+    "nextSteps": "Адреналин 0,01 мг/кг IM, кислород, инфузия, антигистаминные как вспомогательная терапия. При тяжёлой гипотензии — адреналин в виде инфузии под контролем АД.",
+    "differentials": "Сепсис, тепловой удар, аддисонический криз, вазовагальный обморок, отравление.",
+    "source": "Merck Veterinary Manual — Anaphylaxis",
+    "url": "https://www.merckvetmanual.com/integumentary-system/urticaria/urticaria-hives-wheals-in-animals"
+  },
+  {
+    "description": "Дог 8 лет. Непродуктивная рвота, гиперсаливация, резко увеличенный тимпанический живот. Тахикардия, слабый пульс, бледные слизистые, одышка.",
+    "options": [
+      "Заворот желудка (GDV)",
+      "Острый панкреатит",
+      "Пиометра",
+      "Перитонит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — желудочно-кишечная катастрофа с шоком. Непродуктивная рвота, тимпания, тахикардия и слабый пульс у крупной собаки — классическая картина GDV. Это не «просто вздутие»: нарушается венозный возврат и перфузия.",
+    "redFlags": "Шок, ишемия и некроз желудка, разрыв, аритмии, ДВС. Промедление резко повышает летальность.",
+    "nextSteps": "Стабилизация, декомпрессия желудка, обезболивание, инфузия, ЭКГ, экстренная лапаротомия с гастропексией.",
+    "differentials": "Расширение желудка без заворота, панкреатит, спленомегалия, перитонит.",
+    "source": "Merck Veterinary Manual — Gastric Dilation and Volvulus",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastric-dilation-and-volvulus-in-small-animals"
+  },
+  {
+    "description": "Кот 3 года, кастрирован. Беспокойство, частые попытки мочеиспускания без мочи, болезненный растянутый мочевой пузырь. Рвота, брадикардия, дегидратация. На ЭКГ — высокие зубцы T.",
+    "options": [
+      "Обструкция уретры с гиперкалиемией",
+      "Идиопатический цистит",
+      "Хроническая болезнь почек",
+      "Сахарный диабет"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — обструкция уретры с пост-ренальной азотемией и гиперкалиемией. Невозможность мочеиспускания, растянутый болезненный мочевой пузырь, рвота и брадикардия — урологическая экстренная помощь. Высокие зубцы T указывают на риск аритмии.",
+    "redFlags": "Гиперкалиемия, аритмия, отёк лёгких, уремия, смерть без декомпрессии.",
+    "nextSteps": "ЭКГ, калий, газы крови, кардиопротекция при тяжёлой гиперкалиемии, катетеризация и декомпрессия, инфузия без калия до коррекции.",
+    "differentials": "Цистит, уролитиаз без обструкции, нейрогенная дисфункция, новообразование.",
+    "source": "Merck Veterinary Manual — Urethral Obstruction",
+    "url": "https://www.merckvetmanual.com/urinary-system/urolithiasis-in-small-animals/urethral-obstruction-in-small-animals"
+  },
+  {
+    "description": "Собака 9 лет, ожирение. Полиурия, полидипсия, рвота, дегидратация, дыхание Куссмауля. В крови — гипергликемия, метаболический ацидоз, гипокалиемия. В моче — глюкоза и кетоны.",
+    "options": [
+      "Диабетический кетоацидоз",
+      "Гиперосмолярный синдром",
+      "Болезнь Аддисона",
+      "Хроническая болезнь почек"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — диабетический кетоацидоз. Гипергликемия, кетонурия, ацидоз, дегидратация и дыхание Куссмауля — неотложное состояние. Лечение начинается с регидратации и коррекции калия, а не с агрессивного введения инсулина.",
+    "redFlags": "Гипокалиемия, гипофосфатемия, отёк мозга, шок, тромбоз, почечная недостаточность.",
+    "nextSteps": "Газы, электролиты, кетоны, инфузия, инсулин короткого действия после стабилизации калия, мониторинг глюкозы и фосфора.",
+    "differentials": "Гиперосмолярный синдром, лактоацидоз, панкреатит, сепсис, отравление.",
+    "source": "Merck Veterinary Manual — Diabetes Mellitus",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-pancreas/diabetes-mellitus-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 4 года, стерилизована. Периодическая рвота, слабость, полиурия/полидипсия. В крови — гипонатриемия, гиперкалиемия, брадикардия, гипогликемия, азотемия. Симптомы усилились после стресса.",
+    "options": [
+      "Аддисонический криз",
+      "Хроническая болезнь почек",
+      "Септический шок",
+      "Гипотиреоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — гипоадренокортицизм с электролитными нарушениями. Гипонатриемия, гиперкалиемия, брадикардия, слабость и рвота, усиливающиеся после стресса, типичны для болезни Аддисона. Азотемия может быть преренальной.",
+    "redFlags": "Шок, аритмия, тяжёлая гипогликемия, гиповолемия, остановка сердца.",
+    "nextSteps": "Электролиты, глюкоза, АКТГ-стимуляция, инфузия 0,9% NaCl, глюкокортикоиды, при необходимости минералокортикоиды.",
+    "differentials": "ХБП, желудочно-кишечные потери, диуретики, гипоальдостеронизм, отравление.",
+    "source": "Merck Veterinary Manual — Addison Disease",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-adrenal-glands/addison-disease-hypoadrenocorticism-in-animals"
+  },
+  {
+    "description": "Собака 5 лет. Судороги продолжаются более 5 минут, сознание не восстанавливается. Температура 40,2 °C, тахикардия, гиперсаливация.",
+    "options": [
+      "Эпилептический статус",
+      "Кластерные приступы",
+      "Синкопе",
+      "Вестибулярный синдром"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — эпилептический статус: приступ длится более 5 минут или между приступами нет полного восстановления сознания. Это неотложное состояние, при котором важно быстро остановить судороги и предотвратить повреждение мозга.",
+    "redFlags": "Гипертермия, гипогликемия, гипоксия, отёк мозга, аспирация, рабдомиолиз.",
+    "nextSteps": "Защита дыхательных путей, кислород, бензодиазепин первой линии, затем леветирацетам или фенобарбитал по протоколу, контроль глюкозы, кальция, температуры.",
+    "differentials": "Кластерные приступы, синкопе, вестибулярный синдром, тремор, интоксикация.",
+    "source": "Merck Veterinary Manual — Emergency Anticonvulsants",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-nervous-system/anticonvulsants-for-emergency-treatment-of-seizures-in-dogs-and-cats"
+  },
+  {
+    "description": "Брахицефал 3 года. После прогулки в жаркий день — коллапс, температура 42,2 °C, гиперемия слизистых, тахикардия, тахипноэ, петехии. В крови — гемоконцентрация, тромбоцитопения, повышение креатинина и АЛТ.",
+    "options": [
+      "Тепловой удар",
+      "Септический шок",
+      "Эпилептический статус",
+      "Отравление"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — гипертермия с полиорганным повреждением. Температура выше 41 °C после тепловой нагрузки, коллапс, гиперемия, петехии и повреждение почек/печени типичны для теплового удара. Это не просто перегрев: развиваются ДВС, ОПП и отёк мозга.",
+    "redFlags": "ДВС, острое повреждение почек, печёночная недостаточность, отёк мозга, аритмии, смерть.",
+    "nextSteps": "Активное, но контролируемое охлаждение, инфузия, электролиты, коагулограмма, контроль диуреза, избегать переохлаждения и гипотензии.",
+    "differentials": "Сепсис, злокачественная гипертермия, отравление, эпилептический статус, гипертиреоз.",
+    "source": "Merck Veterinary Manual — Heatstroke",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/heatstroke-in-animals"
+  },
+  {
+    "description": "Собака 2 года, после ДТП. Одышка, парадоксальное движение грудной стенки, боль, крепитация рёбер. На рентгене — множественные переломы рёбер и участок западения грудной стенки.",
+    "options": [
+      "Флотирующая грудная клетка",
+      "Пневмоторакс",
+      "Диафрагмальная грыжа",
+      "Кардиогенный отёк лёгких"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — травма грудной клетки с флотирующим сегментом. Парадоксальное движение грудной стенки при множественных переломах рёбер указывает на flail chest. Основная опасность — гипоксемия, боль и сопутствующий пневмоторакс.",
+    "redFlags": "Гипоксемия, пневмоторакс, гемоторакс, лёгочные контузии, гиповентиляция, шок.",
+    "nextSteps": "Кислород, анальгезия, минимальная фиксация, POCUS/рентген, дренирование при пневмотораксе, при необходимости ИВЛ.",
+    "differentials": "Пневмоторакс, гемоторакс, диафрагмальная грыжа, контузия лёгких, перелом позвоночника.",
+    "source": "Merck Veterinary Manual — Trauma in Emergency Medicine",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/specific-diagnostics-and-therapy/trauma-in-emergency-medicine-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, первая гемотрансфузия. Через 10 минут — лихорадка, тахикардия, одышка, гипотензия, тёмная моча. Слизистые бледные, живот болезненный.",
+    "options": [
+      "Острая гемолитическая трансфузионная реакция",
+      "Аллергическая реакция",
+      "TRALI",
+      "Сепсис"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — острая гемолитическая трансфузионная реакция. Лихорадка, тахикардия, одышка, гипотензия и гемоглобинурия вскоре после начала transfusion типичны для несовместимости. Это неотложное состояние с риском ДВС и шока.",
+    "redFlags": "Шок, ДВС, острая почечная недостаточность, гемолиз, остановка сердца.",
+    "nextSteps": "Немедленно остановить transfusion, сохранить доступ, инфузия, мониторинг, диурез, повторный кросс-матч, при необходимости препараты крови и поддержка.",
+    "differentials": "Аллергическая реакция, TRALI, сепсис, перегрузка объёмом, гемолиз другой этиологии.",
+    "source": "Merck Veterinary Manual — Blood Transfusions",
+    "url": "https://www.merckvetmanual.com/circulatory-system/blood-groups-and-blood-transfusions-in-dogs-and-cats/blood-transfusions-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 11 лет, кавалер. Одышка, кашель, цианоз, холодные конечности, гипотензия, глухие тоны, влажные хрипы. На рентгене — кардиомегалия и отёк лёгких.",
+    "options": [
+      "Кардиогенный шок",
+      "Гиповолемический шок",
+      "Септический шок",
+      "Обструктивный шок"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — кардиогенный шок на фоне декомпенсированной сердечной недостаточности. Гипотензия, холодные конечности, глухие тоны, отёк лёгких и кардиомегалия указывают на насосную недостаточность. Быстрый болюс жидкости может ухудшить отёк лёгких.",
+    "redFlags": "Отёк лёгких, аритмия, гипоксия, тампонада, остановка сердца.",
+    "nextSteps": "Кислород, минимальный стресс, диуретики, инотропы/вазодилататоры по показаниям, ЭхоКГ, мониторинг давления и диуреза.",
+    "differentials": "Гиповолемия, сепсис, тампонада, ТЭЛА, пневмоторакс.",
+    "source": "Merck Veterinary Manual — Heart Failure",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heart-failure-in-dogs-and-cats/heart-failure-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 6 лет, тяжёлая пневмония. На кислороде сохраняется гипоксемия, ЧД 50/мин, работа дыхания резко повышена. На рентгене — двусторонние инфильтраты. PaO2/FiO2 низкий, отёк лёгких кардиогенного генеза исключён.",
+    "options": [
+      "ОРДС",
+      "Кардиогенный отёк лёгких",
+      "Пневмоторакс",
+      "Лёгочная контузия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — острый респираторный дистресс-синдром. Рефрактерная гипоксемия, двусторонние инфильтраты, повышенная работа дыхания и отсутствие кардиогенной причины соответствуют ОРДС. Пациенту может потребоваться ИВЛ.",
+    "redFlags": "Рефрактерная гипоксемия, гиперкапния, утомление дыхательной мускулатуры, остановка дыхания.",
+    "nextSteps": "Кислород, лечение причины, щадящая инфузия, оценка необходимости ИВЛ, lung-protective вентиляция, мониторинг газов крови.",
+    "differentials": "Кардиогенный отёк, пневмония, пневмоторакс, контузия лёгких, ТЭЛА.",
+    "source": "Merck Veterinary Manual — Monitoring the Critically Ill",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/monitoring-the-critically-ill-small-animal/monitoring-the-critically-ill-small-animal-using-the-rule-of-20"
+  },
+  {
+    "description": "Щенок 4 мес., не вакцинирован. Профузная кровавая диарея, рвота, вялость, гипотермия, гипогликемия, тахикардия, слабый пульс.",
+    "options": [
+      "Парвовирусный энтерит с сепсисом",
+      "Простой гастроэнтерит",
+      "Панкреатит",
+      "Инородное тело"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — тяжёлый геморрагический энтерит с системной воспалительной реакцией. У невакцинированного щенка кровавая диарея, рвота, гипотермия и гипогликемия указывают на парвовирус. Это критический пациент, а не амбулаторный случай.",
+    "redFlags": "Шок, сепсис, гипогликемия, гипотермия, инвагинация, ДВС.",
+    "nextSteps": "Изоляция, экспресс-тест, глюкоза, электролиты, инфузия, противорвотные, антибиотики при сепсисе, раннее питание.",
+    "differentials": "Геморрагический гастроэнтерит, инородное тело, панкреатит, токсикоз, инфекционный гепатит.",
+    "source": "Merck Veterinary Manual — Disorders of the Stomach and Intestines",
+    "url": "https://www.merckvetmanual.com/dog-owners/digestive-disorders-of-dogs/disorders-of-the-stomach-and-intestines-in-dogs"
+  },
+  {
+    "description": "Миттельшнауцер 7 лет. Острая рвота, анорексия, сильная боль в передней части живота, лихорадка, гипокальциемия, гипотензия. На УЗИ — отёк поджелудочной железы и перипанкреатический выпот.",
+    "options": [
+      "Тяжёлый острый панкреатит",
+      "Гастроэнтерит",
+      "GDV",
+      "Пиометра"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — тяжёлый острый панкреатит с системными осложнениями. Рвота, боль в переднем отделе живота, лихорадка, гипокальциемия и УЗИ-картина панкреатита указывают на тяжёлое течение. Гипокальциемия — маркер неблагоприятного прогноза.",
+    "redFlags": "Шок, ДВС, ОРДС, гипокальциемия, некроз поджелудочной железы, полиорганная недостаточность.",
+    "nextSteps": "Инфузия, анальгезия, противорвотные, коррекция кальция, раннее энтеральное питание, мониторинг ОРДС и коагуляции.",
+    "differentials": "Гастроэнтерит, инородное тело, GDV, холангит, гиперадренокортицизм.",
+    "source": "Merck Veterinary Manual — Pancreatitis",
+    "url": "https://www.merckvetmanual.com/digestive-system/the-exocrine-pancreas/pancreatitis-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 7 лет, не стерилизована. Гнойные выделения из влагалища, лихорадка, рвота, полиурия/полидипсия, увеличение живота. Гипотензия, тахикардия, лейкоцитоз. На УЗИ — расширенная матка с жидкостью.",
+    "options": [
+      "Пиометра с сепсисом",
+      "Метрит",
+      "Вагинит",
+      "Беременность"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — гнойное воспаление матки с системной воспалительной реакцией. У нестерилизованной собаки через 1–2 месяца после течки лихорадка, гнойные выделения, полиурия/полидипсия и расширенная матка указывают на пиометру. Гипотензия — признак сепсиса.",
+    "redFlags": "Септический шок, разрыв матки, перитонит, дегидратация, почечная дисфункция.",
+    "nextSteps": "Стабилизация, антибиотики, инфузия, экстренная овариогистерэктомия, мониторинг лактата и давления.",
+    "differentials": "Метрит, вагинит, мукометра, беременность, новообразование матки.",
+    "source": "Merck Veterinary Manual — Pyometra",
+    "url": "https://www.merckvetmanual.com/reproductive-system/reproductive-diseases-of-the-female-small-animal/cystic-endometrial-hyperplasia-pyometra-complex-in-small-animals"
+  },
+  {
+    "description": "Собака 6 лет. Острая слабость, бледность с желтушным оттенком, тахикардия, одышка, тёмная моча. В крови — анемия с ретикулоцитозом, сфероциты, положительная макроагглютинация.",
+    "options": [
+      "Иммуноопосредованная гемолитическая анемия",
+      "Геморрагический шок",
+      "Бабезиоз",
+      "Печёночная недостаточность"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — регенеративная гемолитическая анемия. Бледность, желтуха, билирубинурия, сфероциты и агглютинация типичны для ИМГА. Тяжёлая анемия может требовать трансфузии, но главная опасность — ДВС и тромбоэмболия.",
+    "redFlags": "ДВС, тромбоэмболия, гипоксия, шок, необходимость трансфузии.",
+    "nextSteps": "ОАК с ретикулоцитами, мазок, saline agglutination, Coombs, группа крови и кросс-матч, иммуносупрессия, антитромботическая профилактика.",
+    "differentials": "Бабезиоз, гемоплазмоз, кровопотеря, токсическое поражение, наследственная анемия.",
+    "source": "Merck Veterinary Manual — Regenerative Anemias",
+    "url": "https://www.merckvetmanual.com/circulatory-system/anemia/regenerative-anemias-in-animals"
+  },
+  {
+    "description": "Собака 3 года. После отравления родентицидом — носовое кровотечение, мелена, бледность, тахикардия. В коагулограмме — резко удлинённое протромбиновое время.",
+    "options": [
+      "Отравление антикоагулянтным родентицидом",
+      "ИМГА",
+      "Тромбоцитопения",
+      "Гемофилия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — вторичная коагулопатия с кровотечением. Носовое кровотечение, мелена, бледность и удлинённое ПВ после контакта с родентицидом типичны для антикоагулянтного отравления. Это не тромбоцитопения: число тромбоцитов может быть нормальным.",
+    "redFlags": "Кровотечение в жизненно важные органы, гиповолемический шок, анемия, дыхательная недостаточность.",
+    "nextSteps": "Остановка кровотечения, витамин K1, свежезамороженная плазма при тяжёлом кровотечении, мониторинг ПВ, избегать внутримышечных инъекций.",
+    "differentials": "ИМГА, тромбоцитопения, гемофилия, болезнь Виллебранда, травма.",
+    "source": "Merck Veterinary Manual — Coagulation Disorders",
+    "url": "https://www.merckvetmanual.com/circulatory-system/coagulation-disorders/coagulation-disorders-in-animals"
+  },
+  {
+    "description": "Собака после обширной операции. Тахикардия, тахипноэ, артериальная гипертензия, напряжённый живот, гримаса боли, отказ от еды. Температура нормальная, лактат слегка повышен.",
+    "options": [
+      "Острая послеоперационная боль",
+      "Септический шок",
+      "Гиповолемический шок",
+      "Злокачественная гипертермия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — острая ноцицептивная боль. Тахикардия, тахипноэ, гипертензия, напряжённый живот и характерная гримаса при нормальной температуре и отсутствии явного шока указывают на боль. Недооценка боли замедляет восстановление и повышает риск осложнений.",
+    "redFlags": "Неконтролируемая боль, гиповентиляция на фоне опиоидов, задержка мочи, послеоперационное кровотечение.",
+    "nextSteps": "Мультимодальная анальгезия, оценка боли по шкале, контроль витальных функций, при необходимости — эпидуральная/регионарная анальгезия.",
+    "differentials": "Сепсис, гиповолемия, послеоперационное кровотечение, злокачественная гипертермия, тревога.",
+    "source": "Merck Veterinary Manual — Monitoring the Critically Ill",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/monitoring-the-critically-ill-small-animal/monitoring-the-critically-ill-small-animal-using-the-rule-of-20"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём ключевые признаки и дальнейшую тактику.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги и следующий диагностический шаг.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="index.html" style="color: #568A6B; text-decoration: none;">Главная</a> · 
+            <a href="universal.html" style="color: #568A6B; text-decoration: none;">Универсальное</a> · 
+            <a href="general.html" style="color: #568A6B; text-decoration: none;">Общепрофессиональный</a> · 
+            <a href="professional.html" style="color: #568A6B; text-decoration: none;">Профессиональный</a>
+        </p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="margin-top: 0.5rem; font-size: 0.7rem; color: #89A07B;">
+            💬 Для преподавателей: закрытое сообщество ВК (доступ по запросу)
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

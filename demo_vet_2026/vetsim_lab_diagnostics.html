@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Лабораторная диагностика: интерпретация анализов | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ДЕМО-ШАПКА -->
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Лабораторная диагностика</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+    <!-- КОНЕЦ ДЕМО-ШАПКИ -->
+
+    <div class="container">
+        <h1>🧪 Лабораторная диагностика: интерпретация анализов</h1>
+        <div class="sub">ОАК, биохимия, моча, цитология, гемостаз и газы крови</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Лабораторный разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Собака 5 лет. Слабость, бледность слизистых. PCV 22%, Hb 75 г/л. Абсолютное число ретикулоцитов — 15 000/мкл. В биохимии — азотемия, гипоальбуминемия.",
+    "options": [
+      "Нерегенеративная анемия",
+      "Регенеративная анемия",
+      "Полицитемия",
+      "Нормальный эритрограмм"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — анемия без адекватного регенераторного ответа. У собаки абсолютное число ретикулоцитов ниже 60 000/мкл, что соответствует нерегенеративной анемии. Это не «просто малокровие»: нужно искать хроническую болезнь почек, эндокринопатию, воспаление, поражение костного мозга или хроническую кровопотерю.",
+    "redFlags": "Прогрессирующее падение PCV, гипоксия, панцитопения, азотемия, кровотечение.",
+    "nextSteps": "Повторить ОАК с ретикулоцитами, оценить мазок, биохимию, анализ мочи, исключить ХБП и эндокринные болезни. При панцитопении — аспират костного мозга.",
+    "differentials": "ХБП, гипотиреоз, гиперадренокортицизм, анемия хронического воспаления, миелодисплазия.",
+    "source": "Merck Veterinary Manual — Assessment of Regeneration in Anemia",
+    "url": "https://www.merckvetmanual.com/multimedia/table/assessment-of-regeneration-in-anemia"
+  },
+  {
+    "description": "Собака 4 года. Острая слабость, желтушность слизистых, тёмная моча. PCV 18%, ретикулоциты 180 000/мкл, в мазке — сфероциты и макроагглютинация. В моче — билирубин.",
+    "options": [
+      "Иммуноопосредованная гемолитическая анемия",
+      "Нерегенеративная анемия",
+      "Железодефицитная анемия",
+      "Полицитемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — регенеративная гемолитическая анемия. Ретикулоцитоз, сфероциты, агглютинация и билирубинурия типичны для ИМГА. Важно подтвердить иммунную природу и исключить инфекции, которые могут давать сходную картину.",
+    "redFlags": "ДВС, тромбоэмболия, гипоксия, шок, необходимость трансфузии.",
+    "nextSteps": "Повторить saline agglutination, Coombs, мазок, группу крови и кросс-матч, коагулограмму. Иммуносупрессия и антитромботическая профилактика по показаниям.",
+    "differentials": "Бабезиоз, гемоплазмоз, токсическое поражение, наследственная анемия, кровопотеря.",
+    "source": "Merck Veterinary Manual — Regenerative Anemias",
+    "url": "https://www.merckvetmanual.com/circulatory-system/anemia/regenerative-anemias-in-animals"
+  },
+  {
+    "description": "Собака 6 лет. Кровоточивость не выражена, но в ОАК тромбоциты 40 000/мкл. На мазке видны крупные скопления тромбоцитов. Повторный анализ в цитратной крови — 180 000/мкл.",
+    "options": [
+      "Ложная тромбоцитопения из-за агрегации",
+      "Истинная тромбоцитопения",
+      "Тромбоцитоз",
+      "ДВС"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный феномен — псевдотромбоцитопения. Автоматический анализатор может неверно считать агрегированные тромбоциты, поэтому при отсутствии кровоточивости и наличии скоплений в мазке результат нужно перепроверить. Истинная тромбоцитопения требует оценки степени и риска кровотечения.",
+    "redFlags": "Активное кровотечение, тромбоциты ниже 20 000/мкл, ДВС, внутричерепное кровоизлияние.",
+    "nextSteps": "Оценить мазок вручную, повторить в цитратной крови, исключить clumping, при истинной тромбоцитопении — коагулограмма и поиск причины.",
+    "differentials": "Истинная иммунная тромбоцитопения, ДВС, инфекции, лекарства, миелопролиферативное заболевание.",
+    "source": "Merck Veterinary Manual — Clinical Hematology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-procedures-for-the-private-practice-laboratory/clinical-hematology"
+  },
+  {
+    "description": "Собака 5 лет. Плановое обследование. WBC 18 000/мкл, зрелые нейтрофилы повышены, лимфоциты снижены, эозинофилы снижены, моноциты слегка повышены. Животное получает преднизолон.",
+    "options": [
+      "Стресс-лейкограмма/эффект глюкокортикоидов",
+      "Острый бактериальный процесс",
+      "Лимфома",
+      "Панцитопения"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный паттерн — стресс-лейкограмма. Сочетание зрелой нейтрофилии, лимфопении, эозинопении и моноцитоза характерно для эффекта глюкокортикоидов или стресса. Важно сопоставить с клиникой и не лечить «анализ» без признаков инфекции.",
+    "redFlags": "Появление незрелых форм, токсическая зернистость, прогрессирующий лейкоцитоз, лихорадка.",
+    "nextSteps": "Оценить абсолютные значения, историю стероидов, признаки воспаления. При подозрении на инфекцию — посевы и визуализация.",
+    "differentials": "Острый воспалительный процесс, гемоконцентрация, лимфома, лейкоз.",
+    "source": "Merck Veterinary Manual — Leukogram Abnormalities",
+    "url": "https://www.merckvetmanual.com/circulatory-system/leukocyte-disorders/leukogram-abnormalities-in-animals"
+  },
+  {
+    "description": "Кошка 3 года. Лихорадка, вялость, гнойные выделения. WBC 26 000/мкл, нейтрофилия с палочкоядерным сдвигом 3 000/мкл, токсическая зернистость.",
+    "options": [
+      "Острое воспаление/инфекция с левым сдвигом",
+      "Стресс-лейкограмма",
+      "Эозинофильный синдром",
+      "Лимфопения"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — острый воспалительный ответ с левым сдвигом. Повышение палочкоядерных нейтрофилов и токсическая зернистость указывают на активный бактериальный процесс или тяжёлое воспаление. Это требует поиска источника, а не только symptomatic treatment.",
+    "redFlags": "Сепсис, гипотензия, дегенеративный сдвиг, токсические изменения, гипогликемия.",
+    "nextSteps": "Гемокультура, визуализация очага, биохимия, лактат. Антибиотики после забора культур, контроль источника.",
+    "differentials": "Сепсис, абсцесс, пиометра, пневмония, панкреатит, иммунная реакция.",
+    "source": "Merck Veterinary Manual — Leukogram Abnormalities",
+    "url": "https://www.merckvetmanual.com/circulatory-system/leukocyte-disorders/leukogram-abnormalities-in-animals"
+  },
+  {
+    "description": "Кошка 4 года. Зуд, кашель, периодическая рвота. В ОАК — эозинофилия 2 500/мкл. В кале — яйца паразитов не найдены.",
+    "options": [
+      "Эозинофильный воспалительный процесс",
+      "Бактериальный сепсис",
+      "Стресс-лейкограмма",
+      "Железодефицитная анемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный паттерн — эозинофилия. Она может отражать паразитарную инвазию, аллергическое заболевание, эозинофильный гастроэнтерит или гиперэозинофильный синдром. Отрицательный анализ кала не исключает паразитов.",
+    "redFlags": "Тяжёлая эозинофилия, поражение органов, гиперэозинофильный синдром, паразитарная инвазия.",
+    "nextSteps": "Повторить копрологию, оценить кожу и дыхательные пути, при необходимости — биопсия/БАЛ. Исключить лекарственную реакцию.",
+    "differentials": "Паразиты, атопия, астма, эозинофильный гастроэнтерит, гиперэозинофильный синдром.",
+    "source": "Merck Veterinary Manual — Leukogram Abnormalities",
+    "url": "https://www.merckvetmanual.com/circulatory-system/leukocyte-disorders/leukogram-abnormalities-in-animals"
+  },
+  {
+    "description": "Собака 2 года. Лихорадка, бледность, петехии. WBC 2 000/мкл, RBC 3,5 млн/мкл, тромбоциты 30 000/мкл. В мазке — незрелые клетки и токсические изменения.",
+    "options": [
+      "Панцитопения",
+      "Изолированная анемия",
+      "Лейкоцитоз",
+      "Тромбоцитоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — панцитопения. Снижение всех трёх ростков крови требует оценки костного мозга, инфекций, лекарств и сепсиса. Это не отдельный диагноз, а сигнал о системном или marrow-заболевании.",
+    "redFlags": "Сепсис, кровотечение, тяжёлая анемия, инфекция костного мозга, миелодисплазия.",
+    "nextSteps": "Повторить ОАК, мазок, ретикулоциты, тесты на FeLV/FIV, историю лекарств, аспират костного мозга.",
+    "differentials": "Парвовирус, FeLV, лекарственная миелосупрессия, миелодисплазия, лимфома костного мозга.",
+    "source": "Merck Veterinary Manual — Clinical Hematology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-procedures-for-the-private-practice-laboratory/clinical-hematology"
+  },
+  {
+    "description": "Собака 10 лет. Рвота, диарея, выраженная дегидратация. BUN 80 мг/дл, креатинин 3,5 мг/дл. Удельная плотность мочи 1,045, осадок нормальный. После инфузии показатели снизились.",
+    "options": [
+      "Преренальная азотемия",
+      "Ренальная азотемия",
+      "Постренальная азотемия",
+      "Нормальная функция почек"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — преренальная азотемия. Концентрированная моча и быстрый ответ на регидратацию указывают на снижение почечной перфузии, а не на паренхиматозное поражение. Важно не пропустить скрытую кровопотерю или сепсис.",
+    "redFlags": "Гиповолемия, шок, гипотензия, прогрессирующая азотемия, олигурия.",
+    "nextSteps": "Оценить гидратацию, электролиты, лактат, диурез. Провести пробу с жидкостной нагрузкой и повторить биохимию.",
+    "differentials": "Ренальная азотемия, постренальная обструкция, гипоадренокортицизм, сердечная недостаточность.",
+    "source": "Merck Veterinary Manual — Renal Dysfunction",
+    "url": "https://www.merckvetmanual.com/urinary-system/noninfectious-diseases-of-the-urinary-system-in-small-animals/renal-dysfunction-in-dogs-and-cats"
+  },
+  {
+    "description": "Кошка 12 лет. Похудание, полиурия/полидипсия, снижение аппетита. BUN 60 мг/дл, креатинин 4,0 мг/дл, USG 1,015. На УЗИ — уменьшенные почки с неровным контуром. Анемия нерегенеративная.",
+    "options": [
+      "Ренальная азотемия/хроническая болезнь почек",
+      "Преренальная азотемия",
+      "Постренальная азотемия",
+      "Острое повреждение почек"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — ренальная азотемия на фоне хронической болезни почек. Низкая USG, маленькие неровные почки и нерегенеративная анемия поддерживают ХБП. Острое повреждение почек чаще даёт сохранённый размер почек и более быстрое начало.",
+    "redFlags": "Гиперфосфатемия, гипертензия, протеинурия, анемия, уремический криз.",
+    "nextSteps": "IRIS-стадирование, UPC, давление, фосфор, калий, SDMA. Диета с ограничением фосфора, контроль протеинурии и анемии.",
+    "differentials": "ОПП, гипертиреоз, диабет, обструкция, новообразование.",
+    "source": "Merck Veterinary Manual — Renal Dysfunction",
+    "url": "https://www.merckvetmanual.com/urinary-system/noninfectious-diseases-of-the-urinary-system-in-small-animals/renal-dysfunction-in-dogs-and-cats"
+  },
+  {
+    "description": "Кот 3 года, кастрирован. Беспокойство, отсутствие мочи, болезненный растянутый мочевой пузырь. BUN и креатинин повышены, калий 8,2 ммоль/л. На ЭКГ — высокие зубцы T и брадикардия.",
+    "options": [
+      "Постренальная азотемия с гиперкалиемией",
+      "Преренальная азотемия",
+      "Хроническая болезнь почек",
+      "Сахарный диабет"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — постренальная азотемия вследствие обструкции уретры. Гиперкалиемия и характерные изменения ЭКГ указывают на опасное нарушение проводимости. Это урологическая и кардиологическая экстренная ситуация одновременно.",
+    "redFlags": "Гиперкалиемия, аритмия, отёк лёгких, уремия, остановка сердца.",
+    "nextSteps": "ЭКГ, калий, газы, кардиопротекция, декомпрессия мочевого пузыря, инфузия без калия до коррекции.",
+    "differentials": "Цистит, уролитиаз без обструкции, нейрогенная дисфункция, новообразование.",
+    "source": "Merck Veterinary Manual — Urethral Obstruction",
+    "url": "https://www.merckvetmanual.com/urinary-system/urolithiasis-in-small-animals/urethral-obstruction-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, самка. Частое мочеиспускание, болезненность. В моче — pH 7,5, лейкоциты 20–30 в поле зрения, бактерии, нитриты. Посев: E. coli 100 000 КОЕ/мл.",
+    "options": [
+      "Инфекция мочевыводящих путей",
+      "Гломерулонефрит",
+      "Уролитиаз без инфекции",
+      "Нормальный анализ мочи"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — бактериальная инфекция мочевыводящих путей. Пиурия, бактериурия и рост E. coli в диагностическом титре подтверждают ИМП. Посев с чувствительностью необходим для выбора антибиотика.",
+    "redFlags": "Пиелонефрит, сепсис, обструкция, резистентная инфекция, рецидив.",
+    "nextSteps": "Посев с антибиотикограммой, визуализация при пиелонефрите, адекватная гидратация, контроль через 5–7 дней.",
+    "differentials": "Цистит, уролитиаз, новообразование, стерильный цистит, контаминация.",
+    "source": "Merck Veterinary Manual — Urinalysis",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-procedures-for-the-private-practice-laboratory/urinalysis"
+  },
+  {
+    "description": "Собака 6 лет. Отёки, гипоальбуминемия, гиперхолестеринемия. UPC 2,5. В моче — нет крови и лейкоцитов, осадок неактивный. Артериальное давление повышено.",
+    "options": [
+      "Гломерулярная протеинурия",
+      "Преренальная протеинурия",
+      "Постренальная протеинурия",
+      "Нормальная протеинурия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — гломерулярная протеинурия. UPC выше 1,0 при неактивном осадке и гипоальбуминемии указывает на поражение клубочков. Норма UPC у собак — менее 0,5, у кошек — менее 0,4.",
+    "redFlags": "Тромбоэмболия, гипертензия, прогрессирующая ХБП, нефротический синдром.",
+    "nextSteps": "Повторить UPC, измерить давление, исключить инфекции, оценить функцию почек. При необходимости — биопсия почки.",
+    "differentials": "Преренальная протеинурия, постренальная, ортостатическая, контаминация.",
+    "source": "Merck Veterinary Manual — Urinalysis",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-procedures-for-the-private-practice-laboratory/urinalysis"
+  },
+  {
+    "description": "Кот 3 года. Олигурия, брадикардия, мышечная слабость. Калий 8,5 ммоль/л. На ЭКГ — высокие T, расширение QRS, отсутствие P.",
+    "options": [
+      "Тяжёлая гиперкалиемия",
+      "Гипокалиемия",
+      "Гипокальциемия",
+      "Метаболический алкалоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — тяжёлая гиперкалиемия с кардиотоксичностью. При калии выше 6,5 ммоль/л риск аритмии резко возрастает, а изменения ЭКГ требуют немедленной терапии. Причина может быть постренальной, эндокринной или ятрогенной.",
+    "redFlags": "Брадикардия, широкий QRS, отсутствие P, фибрилляция желудочков, остановка сердца.",
+    "nextSteps": "ЭКГ-мониторинг, кальция глюконат для кардиопротекции, инсулин с глюкозой, инфузия, устранение причины.",
+    "differentials": "Обструкция уретры, болезнь Аддисона, острая почечная недостаточность, гемолиз, передозировка калия.",
+    "source": "Merck Veterinary Manual — Hyperkalemia",
+    "url": "https://www.merckvetmanual.com/metabolic-disorders/disorders-of-potassium-metabolism/hyperkalemia-in-ruminants"
+  },
+  {
+    "description": "Собака 4 года. Слабость, рвота, брадикардия. Натрий 130 ммоль/л, калий 7,0 ммоль/л, глюкоза 55 мг/дл, азотемия. Соотношение Na/K снижено.",
+    "options": [
+      "Болезнь Аддисона",
+      "Хроническая болезнь почек",
+      "Сепсис",
+      "Гипотиреоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — гипоадренокортицизм с электролитными нарушениями. Гипонатриемия, гиперкалиемия, гипогликемия и снижение Na/K типичны для аддисонического криза. Азотемия часто преренальная.",
+    "redFlags": "Шок, аритмия, тяжёлая гипогликемия, гиповолемия, остановка сердца.",
+    "nextSteps": "АКТГ-стимуляция, электролиты, глюкоза, инфузия 0,9% NaCl, глюкокортикоиды, при необходимости минералокортикоиды.",
+    "differentials": "ХБП, желудочно-кишечные потери, диуретики, гипоальдостеронизм, отравление.",
+    "source": "Merck Veterinary Manual — Addison Disease",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-adrenal-glands/addison-disease-hypoadrenocorticism-in-animals"
+  },
+  {
+    "description": "Собака 8 лет. Судороги, слабость, голод. Глюкоза 35 мг/дл, инсулин повышен, кортизол в норме. При УЗИ — образование в поджелудочной железе.",
+    "options": [
+      "Инсулинома",
+      "Болезнь Аддисона",
+      "Печёночная недостаточность",
+      "Сепсис"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — гипогликемия с неадекватно высоким инсулином. Сочетание низкой глюкозы, высокого инсулина и нормального кортизола указывает на инсулинома. Это не просто «низкий сахар»: нужно исключить другие причины и найти опухоль.",
+    "redFlags": "Тяжёлая гипогликемия, судороги, кома, неврологический дефицит.",
+    "nextSteps": "Повторить глюкозу и инсулин, оценить кортизол, печёночные тесты, визуализация поджелудочной железы, хирургия.",
+    "differentials": "Аддисон, печёночная недостаточность, сепсис, передозировка инсулина, гликогенозы.",
+    "source": "Merck Veterinary Manual — Hypoglycemia",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-pancreas/hypoglycemia-in-animals"
+  },
+  {
+    "description": "Собака 9 лет. Вялость, полиурия/полидипсия, снижение аппетита. Кальций общий 14 мг/дл, фосфор нормальный. В ОАК — анемия, в биохимии — азотемия. Пальпируется увеличенный лимфоузел.",
+    "options": [
+      "Гиперкальциемия на фоне новообразования",
+      "Гипокальциемия",
+      "Болезнь Аддисона",
+      "Гиперфосфатемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — гиперкальциемия. У взрослой собаки с анемией, азотемией и увеличенным лимфоузелом нужно исключить лимфому, анальный мешок и другие опухоли, продуцирующие PTHrP. Гиперкальциемия может также вызывать полиурию и повреждение почек.",
+    "redFlags": "Тяжёлая гиперкальциемия, аритмия, ОПП, дегидратация, неврологические signs.",
+    "nextSteps": "Ионизированный кальций, ПТГ, PTHrP, визуализация, цитология лимфоузла, оценка почек.",
+    "differentials": "Лимфома, аденокарцинома анального мешка, болезнь Аддисона, ХБП, витамин D-токсикоз.",
+    "source": "Merck Veterinary Manual — Hypercalcemia",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-parathyroid-gland/hypercalcemia-in-animals"
+  },
+  {
+    "description": "Собака 7 лет. Вялость, снижение аппетита. ALT 500 Ед/л, ALP 180 Ед/л, билирубин нормальный, желтухи нет. На УЗИ — неоднородность печени.",
+    "options": [
+      "Гепатоцеллюлярное повреждение",
+      "Холестаз",
+      "Гемолиз",
+      "Нормальные печёночные тесты"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — гепатоцеллюлярное повреждение. ALT повышается при повреждении гепатоцитов, тогда как ALP больше отражает холестаз. Нормальный билирубин не исключает печёночную болезнь.",
+    "redFlags": "Коагулопатия, гипогликемия, гипербилирубинемия, асцит, печёночная энцефалопатия.",
+    "nextSteps": "Желчные кислоты, УЗИ, биопсия печени, исключить токсины, инфекции и эндокринные болезни.",
+    "differentials": "Холестаз, гемолиз, первичная гепатопатия, эндокринопатия, токсическое поражение.",
+    "source": "Merck Veterinary Manual — Enzyme Activity in Hepatic Disease",
+    "url": "https://www.merckvetmanual.com/digestive-system/laboratory-analyses-and-imaging-in-hepatic-disease-in-small-animals/enzyme-activity-in-hepatic-disease-in-small-animals"
+  },
+  {
+    "description": "Собака 3 года. Носовое кровотечение, мелена, бледность. Тромбоциты 250 000/мкл, PT резко удлинён, PTT нормальный. В анамнезе — контакт с родентицидом.",
+    "options": [
+      "Отравление антикоагулянтным родентицидом",
+      "ИМГА",
+      "Тромбоцитопения",
+      "Гемофилия A"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — коагулопатия с изолированным удлинением PT. Это соответствует нарушению внешнего пути и типично для антикоагулянтных родентицидов. Нормальные тромбоциты помогают исключить тромбоцитопению.",
+    "redFlags": "Кровотечение в жизненно важные органы, гиповолемия, анемия, дыхательная недостаточность.",
+    "nextSteps": "Витамин K1, свежезамороженная плазма при тяжёлом кровотечении, мониторинг PT, избегать IM-инъекций.",
+    "differentials": "ДВС, гемофилия, болезнь Виллебранда, печёночная недостаточность, врождённый дефицит факторов.",
+    "source": "Merck Veterinary Manual — Coagulation Disorders",
+    "url": "https://www.merckvetmanual.com/circulatory-system/coagulation-disorders/coagulation-disorders-in-animals"
+  },
+  {
+    "description": "Собака 8 лет. Кожная масса на грудной клетке. Тонкоигольная аспирация: множество круглых клеток с фиолетовыми гранулами, единичные митозы, эозинофилы.",
+    "options": [
+      "Тучноклеточная опухоль",
+      "Лимфома",
+      "Абсцесс",
+      "Липома"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий цитологический паттерн — тучноклеточная опухоль. Круглые клетки с метахроматическими гранулами и эозинофилами типичны для мастоцитомы. Степень злокачественности и стадию определяют дополнительно.",
+    "redFlags": "Анафилаксия при дегрануляции, регионарные метастазы, системное поражение, рецидив.",
+    "nextSteps": "Стадирование, УЗИ брюшной полости, анализ регионарных лимфоузлов, хирургия с широким отступом, при необходимости — таргетная терапия.",
+    "differentials": "Лимфома, гистиоцитома, мастоцитома, воспалительная реакция, меланома.",
+    "source": "Merck Veterinary Manual — Cytology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-procedures-for-the-private-practice-laboratory/cytology"
+  },
+  {
+    "description": "Собака 6 лет. Рвота, диарея, дегидратация. pH 7,20, HCO3 10 ммоль/л, pCO2 30 мм Hg, Na 140, Cl 115, анионный разрыв повышен. Лактат 5 ммоль/л.",
+    "options": [
+      "Метаболический ацидоз с респираторной компенсацией",
+      "Метаболический алкалоз",
+      "Респираторный ацидоз",
+      "Респираторный алкалоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий лабораторный синдром — метаболический ацидоз с респираторной компенсацией. Низкий HCO3, низкий pH и сниженный pCO2 указывают на первичный метаболический ацидоз, при котором дыхание компенсаторно снижает CO2. Повышенный анионный разрыв и лактат помогают найти причину.",
+    "redFlags": "Тяжёлый ацидоз, шок, гипоперфузия, ДКА, отравление, почечная недостаточность.",
+    "nextSteps": "Газы крови, электролиты, лактат, анионный разрыв, лечение причины, осторожная инфузия, мониторинг калия.",
+    "differentials": "Диабетический кетоацидоз, лактоацидоз, уремия, отравление, диарея.",
+    "source": "Merck Veterinary Manual — Blood-Gas Analysis",
+    "url": "https://www.merckvetmanual.com/reference-values-and-conversion-tables/reference-guides/blood-gas-analysis-reference-ranges"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём лабораторный паттерн и следующий шаг.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги и следующий диагностический шаг.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор проекта и тренажера: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

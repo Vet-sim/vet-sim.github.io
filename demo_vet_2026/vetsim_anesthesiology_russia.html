@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>💉 Анестезиология: периоперационное ведение | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Анестезиология · РФ</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>💉 Анестезиология: периоперационное ведение</h1>
+        <div class="sub">Премедикация, индукция, мониторинг, осложнения и пробуждение — с учётом доступности препаратов в РФ</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Клинический разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Собака 10 лет, ожирение, шум в сердце, кашель. Планируется стерилизация. Владельцы отмечают одышку при нагрузке. На приёме — тахипноэ, систолический шум, артериальное давление повышено.",
+    "options": [
+      "Отложить анестезию до кардиологического обследования",
+      "Провести наркоз без дополнительных тестов",
+      "Использовать только газовую анестезию",
+      "Назначить высокие дозы альфа-2 агониста"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — предоперационная оценка и стабилизация. Пожилой пациент с шумом, кашлем и одышкой требует ЭхоКГ, рентгена грудной клетки, биохимии и оценки риска. Анестезия без кардиологического обследования повышает риск сердечной недостаточности и гипотензии.",
+    "redFlags": "Застойная сердечная недостаточность, аритмия, гипоксемия, гипотензия, почечная дисфункция.",
+    "nextSteps": "ЭхоКГ, рентген, ОАК/биохимия, оценка ASA, индивидуальный протокол с минимальными дозами и мультимодальной анальгезией.",
+    "differentials": "Эндокардиоз, ДКМП, аритмия, респираторное заболевание, анемия.",
+    "russia": "В РФ доступны пимобендан («Пимокардин», «ПимХарт»), фуросемид, эналаприл, спиронолактон. ЭхоКГ и кардиологический мониторинг доступны в крупных клиниках; в районных — минимум ЭКГ и рентген.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Здоровая собака 3 года, плановая операция утром. Владелец покормил её за 2 часа до наркоза, так как «она просила». Что делать?",
+    "options": [
+      "Перенести операцию из-за риска регургитации и аспирации",
+      "Провести наркоз, но уменьшить дозу",
+      "Дать активированный уголь",
+      "Сделать клизму и оперировать"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — снижение риска регургитации и аспирации. Приём пищи за 2 часа до плановой анестезии повышает риск regurgitation, особенно у брахицефалов и пациентов с гастроэзофагеальным рефлюксом. Плановую операцию лучше перенести.",
+    "redFlags": "Регургитация, аспирационная пневмония, обструкция дыхательных путей, гипоксемия.",
+    "nextSteps": "Перенести вмешательство, соблюсти голодную диету, оценить риск, при экстренной операции — быстрая последовательная индукция с защитой дыхательных путей.",
+    "differentials": "Гастроэзофагеальный рефлюкс, мегаэзофаг, брахицефальный синдром, повышенное внутрибрюшное давление.",
+    "russia": "Специфические препараты не требуются. В РФ доступны пропофол, изофлуран, севофлуран, дексмедетомидин; для быстрой последовательной индукции — пропофол или кетамин (кетамин — строгий учёт).",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/2020-anesthesia/aahaanesthesiaguidelines_fastingandtreatmentrecommendations.pdf"
+  },
+  {
+    "description": "Французский бульдог 4 года, храп, затруднённое носовое дыхание, планируется кастрация. При осмотре — стеноз ноздрей, удлинённое мягкое нёбо, цианоз при стрессе.",
+    "options": [
+      "Минимальная седация, преоксигенация и быстрая интубация",
+      "Глубокая седация без кислорода",
+      "Индукция маской без преоксигенации",
+      "Отказ от интубации"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — безопасность дыхательных путей при брахицефальном синдроме. Минимальная седация, преоксигенация и быстрая интубация снижают риск обструкции и гипоксии. Маска и глубокая седация могут ухудшить обструкцию.",
+    "redFlags": "Обструкция верхних дыхательных путей, цианоз, гипертермия, брадикардия, остановка дыхания.",
+    "nextSteps": "Преоксигенация, быстрая индукция, интубация, контроль температуры, мультимодальная анальгезия, готовность к трахеостомии.",
+    "differentials": "BOAS, ларингоспазм, коллапс трахеи, ожирение, гипотиреоз.",
+    "russia": "В РФ доступны дексмедетомидин, пропофол, изофлуран, севофлуран, адреналин, дексаметазон. Для брахицефалов важно иметь набор для трахеостомии; в небольших клиниках его может не быть — планируйте перевод.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака 4 года, экстренное кесарево сечение. Плоды с брадикардией, мать в стабильном состоянии. Нужно выбрать анестезию с минимальным влиянием на плоды.",
+    "options": [
+      "Быстрая индукция и поддержание с минимальным проникновением препаратов к плодам",
+      "Глубокая длительная седация до операции",
+      "Высокие дозы альфа-2 агониста",
+      "Отложить операцию до утра"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — минимизировать время и дозу препаратов, проникающих через плаценту. При экстренном кесаревом сечении важны быстрая индукция, стабильная оксигенация и немедленная реанимация новорождённых. Задержка ухудшает прогноз для плодов.",
+    "redFlags": "Дистресс плодов, гипоксия, гипотермия новорождённых, аспирация, гипотензия матери.",
+    "nextSteps": "Стабилизация матери, преоксигенация, быстрая индукция, минимальная поддержка, реанимация щенков, контроль температуры и глюкозы.",
+    "differentials": "Дистоция, отслойка плаценты, гибель плодов, разрыв матки.",
+    "russia": "В РФ доступны пропофол, изофлуран, севофлуран, эпидуральная анестезия (лидокаин/бупивакаин). Опиоиды — при наличии лицензии и учёта. Для новорождённых нужны тёплый бокс, кислород и глюкоза.",
+    "source": "Merck Veterinary Manual — Periparturient Problems",
+    "url": "https://www.merckvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/periparturient-problems-in-bitches-and-queens"
+  },
+  {
+    "description": "Собака 8 лет под общей анестезией. АД 70/40 мм Hg, ЧСС 120, СНК 3 с, бледные слизистые. Кровопотеря умеренная, глубина наркоза адекватная.",
+    "options": [
+      "Гипотензия, углубить анальгезию и начать инфузию/вазопрессоры",
+      "Уменьшить подачу кислорода",
+      "Ввести атропин без оценки ЧСС",
+      "Прекратить мониторинг"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — интраоперационная гипотензия. Среднее АД ниже 60–70 мм Hg указывает на недостаточную перфузию. Нужно оценить глубину анестезии, волемию, кровопотерю и сердечный выброс, затем начать инфузию и при необходимости вазопрессоры.",
+    "redFlags": "Гипоперфузия, олигурия, лактатацидоз, аритмия, остановка сердца.",
+    "nextSteps": "Проверить глубину наркоза, волемию, кровопотерю, ЭКГ, капнографию. Инфузия, снижение дозы анестетика, вазопрессоры/инотропы по показаниям.",
+    "differentials": "Гиповолемия, кардиодепрессия, вазодилатация, пневмоторакс, тампонада.",
+    "russia": "В РФ доступны адреналин, норадреналин, фенилэфрин, добутамин, растворы Рингера, NaCl 0,9%, гидроксиэтилкрахмалы (с ограничениями). В небольших клиниках может не быть норадреналина — держите адреналин и фенилэфрин.",
+    "source": "AAHA — Hypotension",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/troubleshooting-anesthetic-complications/hypotension/"
+  },
+  {
+    "description": "Кошка 6 лет под анестезией. ЧСС 45, АД 90/50, гипотермия 36,0 °C. На ЭКГ — синусовая брадикардия с паузами.",
+    "options": [
+      "Брадикардия на фоне гипотермии/препаратов, согреть и оценить необходимость атропина",
+      "Ввести адреналин в высокий дозе",
+      "Углубить наркоз",
+      "Не вмешиваться"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — брадикардия с гипотермией. Низкая температура и анестетики замедляют проводимость и метаболизм. Сначала нужно согреть пациента, проверить глубину наркоза и только затем решать вопрос о антихолинергике.",
+    "redFlags": "Гемодинамически значимая брадикардия, гипотензия, аритмия, остановка сердца.",
+    "nextSteps": "Согревание, мониторинг ЭКГ и АД, оценка препаратов, атропин/гликопирролат при сохраняющейся брадикардии.",
+    "differentials": "Гипотермия, ваготония, альфа-2 агонисты, гиперкалиемия, гипоксия.",
+    "russia": "В РФ доступны атропин и гликопирролат, но возможны перебои. При отсутствии — минимизировать ваготонию, согреть, снизить дозу альфа-2 агониста, использовать адреналин в крайнем случае.",
+    "source": "AAHA — Hypothermia",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/troubleshooting-anesthetic-complications/hypothermia/"
+  },
+  {
+    "description": "Собака под наркозом. Внезапно появились спонтанные движения, тахикардия, гипертензия, частое поверхностное дыхание. Концентрация ингаляционного анестетика снижена.",
+    "options": [
+      "Поверхностная анестезия/недостаточная анальгезия",
+      "Передозировка анестетика",
+      "Гипотермия",
+      "Гиперкалиемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — недостаточная глубина анестезии и анальгезии. Тахикардия, гипертензия и движения при сниженной концентрации анестетика указывают на поверхностный уровень. Нужно углубить анальгезию, а не просто увеличивать газ.",
+    "redFlags": "Осознание во время операции, боль, катехоламиновый выброс, аритмия.",
+    "nextSteps": "Оценить глубину, добавить опиоид/локальный блок, при необходимости увеличить концентрацию анестетика, мониторинг.",
+    "differentials": "Передозировка, гипоксия, гиперкапния, гипотермия, боль.",
+    "russia": "В РФ доступны фентанил, морфин, метадон (строгий учёт), лидокаин CRI, бупивакаин для блокад, НПВС. В клиниках без лицензии на опиоиды используют НПВС, лидокаин и регионарные блокады.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака интубирована. Капнография показывает EtCO2 0–5 мм Hg, хотя грудная клетка движется. Аускультация — шум в желудке, дыхание в лёгких не выслушивается.",
+    "options": [
+      "Эзофагеальная интубация",
+      "Гипервентиляция",
+      "Бронхоспазм",
+      "Пневмоторакс"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — неправильное положение endotracheal tube. Низкий EtCO2 и отсутствие дыхательных шумов в лёгких при шуме в желудке указывают на эзофагеальную интубацию. Трубку нужно немедленно удалить и повторно интубировать.",
+    "redFlags": "Гипоксия, аспирация, раздувание желудка, остановка дыхания.",
+    "nextSteps": "Удалить трубку, оксигенировать, повторная интубация под контролем, аускультация, капнография.",
+    "differentials": "Обструкция трубки, разгерметизация контура, бронхоспазм, остановка сердца.",
+    "russia": "Специфические препараты не требуются. В РФ доступны капнографы и пульсоксиметры; в небольших клиниках — портативные модели. При отсутствии капнографии ориентируйтесь на аускультацию и цвет слизистых.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Кошка под наркозом. Пульсоксиметр показывает SpO2 88%, дыхание поверхностное, слизистые цианотичные. Контур герметичен, трубка проходима.",
+    "options": [
+      "Гипоксемия, проверить оксигенацию, вентиляцию и положение пациента",
+      "Норма, продолжить наблюдение",
+      "Ввести атропин",
+      "Уменьшить подачу кислорода"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — гипоксемия. SpO2 ниже 90% требует немедленной оценки оксигенации, вентиляции, положения трубки и пациента. Причина может быть в гиповентиляции, ателектазе, обструкции или низком FiO2.",
+    "redFlags": "Цианоз, брадикардия, аритмия, остановка дыхания, гипоксическое повреждение мозга.",
+    "nextSteps": "Увеличить FiO2, проверить трубку и контур, ручная вентиляция, капнография, газы крови, устранение причины.",
+    "differentials": "Гиповентиляция, обструкция, ателектаз, пневмоторакс, выпот, низкий FiO2.",
+    "russia": "Кислород и кислородные концентраторы доступны. В РФ ограничен доступ к стационарным газоанализаторам; в районных клиниках используйте пульсоксиметрию, капнографию и клиническую оценку.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака интубирована, вентилируется вручную. Слышен шум утечки воздуха изо рта, манжета не герметична, EtCO2 низкий.",
+    "options": [
+      "Недостаточное раздувание манжеты/утечка",
+      "Пневмоторакс",
+      "Бронхоспазм",
+      "Гиперкалиемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — утечка вокруг endotracheal tube. Шум изо рта и низкий EtCO2 указывают на недостаточное раздувание манжеты или неправильный размер трубки. Нужно проверить герметичность и при необходимости заменить трубку.",
+    "redFlags": "Гиповентиляция, гипоксия, аспирация, неадекватная вентиляция.",
+    "nextSteps": "Проверить манжету, положение трубки, герметичность контура, при необходимости переинтубировать.",
+    "differentials": "Неправильный размер трубки, разрыв манжеты, повреждение контура, обструкция.",
+    "russia": "Специфические препараты не требуются. Наборы эндотрахеальных трубок разных размеров доступны; в небольших клиниках может не быть трубок для мелких пород и кошек — проверьте запас.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака под галотановой/изофлюрановой анестезией. Внезапно — тахикардия, аритмия, гипертензия, затем гипертермия 41,5 °C, мышечная ригидность, гиперкапния.",
+    "options": [
+      "Злокачественная гипертермия",
+      "Гипотермия",
+      "Передозировка опиоида",
+      "Гипогликемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — злокачественная гипертермия. Гиперкапния, ригидность, аритмия и быстрое повышение температуры при ингаляционной анестезии требуют немедленного прекращения триггеров и агрессивной поддержки. Дантролен — специфическая терапия.",
+    "redFlags": "Гипертермия, рабдомиолиз, гиперкалиемия, аритмия, остановка сердца.",
+    "nextSteps": "Прекратить анестетик, 100% кислород, охлаждение, дантролен, коррекция ацидоза и электролитов, мониторинг.",
+    "differentials": "Тепловой удар, сепсис, тиреотоксикоз, нейролептический синдром.",
+    "russia": "Дантролен в РФ зарегистрирован как человеческий лиофилизат для в/в введения, не как ветеринарный препарат, и может отсутствовать в клинике. Держите алгоритм без дантролена: прекратить триггер, 100% кислород, активное охлаждение, коррекция ацидоза/электролитов, поддержка.",
+    "source": "Merck Veterinary Manual — Malignant Hyperthermia",
+    "url": "https://www.merckvetmanual.com/metabolic-disorders/malignant-hyperthermia/malignant-hyperthermia-in-animals"
+  },
+  {
+    "description": "Кошка после регионарной анестезии бупивакаином. Внезапно — возбуждение, тремор, судороги, аритмия, гипотензия. Препарат мог попасть в сосуд.",
+    "options": [
+      "Системная токсичность местного анестетика",
+      "Злокачественная гипертермия",
+      "Гипогликемия",
+      "Гиперкалиемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — системная токсичность местного анестетика. Бупивакаин не предназначен для внутривенного введения; попадание в сосуд вызывает неврологические и кардиальные нарушения. Нужна немедленная поддержка и липидная эмульсия по протоколу.",
+    "redFlags": "Судороги, аритмия, остановка сердца, метгемоглобинемия, ацидоз.",
+    "nextSteps": "Остановить введение, кислород, контроль судорог, липидная эмульсия, поддержка гемодинамики, мониторинг.",
+    "differentials": "Злокачественная гипертермия, гипогликемия, гипокальциемия, отравление.",
+    "russia": "Бупивакаин 5 мг/мл в РФ доступен, в том числе российский. Липидная эмульсия для ветеринарии не зарегистрирована; используют человеческие эмульсии для парентерального питания. Проверьте наличие заранее и храните алгоритм дозирования.",
+    "source": "Merck Veterinary Manual — Local Anesthetics",
+    "url": "https://www.merckvetmanual.com/therapeutics/pain-assessment-and-management/local-and-regional-analgesic-techniques-in-animals"
+  },
+  {
+    "description": "Собака после длительной операции. Температура 35,5 °C, брадикардия, prolonged recovery, дрожь. Конечности холодные.",
+    "options": [
+      "Гипотермия",
+      "Злокачественная гипертермия",
+      "Сепсис",
+      "Гипертиреоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — периоперационная гипотермия. Низкая температура замедляет метаболизм препаратов, нарушает coagulation и способствует prolonged recovery. Нужно активно согревать и контролировать температуру.",
+    "redFlags": "Аритмия, коагулопатия, prolonged recovery, инфекция раны, остановка сердца.",
+    "nextSteps": "Согревание, тёплые растворы, одеяла, мониторинг температуры, кислород при дрожи, контроль глюкозы.",
+    "differentials": "Седативный эффект, гипогликемия, гипотиреоз, сепсис.",
+    "russia": "Специфические препараты не требуются. В РФ доступны согревающие одеяла, инфузионные подогреватели, тёплые растворы. В небольших клиниках используйте грелки с прослойкой и контроль температуры каждые 15 минут.",
+    "source": "AAHA — Hypothermia",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/troubleshooting-anesthetic-complications/hypothermia/"
+  },
+  {
+    "description": "Собака после экстубации. Возбуждение, дезориентация, вой, гипертензия, тахикардия. Температура нормальная, боль умеренная.",
+    "options": [
+      "Делирий пробуждения",
+      "Злокачественная гипертермия",
+      "Гипогликемия",
+      "Гипоксия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — emergence delirium. Возбуждение и дезориентация после анестезии могут быть связаны с остаточным действием препаратов, болью, гипоксией или гипотермией. Сначала исключают опасные причины, затем обеспечивают безопасность и анальгезию.",
+    "redFlags": "Гипоксия, гипогликемия, боль, гипотермия, неврологическое осложнение.",
+    "nextSteps": "Оценить оксигенацию, глюкозу, температуру, боль; обеспечить тишину, тепло, анальгезию, при необходимости седацию.",
+    "differentials": "Боль, гипоксия, гипогликемия, гипотермия, препараты.",
+    "russia": "В РФ доступны дексмедетомидин, ацепромазин, мидазолам, диазепам. Для безопасной седации в восстановительном периоде используйте минимальные дозы и мониторинг.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака во время операции. Внезапная брадикардия, гипотензия, отсутствие дыхательных шумов, EtCO2 падает до нуля. Хирург работает в грудной полости.",
+    "options": [
+      "Остановка сердца/критическое событие, начать СЛР",
+      "Поверхностная анестезия",
+      "Гипертермия",
+      "Гипогликемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — остановка сердца или критическое нарушение перфузии. Падение EtCO2 до нуля, брадикардия и гипотензия требуют немедленного прекращения операции, проверки пульса и начала СЛР по RECOVER.",
+    "redFlags": "Асистолия, фибрилляция желудочков, гипоксия, остановка сердца.",
+    "nextSteps": "Проверить пульс, начать компрессии, 100% кислород, ЭКГ, адреналин по алгоритму, устранить обратимые причины.",
+    "differentials": "Глубокая анестезия, ваготония, гипоксия, гиперкалиемия, пневмоторакс.",
+    "russia": "В РФ доступны адреналин, амиодарон, лидокаин, атропин, бикарбонат, дефибрилляторы. В небольших клиниках может не быть дефибриллятора — заранее уточните, куда переводить пациента.",
+    "source": "RECOVER 2024 CPR Guidelines",
+    "url": "https://recoverinitiative.org/2024-guidelines/"
+  },
+  {
+    "description": "Собака с брахицефальным синдромом после экстубации. Стридор, цианоз, парадоксальное дыхание, SpO2 85%. Нарастает беспокойство.",
+    "options": [
+      "Обструкция верхних дыхательных путей",
+      "Гиповентиляция из-за опиоида",
+      "Пневмоторакс",
+      "Гипогликемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — обструкция верхних дыхательных путей после экстубации. Стридор, цианоз и падение SpO2 у брахицефала требуют немедленной оксигенации, восстановления проходимости и готовности к повторной интубации или трахеостомии.",
+    "redFlags": "Полная обструкция, гипоксия, брадикардия, остановка дыхания.",
+    "nextSteps": "Кислород, минимальный стресс, повторная интубация, отек гортани — стероиды/адреналин, при необходимости трахеостомия.",
+    "differentials": "Ларингоспазм, отек, коллапс трахеи, аспирация, седация.",
+    "russia": "В РФ доступны адреналин, дексаметазон, преднизолон, пропофол. Набор для трахеостомии есть не во всех клиниках; при тяжёлом BOAS лучше заранее планировать перевод в клинику с хирургией.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Кошка под анестезией. Внезапно появилась рвота/регургитация, затем кашель и падение SpO2. В дыхательных путях слышны влажные хрипы.",
+    "options": [
+      "Аспирация/регургитация",
+      "Пневмоторакс",
+      "Бронхоспазм",
+      "Гиперкалиемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — аспирация желудочного содержимого. Регургитация с последующим кашлем, хрипами и гипоксемией требует немедленной санации дыхательных путей, оксигенации и визуализации. Аспирационная пневмония — серьёзное осложнение.",
+    "redFlags": "Гипоксемия, пневмония, обструкция, ОРДС, сепсис.",
+    "nextSteps": "Остановить анестезию, санировать дыхательные пути, 100% кислород, рентген, антибиотики по показаниям, поддержка.",
+    "differentials": "Пневмония, бронхоспазм, отек лёгких, пневмоторакс.",
+    "russia": "В РФ доступны амоксициллин/клавуланат, цефалоспорины, метронидазол, кислород. Выбор антибиотика — по посеву и чувствительности; в районных клиниках посев может быть недоступен.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака с сильной болью после операции. Тахикардия, тахипноэ, гипертензия, гримаса боли, отказ от еды. Температура нормальная.",
+    "options": [
+      "Недостаточная анальгезия",
+      "Сепсис",
+      "Гипотермия",
+      "Злокачественная гипертермия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — недостаточная послеоперационная анальгезия. Тахикардия, тахипноэ и гипертензия при нормальной температуре и отсутствии шока указывают на боль. Оценка боли должна быть рутинной, а анальгезия — мультимодальной.",
+    "redFlags": "Неконтролируемая боль, гиповентиляция на опиоидах, задержка мочи, послеоперационное кровотечение.",
+    "nextSteps": "Оценить по шкале боли, добавить опиоид/НПВС/локальный блок, контроль витальных функций, реабилитация.",
+    "differentials": "Сепсис, гиповолемия, тревога, гипоксия, послеоперационное осложнение.",
+    "russia": "В РФ доступны мелоксикам, карпрофен, робенакоксиб, габапентин, трамадол (учёт), маропитант, лидокаин CRI. Опиоиды — при наличии лицензии; в клиниках без опиоидов используйте НПВС + локальные блокады + габапентин.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  },
+  {
+    "description": "Собака под анестезией. На ЭКГ — желудочковая экстрасистолия, гипотензия, гипоксемия. Глубина наркоза адекватная, температура 37,5 °C.",
+    "options": [
+      "Аритмия на фоне гипоксии/электролитных нарушений",
+      "Нормальный синусовый ритм",
+      "Злокачественная гипертермия",
+      "Гипогликемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — желудочковая аритмия. Гипоксия, гипотензия и электролитные нарушения могут провоцировать экстрасистолию. Нужно восстановить оксигенацию и перфузию, проверить калий и магний, оценить необходимость антиаритмиков.",
+    "redFlags": "Желудочковая тахикардия, фибрилляция, гипотензия, остановка сердца.",
+    "nextSteps": "100% кислород, коррекция вентиляции, электролиты, ЭКГ, антиаритмики при нестабильности.",
+    "differentials": "Гипоксия, гиперкалиемия, гипомагниемия, кардиомиопатия, препараты.",
+    "russia": "В РФ доступны лидокаин, амиодарон, атенолол, магния сульфат, калия хлорид. Амиодарон может быть только в человеческой упаковке; проверьте наличие и дозирование.",
+    "source": "2020 AAHA Anesthesia and Monitoring Guidelines",
+    "url": "https://www.aaha.org/resources/2020-aaha-anesthesia-and-monitoring-guidelines-for-dogs-and-cats/"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🇷🇺 Доступность в РФ</h4>
+                <p>${scenario.russia}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём тактику с учётом доступности препаратов в РФ.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги, доступность препаратов в РФ и следующий шаг.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор проекта и тренажера: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

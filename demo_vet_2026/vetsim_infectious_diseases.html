@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Инфекционные болезни и вакцинация | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Инфекционные болезни · РФ</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>🦠 Инфекционные болезни и вакцинация</h1>
+        <div class="sub">Core-вакцины, вспышки, зоонозы, диагностика и инфекционный контроль</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Инфекционный разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Щенок 7 недель, здоров, впервые на приёме. Владелец спрашивает, когда начинать вакцинацию и от чего прививать в первую очередь.",
+    "options": [
+      "Начать с core-вакцин: чума, аденовирус, парвовирус",
+      "Сразу привить только от бешенства",
+      "Ждать до 6 месяцев",
+      "Привить от всех болезней одной инъекцией"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — core-вакцины для собак. WSAVA относит к core вакцины против чумы, аденовируса-1 и парвовируса-2. Серию начинают в 6–8 недель с интервалом 2–4 недели до 16 недель, затем ревакцинация через 1 год.",
+    "redFlags": "Материнские антитела, стресс, паразиты, иммунодефицит, нарушение холодовой цепи.",
+    "nextSteps": "Осмотр, дегельминтизация, серия core-вакцин, rabies по возрасту и региональным требованиям, ревакцинация через 1 год.",
+    "differentials": "Инфекция в инкубационном периоде, паразиты, врождённый иммунодефицит.",
+    "russia": "В РФ доступны комплексные вакцины для собак (чума, аденовирус, парвовирус, лептоспироз, бешенство). Бешенство обязательно по закону; график и вакцину выбирают по инструкции.",
+    "source": "WSAVA 2024 Vaccination Guidelines",
+    "url": "https://wsava.org/wp-content/uploads/2024/05/2024-Guidelines-for-the-Vaccination-of-Dogs-and-Cats.pdf"
+  },
+  {
+    "description": "Собака 3 года, привита комплексной вакциной в щенячьем возрасте и ревакцинирована через год. Следующая ревакцинация не проводилась 4 года. Собака здорова, живёт в квартире.",
+    "options": [
+      "Провести ревакцинацию core-вакцинами",
+      "Не прививать, так как прошло больше 3 лет",
+      "Привить только от бешенства",
+      "Сделать только анализ на антитела и ничего не вводить"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — ревакцинация взрослых животных. После щенячьей серии и ревакцинации через 1 год core-вакцины обычно повторяют каждые 3 года, но при пропуске срока проводят ревакцинацию. Титр антител может помочь, но не заменяет протокол.",
+    "redFlags": "Пропуск ревакцинации, контакт с инфекцией, поездки, питомники.",
+    "nextSteps": "Оценить риск, провести core-ревакцинацию, при необходимости rabies, обсудить не-core вакцины по образу жизни.",
+    "differentials": "Иммунодефицит, неправильное хранение вакцины, неполная серия.",
+    "russia": "В РФ доступны вакцины с интервалом 1–3 года. Для поездок и выставок может требоваться действующая отметка о бешенстве; уточняйте требования.",
+    "source": "WSAVA 2024 Vaccination Guidelines",
+    "url": "https://wsava.org/wp-content/uploads/2024/05/2024-Guidelines-for-the-Vaccination-of-Dogs-and-Cats.pdf"
+  },
+  {
+    "description": "Собака 2 года, не привита от бешенства, укусила человека. Владелец спрашивает, можно ли просто наблюдать животное дома.",
+    "options": [
+      "Изолировать и наблюдать 10 дней, оценить риск бешенства",
+      "Немедленно усыпить без наблюдения",
+      "Сделать прививку от бешенства и отпустить",
+      "Ничего не делать"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — контроль бешенства. За здоровым домашним животным, укусившим человека, устанавливают наблюдение на 10 дней. Если появляются признаки бешенства, принимают меры по протоколу. Вакцинация после укуса не заменяет наблюдение.",
+    "redFlags": "Неврологические признаки, слюнотечение, изменение поведения, гибель животного.",
+    "nextSteps": "Изоляция, наблюдение, связь с эпидемиологической службой, при симптомах — лабораторное исследование.",
+    "differentials": "Бешенство, эпилепсия, отравление, травма, инфекция.",
+    "russia": "Бешенство в РФ обязательно к вакцинации. При укусе действуют региональные правила; врач обязан сообщить в госветслужбу и следовать инструкциям.",
+    "source": "Merck Veterinary Manual — Rabies",
+    "url": "https://www.merckvetmanual.com/nervous-system/rabies/rabies-in-animals"
+  },
+  {
+    "description": "В приюте у щенка 4 месяцев кровавая диарея, рвота, лихорадка, гипогликемия. Несколько щенков заболели за 2 дня. Вакцинация неполная.",
+    "options": [
+      "Парвовирусный энтерит, изоляция и поддерживающая терапия",
+      "Коронавирус, не требует изоляции",
+      "Отравление, только симптоматическое лечение",
+      "Гельминтоз, только дегельминтизация"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — парвовирусный энтерит. Кровавая диарея, рвота, лихорадка и вспышка в приюте типичны для парвовируса. Нужны изоляция, инфузия, контроль глюкозы и электролитов, противорвотные.",
+    "redFlags": "Шок, сепсис, гипогликемия, гипотермия, инвагинация, ДВС.",
+    "nextSteps": "Экспресс-тест, изоляция, инфузия, глюкоза, антибиотики при сепсисе, дезинфекция, вакцинация остальных по протоколу.",
+    "differentials": "Коронавирус, геморрагический гастроэнтерит, инородное тело, токсикоз.",
+    "russia": "В РФ доступны экспресс-тесты на парвовирус и вакцины. В приютах важно соблюдать карантин, дезинфекцию и вакцинацию с 6–8 недель.",
+    "source": "Merck Veterinary Manual — Canine Parvovirus",
+    "url": "https://www.merckvetmanual.com/digestive-system/infectious-diseases-of-the-gastrointestinal-tract-in-small-animals/canine-parvovirus-infection-parvoviral-enteritis-in-dogs"
+  },
+  {
+    "description": "Котёнок 3 месяца, не вакцинирован. Вялость, отказ от еды, рвота, диарея, лихорадка. В крови — панлейкопения, в мазке — включения. В питомнике несколько котят заболели.",
+    "options": [
+      "Панлейкопения, изоляция и интенсивная терапия",
+      "Коронавирус, можно не изолировать",
+      "Гельминтоз, только дегельминтизация",
+      "Пищевое отравление"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — панлейкопения. Тяжёлая лейкопения, рвота, диарея и вспышка в питомнике типичны для feline panleukopenia virus. Нужны изоляция, инфузия, контроль глюкозы, противорвотные и антибиотики при сепсисе.",
+    "redFlags": "Сепсис, гипогликемия, гипотермия, дегидратация, ДВС.",
+    "nextSteps": "ПЦР/экспресс-тест, изоляция, инфузия, глюкоза, антибиотики, дезинфекция, вакцинация остальных.",
+    "differentials": "Парвовирус, коронавирус, сальмонеллез, отравление, инородное тело.",
+    "russia": "В РФ доступны вакцины против панлейкопении и экспресс-тесты. В питомниках — карантин и вакцинация с 6–8 недель.",
+    "source": "Merck Veterinary Manual — Feline Panleukopenia",
+    "url": "https://www.merckvetmanual.com/digestive-system/infectious-diseases-of-the-gastrointestinal-tract-in-small-animals/feline-panleukopenia"
+  },
+  {
+    "description": "Кошка 2 года, уличная, планируется вакцинация от FeLV. Владелец спрашивает, нужно ли сначала сдать тест.",
+    "options": [
+      "Да, тест на FeLV перед вакцинацией",
+      "Нет, вакцина лечит FeLV",
+      "Тест нужен только после вакцинации",
+      "Вакцина обязательна для всех кошек"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — тестирование перед вакцинацией FeLV. Вакцина не лечит и не элиминирует вирус, поэтому перед вакцинацией важно знать статус. FeLV-вакцина не является core для всех взрослых кошек, но рекомендуется котятам и кошкам с риском.",
+    "redFlags": "Анемия, лимфаденопатия, иммунодефицит, опухоли, вторичные инфекции.",
+    "nextSteps": "ИФА/ПЦР на FeLV, изоляция при положительном результате, вакцинация по риску, повторный тест при сомнительном результате.",
+    "differentials": "FIV, вирусная лейкемия, лимфома, анемия, иммунодефицит.",
+    "russia": "В РФ доступны тесты на FeLV и вакцины. FeLV-вакцина не входит в обязательный минимум для всех, но показана котятам и кошкам с риском.",
+    "source": "Merck Veterinary Manual — Feline Leukemia Virus",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/feline-leukemia-virus/feline-leukemia-virus-disease"
+  },
+  {
+    "description": "Кот 5 лет, живёт дома, не выходит на улицу, контактирует только с одним отрицательным котом. Владелец просит привить от FeLV «на всякий случай».",
+    "options": [
+      "Оценить риск: для низкорисковой взрослой кошки вакцина не core",
+      "Вакцинировать обязательно всех кошек",
+      "Вакцина лечит FeLV",
+      "Вакцина не существует"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — вакцинация по риску. FeLV-вакцина не является core для всех взрослых кошек; она показана котятам, кошкам с выходом на улицу и контактом с инфицированными. Для домашней низкорисковой кошки решение индивидуальное.",
+    "redFlags": "Контакт с FeLV-положительным котом, уличный доступ, питомник, приют.",
+    "nextSteps": "Обсудить образ жизни, тестирование, риск, вакцинацию и ревакцинацию.",
+    "differentials": "FIV, другие инфекции, отсутствие риска.",
+    "russia": "В РФ доступны FeLV-вакцины. Для домашних кошек без риска вакцинация не обязательна; решение принимают с владельцем.",
+    "source": "Merck Veterinary Manual — FeLV Prevention",
+    "url": "https://www.merckvetmanual.com/multimedia/table/prevention-and-control-of-feline-leukemia-virus"
+  },
+  {
+    "description": "Кот 4 года, уличный, агрессивный, укусил другого кота. Владелец спрашивает про FIV: можно ли привить и как диагностировать.",
+    "options": [
+      "Диагностика антител к FIV, вакцинация не заменяет защиту",
+      "FIV лечится вакциной",
+      "FIV передаётся только половым путём",
+      "Тест не нужен"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — FIV диагностируют по антителам, а вакцина не гарантирует защиту. Вакцинация может влиять на тесты, поэтому важно знать статус. Профилактика — кастрация, ограничение контактов, отсутствие драк.",
+    "redFlags": "Иммунодефицит, хронические инфекции, стоматит, анемия, неврологические signs.",
+    "nextSteps": "ИФА на антитела, ПЦР при сомнении, кастрация, изоляция от агрессивных котов, вакцинация по риску.",
+    "differentials": "FeLV, иммунодефицит, хронический стоматит, лимфома.",
+    "russia": "В РФ доступны тесты на FIV и вакцина. Вакцина не входит в core; для уличных котов важнее кастрация и снижение драк.",
+    "source": "Merck Veterinary Manual — FIV",
+    "url": "https://www.merckvetmanual.com/cat-owners/disorders-affecting-multiple-body-systems-of-cats/feline-immunodeficiency-virus-fiv"
+  },
+  {
+    "description": "Собака 4 года, охотничья, купается в водоёмах. Владелец спрашивает про лептоспироз: опасен ли он для человека и нужно ли прививать.",
+    "options": [
+      "Да, лептоспироз зооноз; вакцинация и защита от водоёмов",
+      "Нет, лептоспироз не опасен людям",
+      "Вакцина не существует",
+      "Достаточно только антибиотика"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — лептоспироз является зоонозом. Собаки заражаются через мочу грызунов и загрязнённую воду. Вакцинация снижает риск и выделение возбудителя, но не защищает от всех сероваров.",
+    "redFlags": "Желтуха, азотемия, геморрагии, лихорадка, почечная/печёночная недостаточность.",
+    "nextSteps": "ПЦР/серология, антибиотики, поддержка, вакцинация, меры защиты владельца, избегать водоёмов.",
+    "differentials": "Пироплазмоз, инфекционный гепатит, отравление, ХБП.",
+    "russia": "В РФ доступны лептоспирозные вакцины в составе комплексных и моновакцин. Вакцинация рекомендуется собакам с риском, особенно охотничьим и дачным.",
+    "source": "Merck Veterinary Manual — Leptospirosis",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/leptospirosis/leptospirosis-in-dogs"
+  },
+  {
+    "description": "Собака 2 года, посещает выставки и дрессировку. Кашель, чихание, серозные выделения. В питомнике несколько собак с кашлем.",
+    "options": [
+      "Инфекционный трахеобронхит, изоляция и поддержка",
+      "Парвовирус",
+      "Лептоспироз",
+      "Бешенство"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — инфекционный трахеобронхит. Сухой кашель, чихание и вспышка в местах скопления собак типичны для Bordetella bronchiseptica, парагриппа и других возбудителей. Лечение поддерживающее, антибиотики — при бактериальной инфекции.",
+    "redFlags": "Пневмония, гипоксия, лихорадка, анорексия, прогрессирующая одышка.",
+    "nextSteps": "Изоляция, кислород при гипоксии, антибиотики по показаниям, вакцинация non-core для групп риска.",
+    "differentials": "Парвовирус, чума, пневмония, коллапс трахеи, аллергия.",
+    "russia": "В РФ доступны вакцины против Bordetella и парагриппа, часто в комплексе. Для выставок и питомников вакцинация non-core рекомендуется.",
+    "source": "Merck Veterinary Manual — Infectious Tracheobronchitis",
+    "url": "https://www.merckvetmanual.com/respiratory-system/respiratory-diseases-of-small-animals/infectious-tracheobronchitis-in-dogs"
+  },
+  {
+    "description": "Собака 5 лет, после прогулки в лесу. Хромота, лихорадка, увеличение лимфоузлов. Владелец снял клеща неделю назад. В эндемичном районе.",
+    "options": [
+      "Болезнь Лайма, тест и антибиотики",
+      "Парвовирус",
+      "Бешенство",
+      "Лептоспироз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — болезнь Лайма. Хромота, лихорадка и лимфаденопатия после укуса клеща в эндемичном районе типичны для Borrelia burgdorferi. Диагноз подтверждают серологией, лечение — доксициклин.",
+    "redFlags": "Артрит, поражение почек, неврологические signs, кардит.",
+    "nextSteps": "Серология, доксициклин, анальгезия, защита от клещей, вакцинация по риску.",
+    "differentials": "Артрит, пироплазмоз, лептоспироз, травма.",
+    "russia": "В РФ болезнь Лайма встречается в эндемичных регионах; вакцина доступна, но не входит в core. Основная профилактика — защита от клещей.",
+    "source": "Merck Veterinary Manual — Lyme Disease",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/lyme-disease/lyme-disease-in-dogs"
+  },
+  {
+    "description": "Щенок 4 месяца, не вакцинирован. Лихорадка, кашель, выделения из носа, диарея, неврологические signs, гиперкератоз подушечек. В питомнике несколько щенков.",
+    "options": [
+      "Чума плотоядных",
+      "Парвовирус",
+      "Лептоспироз",
+      "Бешенство"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — чума плотоядных. Сочетание респираторных, желудочно-кишечных и неврологических признаков, гиперкератоз подушечек и вспышка в питомнике типичны для CDV. Прогноз осторожный.",
+    "redFlags": "Неврологические signs, пневмония, энцефалит, смерть.",
+    "nextSteps": "ПЦР/серология, изоляция, поддержка, противосудорожные, антибиотики при вторичной инфекции, вакцинация остальных.",
+    "differentials": "Парвовирус, бешенство, токсоплазмоз, отравление.",
+    "russia": "В РФ доступны вакцины против чумы. Лечение симптоматическое; профилактика — вакцинация и карантин.",
+    "source": "Merck Veterinary Manual — Canine Distemper",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/canine-distemper/canine-distemper"
+  },
+  {
+    "description": "Кошка 3 года, чихание, серозные выделения, язвы на языке, лихорадка. В питомнике несколько кошек с похожими симптомами.",
+    "options": [
+      "Кошачий герпесвирус/калицивирус",
+      "Панлейкопения",
+      "FeLV",
+      "Бешенство"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — инфекция верхних дыхательных путей кошек. Чихание, выделения, язвы во рту и вспышка в питомнике типичны для FHV-1 и FCV. Лечение поддерживающее, антибиотики — при вторичной инфекции.",
+    "redFlags": "Язвы роговицы, пневмония, анорексия, обезвоживание, хроническое носительство.",
+    "nextSteps": "Изоляция, поддержка, глазная терапия, антибиотики по показаниям, вакцинация core.",
+    "differentials": "Панлейкопения, хламидиоз, микоплазмоз, аллергия.",
+    "russia": "В РФ доступны комплексные вакцины против FHV/FCV. Для питомников важна вакцинация и карантин.",
+    "source": "Merck Veterinary Manual — Feline Respiratory Disease",
+    "url": "https://www.merckvetmanual.com/respiratory-system/respiratory-diseases-of-small-animals/feline-respiratory-disease-complex"
+  },
+  {
+    "description": "Собака 1 год, после вакцинации через 20 минут — отёк морды, крапивница, рвота, одышка, гипотензия.",
+    "options": [
+      "Анафилактическая реакция на вакцину",
+      "Нормальная реакция",
+      "Инфекция",
+      "Отравление"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — анафилаксия после вакцинации. Острое начало, отёк, крапивница, рвота и гипотензия требуют адреналина, кислорода и инфузии. Это редкое, но опасное осложнение.",
+    "redFlags": "Обструкция дыхательных путей, шок, остановка сердца.",
+    "nextSteps": "Адреналин 0,01 мг/кг IM, кислород, инфузия, антигистаминные, наблюдение, отметка в карте.",
+    "differentials": "Анафилаксия, вазовагальная реакция, инфекция, токсикоз.",
+    "russia": "Адреналин 0,1% доступен. После реакции вакцину не повторяют без оценки риска; альтернативы обсуждают индивидуально.",
+    "source": "Merck Veterinary Manual — Anaphylaxis",
+    "url": "https://www.merckvetmanual.com/integumentary-system/urticaria/urticaria-hives-wheals-in-animals"
+  },
+  {
+    "description": "В клинику принесли вакцину, которая сутки лежала в машине при +30 °C. Владелец просит привить собаку.",
+    "options": [
+      "Не использовать вакцину с нарушением холодовой цепи",
+      "Использовать, если флакон целый",
+      "Добавить антибиотик",
+      "Развести и хранить до вечера"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — холодовая цепь. Вакцины требуют хранения при +2…+8 °C; перегрев или замораживание инактивируют препарат. Использование такой вакцины не даёт защиты и повышает риск осложнений.",
+    "redFlags": "Отсутствие иммунного ответа, вспышка инфекции, побочные реакции.",
+    "nextSteps": "Утилизировать, использовать новую вакцину, соблюдать холодовую цепь, документировать.",
+    "differentials": "Неправильное хранение, истёкший срок, неправильное разведение.",
+    "russia": "В РФ вакцины требуют холодовой цепи. При нарушении — не использовать; вакцинация не должна проводиться «просроченным» или перегретым препаратом.",
+    "source": "WSAVA 2024 Vaccination Guidelines",
+    "url": "https://wsava.org/wp-content/uploads/2024/05/2024-Guidelines-for-the-Vaccination-of-Dogs-and-Cats.pdf"
+  },
+  {
+    "description": "Щенок 6 недель, от непривитой матери. Владелец хочет привить и сразу выпустить на улицу. В районе вспышка парвовируса.",
+    "options": [
+      "Начать серию вакцин и ограничить контакты до завершения",
+      "Считать полностью защищённым после первой вакцины",
+      "Не прививать до 6 месяцев",
+      "Сразу вести на выставку"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — материнские антитела и неполная защита. Щенок до завершения серии и ревакцинации не считается полностью защищённым. В районе вспышки нужно ограничить контакты и соблюдать гигиену.",
+    "redFlags": "Парвовирус, чума, контакт с больными, стресс, отсутствие ревакцинации.",
+    "nextSteps": "Серия вакцин 6–8, 10–12, 14–16 недель, ревакцинация через 1 год, карантин, дезинфекция.",
+    "differentials": "Материнские антитела, неправильная серия, инфекция в инкубации.",
+    "russia": "В РФ доступны вакцины для щенков с 6–8 недель. До завершения серии избегайте мест скопления собак.",
+    "source": "Merck Veterinary Manual — Canine Parvovirus",
+    "url": "https://www.merckvetmanual.com/digestive-system/infectious-diseases-of-the-gastrointestinal-tract-in-small-animals/canine-parvovirus-infection-parvoviral-enteritis-in-dogs"
+  },
+  {
+    "description": "Кошка 1 год, вакцинирована от FeLV, но владелец хочет проверить статус. Тест положительный. Вакцина могла повлиять на результат?",
+    "options": [
+      "Да, вакцинация может влиять на тесты, нужен ПЦР",
+      "Нет, тест всегда точен",
+      "Нужно сразу усыпить",
+      "Нужно повторить вакцинацию"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — интерпретация тестов после вакцинации. Вакцинация FeLV может влиять на некоторые тесты, поэтому при положительном результате нужен ПЦР и повторная оценка. Нельзя ставить диагноз по одному тесту.",
+    "redFlags": "Ложноположительный результат, виремия, иммунодефицит, лимфома.",
+    "nextSteps": "ПЦР, повторный тест через 4–6 недель, оценка клиники, изоляция до подтверждения.",
+    "differentials": "FeLV, FIV, ложноположительный тест, вакцинальный эффект.",
+    "russia": "В РФ доступны ИФА и ПЦР на FeLV. При сомнительном результате — ПЦР и повтор через 4–6 недель.",
+    "source": "Merck Veterinary Manual — FeLV",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/feline-leukemia-virus/feline-leukemia-virus-disease"
+  },
+  {
+    "description": "Собака 3 года, привита от бешенства 2 года назад. Планируется поездка за границу. Владелец спрашивает, достаточно ли одной прививки.",
+    "options": [
+      "Проверить срок и требования страны, при необходимости ревакцинировать",
+      "Считать прививку пожизненной",
+      "Сделать прививку в день выезда",
+      "Не нужна вакцинация"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — соблюдение сроков и требований. Для поездок может требоваться действующая вакцинация от бешенства, иногда с определённым сроком до выезда. Одной прививки недостаточно, если срок истёк.",
+    "redFlags": "Просроченная вакцинация, отсутствие микрочипа, неправильные документы.",
+    "nextSteps": "Проверить срок, требования страны, микрочип, ветеринарный паспорт, при необходимости ревакцинировать заранее.",
+    "differentials": "Просроченная вакцина, неправильное оформление, отсутствие титра.",
+    "russia": "В РФ бешенство обязательно; для выезда нужен действующий сертификат. Уточняйте требования страны и сроки до поездки.",
+    "source": "Merck Veterinary Manual — Rabies",
+    "url": "https://www.merckvetmanual.com/nervous-system/rabies/rabies-in-animals"
+  },
+  {
+    "description": "В клинику принесли котёнка с подозрением на инфекцию. Владелец спрашивает, можно ли подержать его в общей зоне с другими животными.",
+    "options": [
+      "Изолировать до исключения инфекции",
+      "Можно, если котёнок выглядит бодрым",
+      "Можно, если сделать антибиотик",
+      "Можно, если нет температуры"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — инфекционный контроль. Подозрение на инфекцию требует изоляции, отдельного персонала и дезинфекции. Даже бодрый котёнок может выделять возбудителя.",
+    "redFlags": "Вспышка в клинике, контакт с другими животными, недостаточная дезинфекция.",
+    "nextSteps": "Изолятор, СИЗ, отдельный инструмент, дезинфекция, тестирование, вакцинация по протоколу.",
+    "differentials": "Панлейкопения, FeLV, FIV, герпесвирус, калицивирус.",
+    "russia": "В РФ инфекционный контроль обязателен; в клиниках должны быть изоляторы и протоколы дезинфекции.",
+    "source": "WSAVA 2024 Vaccination Guidelines",
+    "url": "https://wsava.org/wp-content/uploads/2024/05/2024-Guidelines-for-the-Vaccination-of-Dogs-and-Cats.pdf"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🇷🇺 Вакцины и доступность в РФ</h4>
+                <p>${scenario.russia}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём инфекционную тактику и вакцинацию.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги, вакцинацию и инфекционный контроль.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор проекта и тренажера: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

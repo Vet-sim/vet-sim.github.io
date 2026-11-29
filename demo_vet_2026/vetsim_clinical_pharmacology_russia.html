@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Клиническая фармакология: выбор препарата и безопасность | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Клиническая фармакология · РФ</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>💊 Клиническая фармакология: выбор препарата и безопасность</h1>
+        <div class="sub">НПВС, антибиотики, стероиды, взаимодействия и доступность в РФ</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Фармакологический разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Собака 8 лет с остеоартритом получает мелоксикам. Владелец обратился за «уколом от зуда», и врач планирует добавить преднизолон. Почки и печень в норме.",
+    "options": [
+      "Избегать сочетания НПВС и глюкокортикоида из-за риска язвы ЖКТ",
+      "Назначить оба препарата в полной дозе",
+      "Заменить мелоксикам на аспирин",
+      "Добавить преднизолон только вечером"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — избегать необоснованной комбинации НПВС и глюкокортикоидов. Глюкокортикоиды потенцируют ульцерогенное действие НПВС, повышая риск гастрита, язвы и перфорации. Если стероид необходим, НПВС отменяют и делают перерыв.",
+    "redFlags": "Мелена, рвота «кофейной гущей», боль в животе, анемия, перфорация.",
+    "nextSteps": "Оценить необходимость стероида, отменить НПВС, при необходимости назначить гастропротекцию и альтернативную анальгезию.",
+    "differentials": "НПВС-гастропатия, язва, панкреатит, печёночная недостаточность.",
+    "russia": "В РФ доступны мелоксикам, карпрофен, робенакоксиб, преднизолон, омепразол. Комбинация НПВС + стероид допустима только по строгим показаниям и с защитой ЖКТ.",
+    "source": "Merck Veterinary Manual — Corticosteroids",
+    "url": "https://www.merckvetmanual.com/pharmacology/inflammation/corticosteroids-in-animals"
+  },
+  {
+    "description": "Кошка 14 лет, ХБП 3 стадии, артрит. Владелец просит «что-нибудь от боли». Креатинин повышен, аппетит снижен.",
+    "options": [
+      "Осторожно выбрать анальгетик с учётом почек и мониторинга",
+      "Назначить мелоксикам в высокой дозе",
+      "Назначить ибупрофен",
+      "Назначить аспирин ежедневно"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — индивидуальный выбор анальгетика при ХБП. НПВС у кошек требуют осторожности из-за чувствительности к почечным и ЖКТ-эффектам. При ХБП нужен минимально эффективный препарат, контроль креатинина, давления и мочи.",
+    "redFlags": "Острое повреждение почек, обезвоживание, гипотензия, ЖКТ-кровотечение.",
+    "nextSteps": "Оценить боль, гидратацию, давление, UPC. Рассмотреть габапентин, амантадин, НПВС в минимальной дозе при стабильной ХБП, физиотерапию.",
+    "differentials": "Остеоартрит, НПВС-нефропатия, пиелонефрит, гипертензия.",
+    "russia": "В РФ доступны мелоксикам, робенакоксиб, габапентин, амантадин. Ибупрофен и аспирин не рекомендуются кошкам. Дозы и кратность — строго по инструкции и весу.",
+    "source": "Merck Veterinary Manual — NSAIDs",
+    "url": "https://www.merckvetmanual.com/pharmacology/inflammation/nonsteroidal-anti-inflammatory-drugs-in-animals"
+  },
+  {
+    "description": "Кошка 2 года, владелец дал таблетку парацетамола «от боли». Через несколько часов — цианоз, одышка, отёк морды, тёмная моча. Слизистые шоколадного цвета.",
+    "options": [
+      "Токсичность парацетамола с метгемоглобинемией",
+      "Аллергия на НПВС",
+      "Гипертиреоз",
+      "Отравление антикоагулянтом"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — токсичность парацетамола у кошки. У кошек дефицит глюкуронидации, поэтому парацетамол вызывает метгемоглобинемию и гепатотоксичность. Шоколадные слизистые и цианоз — тревожные признаки.",
+    "redFlags": "Метгемоглобинемия, цианоз, отёк лёгких, печёночная недостаточность, смерть.",
+    "nextSteps": "Немедленная стабилизация, кислород, N-ацетилцистеин, контроль метгемоглобина, поддержка печени, перевод в стационар.",
+    "differentials": "Ибупрофен, аспирин, отравление родентицидом, гипоксия, сердечная недостаточность.",
+    "russia": "N-ацетилцистеин доступен в человеческой форме. Антидот нужно вводить как можно раньше; при отравлении не ждите симптомов.",
+    "source": "Merck Veterinary Manual — Human Analgesic Toxicosis",
+    "url": "https://www.merckvetmanual.com/toxicology/toxicoses-from-human-analgesics/toxicoses-from-human-analgesics-in-animals"
+  },
+  {
+    "description": "Собака 4 года, поверхностная пиодермия. Владелец просит «сильный антибиотик». Посев не делали, ранее антибиотики не применялись.",
+    "options": [
+      "Начать с амоксициллина/клавуланата и оценить ответ",
+      "Сразу назначить цефалоспорин 4 поколения",
+      "Назначить фторхинолон без показаний",
+      "Назначить антибиотик на 1 день"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — рациональная антибиотикотерапия. При неосложнённой пиодермии первой линии обычно используют амоксициллин/клавуланат или цефалоспорин 1–2 поколения. Резервные препараты оставляют для подтверждённой резистентности.",
+    "redFlags": "Глубокая пиодермия, сепсис, отсутствие ответа, резистентность, нарушение дозирования.",
+    "nextSteps": "Цитология, при необходимости посев, курс 3–4 недели и более, контроль через 2 недели, местная терапия.",
+    "differentials": "Дерматофитоз, демодекоз, аллергический дерматит, малассезиоз.",
+    "russia": "В РФ доступны амоксициллин/клавуланат, цефалоспорины, клиндамицин, доксициклин. Фторхинолоны и цефалоспорины 3–4 поколения — резерв, не для рутинной первой линии.",
+    "source": "Merck Veterinary Manual — Antibacterials for Integumentary Disease",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-integumentary-system/antibacterials-for-integumentary-disease-in-animals"
+  },
+  {
+    "description": "Собака 6 лет, хроническая диарея. Владелец требует «антибиотик от воспаления». Посев не показан, признаков сепсиса нет.",
+    "options": [
+      "Не назначать антибиотик без инфекционного показания",
+      "Назначить метронидазол на 3 месяца",
+      "Назначить фторхинолон",
+      "Назначить два антибиотика сразу"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — антибиотики не лечат воспаление без инфекции. При хронической диарее без признаков инфекции антибиотики могут навредить микробиому и способствовать резистентности. Нужен диагностический поиск причины.",
+    "redFlags": "Сепсис, кровавая диарея с лихорадкой, нейтропения, гипогликемия.",
+    "nextSteps": "Копрология, ПЦР, биохимия, УЗИ, диета, пробиотики, при необходимости биопсия. Антибиотики — только по показаниям.",
+    "differentials": "Воспалительная болезнь кишечника, паразиты, пищевая аллергия, лимфома, панкреатит.",
+    "russia": "В РФ доступны метронидазол, тилозин, амоксициллин/клавуланат. Метронидазол не предназначен для длительной монотерапии; следите за неврологическими побочными эффектами.",
+    "source": "Merck Veterinary Manual — Antimicrobial Drug Factors",
+    "url": "https://www.merckvetmanual.com/pharmacology/antimicrobials/antimicrobial-drug-factors-for-animals"
+  },
+  {
+    "description": "Собака 3 года, рвота после chemotherapy. Владелец просит «что-то от рвоты». Врач выбирает между метоклопрамидом и маропитантом.",
+    "options": [
+      "Маропитант как антагонист NK-1 при рвоте, вызванной химиотерапией",
+      "Только метоклопрамид",
+      "Атропин",
+      "Активированный уголь"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — выбрать противорвотное по механизму. Маропитант блокирует NK-1-рецепторы и эффективен при рвоте центрального генеза, включая химиотерапию. Метоклопрамид больше подходит при гастропарезе и рефлюксе.",
+    "redFlags": "Обезвоживание, электролитные нарушения, аспирация, продолжающаяся рвота.",
+    "nextSteps": "Оценить причину рвоты, гидратацию, электролиты. Маропитант 1 мг/кг SC или 2 мг/кг PO; при необходимости комбинировать с другими классами.",
+    "differentials": "Химиотерапевтическая рвота, панкреатит, гастрит, обструкция, уремия.",
+    "russia": "В РФ доступны маропитант («Маропиталь», «Фалена», «Серинебс») и метоклопрамид. Метоклопрамид — человеческий и ветеринарный; маропитант чаще ветеринарный.",
+    "source": "Merck Veterinary Manual — Antiemetic Drugs",
+    "url": "https://www.merckvetmanual.com/multimedia/table/antiemetic-drugs"
+  },
+  {
+    "description": "Собака 5 лет, атопический дерматит. Преднизолон давал хороший эффект, но владелец даёт его уже 3 месяца без снижения дозы. Появились полиурия, полидипсия, живот увеличен.",
+    "options": [
+      "Постепенно снизить дозу и перейти на альтернативную терапию",
+      "Резко отменить преднизолон",
+      "Увеличить дозу",
+      "Добавить НПВС"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — ятрогенный гиперкортицизм и риск надпочечниковой недостаточности при резкой отмене. Глюкокортикоиды нельзя резко отменять после длительного применения; дозу снижают постепенно и добавляют steroid-sparing терапию.",
+    "redFlags": "Ятрогенный Кушинг, инфекции, диабет, язва ЖКТ, аддисонический криз при резкой отмене.",
+    "nextSteps": "Постепенное снижение, альтернативы (оциаклобак, локактиниб, циклоспорин), контроль анализов и инфекций.",
+    "differentials": "Гиперадренокортицизм, диабет, инфекция, побочные эффекты стероидов.",
+    "russia": "В РФ доступны преднизолон, метилпреднизолон, циклоспорин, оциаклобак (не всегда), локактиниб (ограниченно). При отмене стероидов всегда нужен план taper.",
+    "source": "Merck Veterinary Manual — Corticosteroids",
+    "url": "https://www.merckvetmanual.com/pharmacology/inflammation/corticosteroids-in-animals"
+  },
+  {
+    "description": "Собака 9 лет, диабет, получает инсулин. Владелец добавил преднизолон от зуда. Глюкоза выросла, появилась полиурия.",
+    "options": [
+      "Глюкокортикоид повышает глюкозу и требует коррекции инсулина",
+      "Преднизолон снижает глюкозу",
+      "Инсулин можно отменить",
+      "Нужно увеличить дозу преднизолона"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — глюкокортикоиды повышают глюкозу за счёт глюконеогенеза и инсулинорезистентности. У диабетика это может декомпенсировать контроль. Нужно избегать стероидов или использовать минимальную дозу и корректировать инсулин.",
+    "redFlags": "Гипергликемия, кетоз, дегидратация, инфекция.",
+    "nextSteps": "Пересмотреть необходимость стероида, выбрать альтернативу, мониторить глюкозу и кетоны, корректировать инсулин.",
+    "differentials": "Плохой контроль диабета, инфекция, панкреатит, стероид-индуцированная гипергликемия.",
+    "russia": "В РФ доступны инсулины короткого и длительного действия, глюкометры, кетоновые тест-полоски. Для диабетика с зудом лучше выбрать нестероидную терапию.",
+    "source": "Merck Veterinary Manual — Drugs That Affect Appetite",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-digestive-system/drugs-that-affect-appetite-in-monogastric-animals"
+  },
+  {
+    "description": "Собака 4 года, эпилепсия, получает фенобарбитал. Добавили кетоконазол от грибка. Появились вялость, атаксия, усилился седативный эффект.",
+    "options": [
+      "Лекарственное взаимодействие через CYP450",
+      "Кетоконазол усилил судороги",
+      "Фенобарбитал отменили",
+      "Это норма"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — взаимодействие через цитохром P450. Фенобарбитал индуцирует ферменты, а кетоконазол ингибирует метаболизм многих препаратов. Это может менять концентрации и усиливать побочные эффекты.",
+    "redFlags": "Токсичность фенобарбитала, атаксия, седация, угнетение дыхания, недостаточный контроль судорог.",
+    "nextSteps": "Оценить уровень фенобарбитала, при необходимости скорректировать дозу, выбрать противогрибковый препарат с меньшим взаимодействием.",
+    "differentials": "Передозировка фенобарбитала, печёночная энцефалопатия, инфекция, прогрессирование эпилепсии.",
+    "russia": "В РФ доступны фенобарбитал, кетоконазол, итраконазол, тербинафин. Тербинафин также метаболизируется через CYP450; учитывайте взаимодействия.",
+    "source": "Merck Veterinary Manual — Anticonvulsants",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-nervous-system/anticonvulsants-for-treatment-of-animals"
+  },
+  {
+    "description": "Собака 10 лет, эндокардиоз. Получает пимобендан, фуросемид и эналаприл. Появились слабость, азотемия, гипотензия. Владелец хочет добавить ещё диуретик.",
+    "options": [
+      "Оценить гидратацию, давление и функцию почек перед усилением диуреза",
+      "Увеличить фуросемид вдвое",
+      "Добавить НПВС",
+      "Отменить пимобендан"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — баланс между диурезом и перфузией. У кардиологического пациента с азотемией и гипотензией усиление диуреза может ухудшить почечную функцию. Нужно оценить волемию, давление и электролиты.",
+    "redFlags": "Гипотензия, азотемия, гипокалиемия, дегидратация, олигурия.",
+    "nextSteps": "Проверить давление, креатинин, калий, ЭхоКГ. Корректировать дозы, при необходимости добавить пимобендан/вазодилататор, а не только диуретик.",
+    "differentials": "Перегрузка диуретиками, прогрессирование ХСН, ХБП, гипокалиемия.",
+    "russia": "В РФ доступны пимобендан («Пимокардин», «ПимХарт»), фуросемид, эналаприл, спиронолактон. Комбинация доступна; контроль почек и электролитов обязателен.",
+    "source": "Merck Veterinary Manual — Heart Failure",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heart-failure-in-dogs-and-cats/heart-failure-in-dogs-and-cats"
+  },
+  {
+    "description": "Щенок 3 месяца, понос, врач хочет назначить доксициклин. Владелец спрашивает о безопасности для растущих зубов.",
+    "options": [
+      "Тетрациклины могут вызывать окрашивание зубов у молодых животных",
+      "Доксициклин безопасен в любом возрасте",
+      "Доксициклин нельзя давать с водой",
+      "Доксициклин всегда вызывает диарею"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — учитывать возраст и класс препарата. Тетрациклины связываются с кальцием в растущих зубах и костях, поэтому у молодых животных их применяют только при наличии показаний и отсутствии альтернативы.",
+    "redFlags": "Окрашивание зубов, нарушение роста костей, эзофагит, фотосенсибилизация.",
+    "nextSteps": "Оценить необходимость, выбрать альтернативу, при применении — запивать водой и не давать лежа.",
+    "differentials": "Парвовирус, коронавирус, паразиты, пищевая непереносимость.",
+    "russia": "В РФ доступны доксициклин, амоксициллин/клавуланат, метронидазол. Доксициклин часто используется при лептоспирозе, боррелиозе, микоплазмозе; у щенков — по строгим показаниям.",
+    "source": "Merck Veterinary Manual — Tetracyclines",
+    "url": "https://www.merckvetmanual.com/pharmacology/antimicrobials/tetracyclines-in-animals"
+  },
+  {
+    "description": "Кошка 5 лет, инфекция мочевыводящих путей. Врач планирует энрофлоксацин в высокой дозе. У кошки также судороги в анамнезе.",
+    "options": [
+      "Фторхинолоны у кошек требуют осторожности из-за риска ретинопатии и неврологических эффектов",
+      "Энрофлоксацин безопасен в любой дозе",
+      "Фторхинолоны можно комбинировать с НПВС без риска",
+      "Энрофлоксацин не влияет на ЦНС"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — видоспецифичная токсичность. У кошек высокие дозы фторхинолонов могут вызывать ретинопатию и неврологические нарушения. При судорогах в анамнезе препарат применяют с осторожностью или выбирают альтернативу.",
+    "redFlags": "Слепота, мидриаз, судороги, тремор, аритмия.",
+    "nextSteps": "Проверить показания, дозу, альтернативы (амоксициллин/клавуланат), при необходимости — посев.",
+    "differentials": "Цистит, пиелонефрит, уролитиаз, неврологическое заболевание.",
+    "russia": "В РФ доступны энрофлоксацин, марбофлоксацин, амоксициллин/клавуланат. Фторхинолоны — рецептурные; у кошек избегайте высоких доз и контролируйте неврологический статус.",
+    "source": "Merck Veterinary Manual — Antimicrobials",
+    "url": "https://www.merckvetmanual.com/pharmacology/antimicrobials/overview-of-antimicrobials-for-animals"
+  },
+  {
+    "description": "Собака 6 лет, лямблиоз. Врач назначает метронидазол на 14 дней. Через неделю появились атаксия, тремор, вялость.",
+    "options": [
+      "Неврологическая токсичность метронидазола",
+      "Передозировка фенобарбитала",
+      "Гипогликемия",
+      "Инсульт"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — неврологическая токсичность метронидазола. Длительное применение или высокая доза могут вызывать атаксию, тремор, судороги. Препарат отменяют и поддерживают пациента.",
+    "redFlags": "Судороги, атаксия, нистагм, энцефалопатия.",
+    "nextSteps": "Отменить метронидазол, оценить функцию печени, поддержка, при необходимости альтернативный антипротозойный препарат.",
+    "differentials": "Печёночная энцефалопатия, гипогликемия, отравление, неврологическое заболевание.",
+    "russia": "В РФ доступны метронидазол, тинидазол, фенбендазол. Метронидазол не следует назначать длительно без контроля; при неврологических симптомах — отмена.",
+    "source": "Merck Veterinary Manual — Metronidazole",
+    "url": "https://www.merckvetmanual.com/pharmacology/antimicrobials/metronidazole-in-animals"
+  },
+  {
+    "description": "Собака 5 лет, атопический дерматит, получает циклоспорин. Врач добавляет кетоконазол для снижения дозы циклоспорина. Что нужно контролировать?",
+    "options": [
+      "Концентрацию циклоспорина и функцию почек/печени",
+      "Только вес",
+      "Только аппетит",
+      "Ничего, взаимодействия нет"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — кетоконазол ингибирует CYP450 и повышает концентрацию циклоспорина. Это используется для снижения дозы, но требует контроля побочных эффектов: нефротоксичности, гипертензии, ЖКТ-нарушений.",
+    "redFlags": "Нефротоксичность, гипертензия, анорексия, рвота, инфекции.",
+    "nextSteps": "Контроль креатинина, давления, при необходимости уровня циклоспорина; корректировка дозы.",
+    "differentials": "Побочные эффекты циклоспорина, инфекция, прогрессирование дерматита.",
+    "russia": "В РФ доступны циклоспорин (ветеринарный и человеческий), кетоконазол. Комбинация используется off-label; контроль обязателен.",
+    "source": "Merck Veterinary Manual — Allylamines",
+    "url": "https://www.merckvetmanual.com/pharmacology/antifungal-agents/allylamines-for-use-in-animals"
+  },
+  {
+    "description": "Собака 7 лет, мерцательная аритмия, получает дигоксин. Появились анорексия, рвота, брадикардия, желтушность. В крови — повышение дигоксина.",
+    "options": [
+      "Токсичность дигоксина",
+      "Гипертиреоз",
+      "Передозировка фуросемида",
+      "Гипокалиемия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — токсичность дигоксина. Узкое терапевтическое окно, а гипокалиемия, почечная недостаточность и лекарственные взаимодействия повышают риск. Симптомы — ЖКТ, брадикардия, аритмии, неврологические нарушения.",
+    "redFlags": "Аритмия, брадикардия, гиперкалиемия, остановка сердца.",
+    "nextSteps": "Отменить дигоксин, ЭКГ, калий, уровень препарата, при необходимости антидот (дигиталис-специфические Fab).",
+    "differentials": "Другие антиаритмики, гиперкалиемия, гипоксия, ЖКТ-заболевание.",
+    "russia": "Дигоксин доступен в человеческой форме. Антидот может быть недоступен; при тяжёлой токсичности — стабилизация и перевод.",
+    "source": "Merck Veterinary Manual — Digitalis",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-cardiovascular-system/digitalis-glycosides-in-animals"
+  },
+  {
+    "description": "Собака 3 года, отравление антикоагулянтным родентицидом. Врач назначает витамин K1. Владелец спрашивает, можно ли дать витамин K3 из аптеки.",
+    "options": [
+      "Нужен витамин K1 (фитоменадион), а не K3",
+      "Можно использовать K3",
+      "Достаточно кальция",
+      "Нужен только активированный уголь"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — специфический антидот. При отравлении антикоагулянтными родентицидами используют витамин K1, который восстанавливает синтез факторов свертывания. Витамин K3 не является адекватной заменой.",
+    "redFlags": "Кровотечение в жизненно важные органы, анемия, гиповолемия, дыхательная недостаточность.",
+    "nextSteps": "Витамин K1, СЗП при тяжёлом кровотечении, мониторинг PT, избегать IM-инъекций.",
+    "differentials": "ИМГА, тромбоцитопения, гемофилия, болезнь Виллебранда.",
+    "russia": "Витамин K1 (фитоменадион) доступен в человеческой форме; ветеринарные препараты могут отсутствовать. СЗП — в крупных клиниках.",
+    "source": "Merck Veterinary Manual — Coagulation Disorders",
+    "url": "https://www.merckvetmanual.com/circulatory-system/coagulation-disorders/coagulation-disorders-in-animals"
+  },
+  {
+    "description": "Собака 8 лет, гипотиреоз. Владелец даёт левотироксин вместе с едой, содержащей кальций и железо. Через 6 недель Т4 остаётся низким.",
+    "options": [
+      "Нарушение всасывания из-за пищи и минералов",
+      "Препарат не работает",
+      "Нужно увеличить дозу в 5 раз",
+      "Нужно отменить препарат"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — учитывать всасывание. Кальций, железо и пища могут снижать абсорбцию левотироксина. Препарат принимают натощак, отдельно от минералов и еды, с повторным контролем Т4.",
+    "redFlags": "Сохраняющийся гипотиреоз, передозировка, тахикардия, тремор.",
+    "nextSteps": "Пересмотреть время приёма, повторить Т4 через 4–6 недель, корректировать дозу по уровню.",
+    "differentials": "Плохое всасывание, неверная доза, пропуски, лекарственное взаимодействие.",
+    "russia": "В РФ доступны левотироксин (человеческий и ветеринарный). Дозировка и контроль Т4 обязательны; не смешивайте с кальцием и железом.",
+    "source": "Merck Veterinary Manual — Thyroid Hormones",
+    "url": "https://www.merckvetmanual.com/pharmacology/systemic-pharmacotherapeutics-of-the-endocrine-system/thyroid-hormones-in-animals"
+  },
+  {
+    "description": "Кошка 10 лет, гипертиреоз, получает тиамазол. Появились лихорадка, желтуха, агранулоцитоз. Владелец хочет продолжить препарат.",
+    "options": [
+      "Отменить тиамазол и выбрать альтернативу",
+      "Увеличить дозу",
+      "Добавить антибиотик и продолжить",
+      "Продолжить, это норма"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — тяжёлая побочная реакция на тиамазол. Агранулоцитоз и гепатотоксичность требуют немедленной отмены. Альтернативы — радиоактивный йод, хирургия или другой тиреостатик под контролем.",
+    "redFlags": "Агранулоцитоз, сепсис, гепатотоксичность, желтуха, лихорадка.",
+    "nextSteps": "Отменить препарат, ОАК, биохимия, поддержка, выбор альтернативного лечения.",
+    "differentials": "Инфекция, токсичность тиамазола, заболевание печени, лимфома.",
+    "russia": "В РФ доступны тиамазол (человеческий), карбимазол, пропранолол. Радиоактивный йод доступен ограниченно; хирургия — в специализированных клиниках.",
+    "source": "Merck Veterinary Manual — Hyperthyroidism",
+    "url": "https://www.merckvetmanual.com/endocrine-system/the-thyroid-gland/hyperthyroidism-in-animals"
+  },
+  {
+    "description": "Собака 4 года, боль после операции. Врач назначает трамадол. Владелец спрашивает, можно ли комбинировать с серотонинергическими препаратами.",
+    "options": [
+      "Повышается риск серотонинового синдрома",
+      "Комбинация всегда безопасна",
+      "Трамадол не влияет на серотонин",
+      "Нужно удвоить дозу"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — учитывать серотонинергические взаимодействия. Трамадол повышает риск серотонинового синдрома при сочетании с СИОЗС, трициклическими антидепрессантами и некоторыми противорвотными. Нужно оценить необходимость и альтернативы.",
+    "redFlags": "Тремор, гипертермия, тахикардия, миоклонус, ажитация.",
+    "nextSteps": "Избегать комбинации, выбрать НПВС/габапентин/локальный блок, при необходимости мониторить симптомы.",
+    "differentials": "Серотониновый синдром, нейролептический синдром, боль, тревога.",
+    "russia": "В РФ доступны трамадол (учёт), габапентин, НПВС. Трамадол не является препаратом первой линии у кошек; у собак — с осторожностью.",
+    "source": "Merck Veterinary Manual — Analgesics",
+    "url": "https://www.merckvetmanual.com/therapeutics/pain-assessment-and-management/analgesics-used-in-animals"
+  },
+  {
+    "description": "Собака 2 года, беременность. Владелец просит «безопасный антибиотик» от кашля. Врач рассматривает доксициклин и амоксициллин.",
+    "options": [
+      "Избегать тетрациклинов, выбрать препарат с учётом беременности",
+      "Доксициклин безопасен",
+      "Любой антибиотик безопасен",
+      "Антибиотики не нужны при кашле"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — оценка риска для плодов. Тетрациклины могут влиять на зубы и кости плодов, поэтому при беременности их избегают. Выбор антибиотика зависит от инфекции и безопасности.",
+    "redFlags": "Тератогенность, гибель плодов, преждевременные роды, инфекция.",
+    "nextSteps": "Подтвердить инфекцию, выбрать безопасный препарат, минимальная эффективная доза, контроль.",
+    "differentials": "Вирусная инфекция, пиометра, респираторная инфекция, аллергия.",
+    "russia": "В РФ доступны амоксициллин/клавуланат, цефалоспорины, доксициклин. При беременности избегайте тетрациклинов, фторхинолонов и некоторых противопаразитарных средств.",
+    "source": "Merck Veterinary Manual — Antimicrobials",
+    "url": "https://www.merckvetmanual.com/pharmacology/antimicrobials/overview-of-antimicrobials-for-animals"
+  },
+  {
+    "description": "Собака 12 лет, ХБП и артрит. Владелец даёт человеческий ибупрофен «по одной таблетке». Через 3 дня — рвота, мелена, олигурия.",
+    "options": [
+      "Токсичность ибупрофена с ЖКТ-кровотечением и почечным повреждением",
+      "Аллергия",
+      "Нормальная реакция",
+      "Передозировка витамина K"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая проблема — токсичность ибупрофена. Ибупрофен не рекомендуется собакам и кошкам: он может вызывать ЖКТ-язвы, кровотечение и острое повреждение почек, особенно при ХБП.",
+    "redFlags": "Мелена, рвота, боль, олигурия, анемия, перфорация.",
+    "nextSteps": "Отменить, стабилизация, гастропротекция, контроль почек, при необходимости диализ.",
+    "differentials": "НПВС-гастропатия, язва, ХБП, панкреатит.",
+    "russia": "Ибупрофен доступен как человеческий препарат, но не предназначен для животных. Для собак используйте ветеринарные НПВС; для кошек — с особой осторожностью.",
+    "source": "Merck Veterinary Manual — NSAIDs",
+    "url": "https://www.merckvetmanual.com/pharmacology/inflammation/nonsteroidal-anti-inflammatory-drugs-in-animals"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🇷🇺 Доступность в РФ</h4>
+                <p>${scenario.russia}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём фармакологическую логику и доступность в РФ.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на взаимодействия, противопоказания и доступность препаратов в РФ.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="index.html" style="color: #568A6B; text-decoration: none;">Главная</a> · 
+            <a href="universal.html" style="color: #568A6B; text-decoration: none;">Универсальное</a> · 
+            <a href="general.html" style="color: #568A6B; text-decoration: none;">Общепрофессиональный</a> · 
+            <a href="professional.html" style="color: #568A6B; text-decoration: none;">Профессиональный</a>
+        </p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="margin-top: 0.5rem; font-size: 0.7rem; color: #89A07B;">
+            💬 Для преподавателей: закрытое сообщество ВК (доступ по запросу)
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

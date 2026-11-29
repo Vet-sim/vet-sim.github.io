@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Хирургические патологии: диагностика и тактика | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ДЕМО-ШАПКА -->
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Хирургические патологии</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+    <!-- КОНЕЦ ДЕМО-ШАПКИ -->
+
+    <div class="container">
+        <h1>🔪 Хирургические патологии: диагностика и тактика</h1>
+        <div class="sub">Неотложная хирургия, травмы, грыжи, опухоли и ортопедия</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Хирургический разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Дог 8 лет. Непродуктивная рвота, гиперсаливация, резко увеличенный тимпанический живот. Тахикардия, слабый пульс, бледные слизистые. На рентгене — расширенный желудок с дорсальным смещением пилоруса.",
+    "options": [
+      "Заворот желудка (GDV)",
+      "Острый панкреатит",
+      "Пиометра",
+      "Перитонит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — GDV. Непродуктивная рвота, тимпания, шок и характерная рентгенологическая картина требуют немедленной стабилизации, декомпрессии и экстренной лапаротомии. Гастропексия снижает риск рецидива.",
+    "redFlags": "Шок, ишемия и некроз желудка, разрыв, аритмии, ДВС. Промедление резко повышает летальность.",
+    "nextSteps": "Инфузия, декомпрессия, обезболивание, ЭКГ, экстренная хирургия с гастропексией, оценка жизнеспособности желудка и селезёнки.",
+    "differentials": "Расширение желудка без заворота, панкреатит, спленомегалия, перитонит.",
+    "source": "Merck Veterinary Manual — Gastric Dilation and Volvulus",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastric-dilation-and-volvulus-in-small-animals"
+  },
+  {
+    "description": "Лабрадор 6 лет. Хроническая хромота на тазовую конечность, выпот в коленном суставе, медиальный «валик», положительный тест краниального выдвижения. На рентгене — остеофиты и краниальное смещение большеберцовой кости.",
+    "options": [
+      "Разрыв краниальной крестовидной связки",
+      "Дисплазия ТБС",
+      "Вывих коленной чашечки",
+      "Паностит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — разрыв ККС с вторичным остеоартритом. Нестабильность, выпот и положительный drawer-тест подтверждают диагноз. Хирургическая стабилизация показана при выраженной хромоте и нестабильности.",
+    "redFlags": "Разрыв мениска, прогрессирующий остеоартрит, двустороннее поражение, потеря мышечной массы.",
+    "nextSteps": "Рентген, оценка мениска, хирургия (TPLO, TTA, экстракапсулярная стабилизация), контроль веса и реабилитация.",
+    "differentials": "Дисплазия ТБС, вывих пателлы, остеоартрит, новообразование кости.",
+    "source": "Merck Veterinary Manual — Joint Trauma",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/joint-trauma-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 7 лет, не стерилизована. Гнойные выделения из влагалища, лихорадка, рвота, полиурия/полидипсия, увеличение живота. На УЗИ — расширенная матка с жидкостью. Гипотензия, тахикардия.",
+    "options": [
+      "Пиометра",
+      "Метрит",
+      "Вагинит",
+      "Беременность"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — пиометра. Гнойное воспаление матки у нестерилизованной собаки требует стабилизации и экстренной овариогистерэктомии. Разрыв матки и сепсис — основные причины смерти.",
+    "redFlags": "Септический шок, разрыв матки, перитонит, дегидратация, почечная дисфункция.",
+    "nextSteps": "Инфузия, антибиотики, обезболивание, экстренная овариогистерэктомия, мониторинг лактата и давления.",
+    "differentials": "Метрит, вагинит, мукометра, беременность, новообразование матки.",
+    "source": "Merck Veterinary Manual — Pyometra",
+    "url": "https://www.merckvetmanual.com/reproductive-system/reproductive-diseases-of-the-female-small-animal/cystic-endometrial-hyperplasia-pyometra-complex-in-small-animals"
+  },
+  {
+    "description": "Собака 4 года. Рвота, отсутствие стула, болезненность живота. На рентгене — расширенные петли тонкой кишки с газом и жидкостью, линейное инородное тело. На УЗИ — маятникообразное движение содержимого.",
+    "options": [
+      "Кишечная непроходимость",
+      "Панкреатит",
+      "Пиометра",
+      "Гепатит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — механическая кишечная непроходимость. Линейное инородное тело может вызывать пликацию и ишемию кишки. При обструкции показана хирургия после стабилизации.",
+    "redFlags": "Перфорация, перитонит, ишемия, шок, сепсис.",
+    "nextSteps": "Стабилизация, УЗИ, обезболивание, лапаротомия, удаление инородного тела, оценка жизнеспособности кишки.",
+    "differentials": "Паралитический ileus, панкреатит, инвагинация, перитонит.",
+    "source": "Merck Veterinary Manual — Gastrointestinal Obstruction",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastrointestinal-obstruction-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, после разрыва кишечника. Лихорадка, болезненный напряжённый живот, рвота, гипотензия. На рентгене — потеря серозной детализации и свободный газ. Лапароцентез — мутная жидкость с бактериями.",
+    "options": [
+      "Перитонит",
+      "Пиометра",
+      "Панкреатит",
+      "Гепатомегалия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — septic peritonitis. Свободный газ, потеря серозной детализации и мутная жидкость с бактериями указывают на перфорацию и инфицирование брюшной полости. Требуется экстренная лапаротомия и лаваж.",
+    "redFlags": "Септический шок, полиорганная недостаточность, ДВС, смерть.",
+    "nextSteps": "Стабилизация, антибиотики, лапаротомия, устранение источника, лаваж, дренирование, интенсивная терапия.",
+    "differentials": "Панкреатит, пиометра, разрыв желчного пузыря, мочевой перитонит.",
+    "source": "Merck Veterinary Manual — Peritonitis",
+    "url": "https://www.merckvetmanual.com/digestive-system/peritonitis/peritonitis-in-animals"
+  },
+  {
+    "description": "Кобель 9 лет, не кастрирован. Периодические запоры, тенезмы, выпячивание рядом с анусом. При осмотре — мягкотканное образование в перианальной области, при пальпации — петля кишки. Мочеиспускание сохранено.",
+    "options": [
+      "Перинеальная грыжа",
+      "Параанальная аденома",
+      "Анальный мешок",
+      "Перианальный свищ"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — перинеальная грыжа. Выпячивание рядом с анусом, запоры и тенезмы типичны для ослабления тазовой диафрагмы. Хирургическая коррекция показана всегда, кастрация снижает риск рецидива.",
+    "redFlags": "Ущемление кишечника, обструкция мочевого пузыря, странгуляция, некроз.",
+    "nextSteps": "Ректальное исследование, УЗИ, оценка мочевого пузыря, хирургическая пластика и кастрация.",
+    "differentials": "Параанальная аденома, абсцесс, гематома, новообразование, выпадение прямой кишки.",
+    "source": "Merck Veterinary Manual — Perineal Hernia",
+    "url": "https://www.merckvetmanual.com/digestive-system/diseases-of-the-rectum-and-anus/perineal-hernia-in-dogs"
+  },
+  {
+    "description": "Кошка 3 года, после ДТП. Одышка, тахипноэ, смещение сердца вправо, отсутствие нормального лёгочного рисунка в каудальных отделах. На рентгене — петли кишечника в грудной полости.",
+    "options": [
+      "Диафрагмальная грыжа",
+      "Пневмоторакс",
+      "Плевральный выпот",
+      "Перикардиальный выпот"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — диафрагмальная грыжа. Смещение органов брюшной полости в грудную клетку после травмы вызывает одышку и нарушение вентиляции. Требуется стабилизация и хирургическое закрытие дефекта.",
+    "redFlags": "Ущемление органов, дыхательная недостаточность, шок, некроз кишки.",
+    "nextSteps": "Кислород, минимальный стресс, визуализация, стабилизация, хирургическая коррекция после улучшения состояния.",
+    "differentials": "Пневмоторакс, плевральный выпот, грыжа пищеводного отверстия, новообразование.",
+    "source": "Merck Veterinary Manual — Hernias in Animals",
+    "url": "https://www.merckvetmanual.com/digestive-system/congenital-and-inherited-anomalies-involving-the-digestive-system/hernias-in-animals"
+  },
+  {
+    "description": "Собака 10 лет. Острая слабость, бледность, увеличение живота. На УЗИ — свободная жидкость и образование селезёнки с неровным контуром. PCV снижается, на лапароцентезе — кровь, не сворачивающаяся.",
+    "options": [
+      "Разрыв селезёночного новообразования с гемоабдоменом",
+      "Пиометра",
+      "Перитонит",
+      "Гепатит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — гемоабдомен на фоне новообразования селезёнки. Несворачивающаяся кровь и образование селезёнки указывают на активное кровотечение. Требуется стабилизация и экстренная спленэктомия.",
+    "redFlags": "Гиповолемический шок, продолжающееся кровотечение, аритмия, метастазы.",
+    "nextSteps": "Инфузия, препараты крови, УЗИ, экстренная спленэктомия, гистология, стадирование.",
+    "differentials": "Гематома селезёнки, разрыв печени, травма, коагулопатия.",
+    "source": "Merck Veterinary Manual — Splenic Disease",
+    "url": "https://www.merckvetmanual.com/digestive-system/diseases-of-the-spleen-in-small-animals"
+  },
+  {
+    "description": "Собака 8 лет. Перианальное образование, запоры, гиперкальциемия. При осмотре — плотный узел в области анального мешка. На УЗИ — увеличенные регионарные лимфоузлы.",
+    "options": [
+      "Аденокарцинома анального мешка",
+      "Перинеальная грыжа",
+      "Анальная аденома",
+      "Абсцесс"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — аденокарцинома анального мешка. Плотное образование, гиперкальциемия и увеличенные лимфоузлы типичны для этой опухоли. Лечение включает хирургию, лучевую терапию и контроль кальция.",
+    "redFlags": "Гиперкальциемия, метастазы, обструкция, почечная дисфункция.",
+    "nextSteps": "Цитология/биопсия, стадирование, УЗИ, КТ, хирургия, лучевая терапия, коррекция гиперкальциемии.",
+    "differentials": "Анальная аденома, перинеальная грыжа, абсцесс, меланома.",
+    "source": "Merck Veterinary Manual — Anal Sac Disease",
+    "url": "https://www.merckvetmanual.com/digestive-system/diseases-of-the-rectum-and-anus/anal-sac-disease-in-animals"
+  },
+  {
+    "description": "Собака 3 года, после ДТП. Острая боль в бедре, невозможность опоры, деформация конечности. На рентгене — поперечный перелом диафиза бедренной кости со смещением.",
+    "options": [
+      "Перелом бедренной кости",
+      "Разрыв ККС",
+      "Вывих ТБС",
+      "Паностит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — перелом диафиза бедренной кости. Смещение и нестабильность требуют стабилизации. Выбор метода — пластина, штифт, внешняя фиксация — зависит от типа перелома и возраста.",
+    "redFlags": "Открытый перелом, повреждение сосудов и нервов, жировая эмболия, шок.",
+    "nextSteps": "Обезболивание, иммобилизация, рентген в двух проекциях, предоперационная стабилизация, остеосинтез.",
+    "differentials": "Вывих ТБС, разрыв ККС, перелом таза, паностит.",
+    "source": "Merck Veterinary Manual — Bone Fractures",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/osteopathies-in-small-animals/bone-fractures-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 2 года, открытый перелом большеберцовой кости после травмы. Рана загрязнена, кость видна, кровотечение умеренное. Температура нормальная.",
+    "options": [
+      "Открытый перелом",
+      "Закрытый перелом",
+      "Разрыв связки",
+      "Остеомиелит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — открытый перелом. Контаминированная рана и обнажённая кость требуют антибиотиков, хирургической обработки и стабильной фиксации. Риск инфекции и несращения высок.",
+    "redFlags": "Сепсис, остеомиелит, повреждение сосудов, компартмент-синдром.",
+    "nextSteps": "Обезболивание, промывание, антибиотики, хирургическая обработка, стабильная фиксация, контроль раны.",
+    "differentials": "Закрытый перелом, патологический перелом, остеомиелит, травма мягких тканей.",
+    "source": "Merck Veterinary Manual — Bone Fractures",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/osteopathies-in-small-animals/bone-fractures-in-dogs-and-cats"
+  },
+  {
+    "description": "Кошка 4 года, после драки. Небольшая рана на хвосте, через 2 дня — болезненное горячее образование, лихорадка, гной. Кошка вялая, отказывается от еды.",
+    "options": [
+      "Абсцесс после укуса",
+      "Гематома",
+      "Липома",
+      "Мастоцитома"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — абсцесс после укуса. Кошачьи укусы часто дают глубокую контаминацию и требуют дренирования, промывания и антибиотиков. Небольшой размер раны не отражает глубину повреждения.",
+    "redFlags": "Сепсис, распространение на сустав или кость, некроз, лихорадка.",
+    "nextSteps": "Дренирование, промывание, цитология/посев, антибиотики, обезболивание, контроль раны.",
+    "differentials": "Гематома, липома, мастоцитома, инородное тело, некроз.",
+    "source": "Merck Veterinary Manual — Management of Specific Wounds",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/wound-management-in-small-animals/management-of-specific-wounds-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, после травмы конечности. Обширная рана с отслойкой кожи, загрязнением и некрозом краёв. Кровотечение остановлено, животное стабильно.",
+    "options": [
+      "Скальпированная/дегловинг-рана",
+      "Закрытый перелом",
+      "Абсцесс",
+      "Липома"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — обширная рана с отслойкой мягких тканей. Лечение основано на хирургической обработке, удалении нежизнеспособных тканей, контроле инфекции и влажной среде. Не всегда возможно первичное закрытие.",
+    "redFlags": "Инфекция, некроз, потеря жидкости, повреждение сосудов и нервов.",
+    "nextSteps": "Промывание, дебридмент, повязки, дренирование, при необходимости — реконструкция или кожный трансплантат.",
+    "differentials": "Ожог, некроз, абсцесс, травма с переломом.",
+    "source": "Merck Veterinary Manual — Initial Wound Management",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/wound-management-in-small-animals/initial-wound-management-in-small-animals"
+  },
+  {
+    "description": "Собака 4 года, мелкая порода. Периодическая хромота, «щелчок» в колене, смещение коленной чашечки медиально. На рентгене — гипоплазия блока, смещение пателлы.",
+    "options": [
+      "Вывих коленной чашечки",
+      "Разрыв ККС",
+      "Дисплазия ТБС",
+      "Паностит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — медиальный вывих коленной чашечки. «Щелчок», перемежающаяся хромота и смещение пателлы типичны. Степень вывиха и наличие остеоартрита определяют необходимость хирургии.",
+    "redFlags": "Тяжёлый остеоартрит, невозможность вправления, разрыв ККС, деформация конечности.",
+    "nextSteps": "Рентген, оценка степени, хирургическая коррекция (trochleoplasty, tibial tuberosity transposition), реабилитация.",
+    "differentials": "Разрыв ККС, дисплазия ТБС, остеоартрит, травма.",
+    "source": "Merck Veterinary Manual — Patellar Luxation",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/patellar-luxation-in-dogs"
+  },
+  {
+    "description": "Собака 2 года, после неудачного прыжка. Невозможность опоры на тазовую конечность, укорочение конечности, боль в области бедра. На рентгене — головка бедра вне вертлужной впадины.",
+    "options": [
+      "Вывих тазобедренного сустава",
+      "Разрыв ККС",
+      "Перелом бедра",
+      "Вывих пателлы"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — вывих тазобедренного сустава. Укорочение конечности, невозможность опоры и характерная рентгенологическая картина требуют закрытого или открытого вправления. Нужно исключить перелом и дисплазию.",
+    "redFlags": "Повреждение седалищного нерва, перелом головки бедра, нестабильность, рецидив.",
+    "nextSteps": "Обезболивание, рентген, закрытое вправление под седацией, при нестабильности — хирургия, контроль неврологии.",
+    "differentials": "Перелом бедра, разрыв ККС, дисплазия, вывих пателлы.",
+    "source": "Merck Veterinary Manual — Joint Trauma",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/joint-trauma-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 3 года, беременность, затяжные роды. Схватки слабые, плод не продвигается, появились тёмные выделения. На УЗИ — один плод без сердцебиения, второй с брадикардией.",
+    "options": [
+      "Дистоция, экстренное кесарево сечение",
+      "Нормальные роды",
+      "Пиометра",
+      "Выкидыш"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — дистоция с признаками дистресса плодов. Слабые схватки, тёмные выделения и брадикардия плода требуют экстренного кесарева сечения. Промедление повышает риск гибели плодов и матери.",
+    "redFlags": "Гибель плодов, разрыв матки, кровотечение, шок, сепсис.",
+    "nextSteps": "Стабилизация, кислород, УЗИ, экстренное кесарево сечение, реанимация новорождённых, контроль матки.",
+    "differentials": "Нормальные роды, обструкция родовых путей, пиометра, отслойка плаценты.",
+    "source": "Merck Veterinary Manual — Dystocia",
+    "url": "https://www.merckvetmanual.com/reproductive-system/reproductive-diseases-of-the-female-small-animal/dystocia-in-small-animals"
+  },
+  {
+    "description": "Кобель 2 года. Не кастрирован, паховая область увеличена, при пальпации — мягкотканное образование. На УЗИ — петля кишечника в паховом канале. Животное беспокойное, рвота.",
+    "options": [
+      "Ущемлённая паховая грыжа",
+      "Липома",
+      "Абсцесс",
+      "Параанальная аденома"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — паховая грыжа с возможным ущемлением. Петля кишечника в паховом канале и рвота требуют экстренной хирургии. Ущемление может привести к некрозу кишки.",
+    "redFlags": "Странгуляция, некроз, обструкция, перитонит, шок.",
+    "nextSteps": "Стабилизация, УЗИ, экстренная хирургия, резекция нежизнеспособной кишки, кастрация.",
+    "differentials": "Липома, абсцесс, гематома, новообразование, паховая грыжа без ущемления.",
+    "source": "Merck Veterinary Manual — Hernias in Animals",
+    "url": "https://www.merckvetmanual.com/digestive-system/congenital-and-inherited-anomalies-involving-the-digestive-system/hernias-in-animals"
+  },
+  {
+    "description": "Собака 5 лет, после травмы живота. Олигурия, болезненность, увеличение живота. На УЗИ — свободная жидкость, мочевой пузырь не визуализируется. Креатинин растёт, на цистографии — утечка контраста.",
+    "options": [
+      "Разрыв мочевого пузыря",
+      "Пиометра",
+      "Перитонит",
+      "Гепатит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — разрыв мочевого пузыря с мочевым перитонитом. Олигурия, свободная жидкость и утечка контраста требуют экстренной хирургии. Гиперкалиемия и азотемия могут быстро нарастать.",
+    "redFlags": "Уроабдомен, гиперкалиемия, сепсис, шок, перитонит.",
+    "nextSteps": "Стабилизация, электролиты, катетеризация, экстренная лапаротомия, ушивание, лаваж, дренирование.",
+    "differentials": "Перитонит, пиометра, разрыв уретры, обструкция.",
+    "source": "Merck Veterinary Manual — Urinary Emergencies",
+    "url": "https://www.merckvetmanual.com/dog-owners/kidney-and-urinary-tract-disorders-of-dogs/urinary-emergencies-in-dogs"
+  },
+  {
+    "description": "Собака 6 лет. Хроническая перемежающаяся хромота, лихорадка, болезненность при пальпации длинной кости. На рентгене — остеолиз и периостальная реакция. В анамнезе — открытый перелом.",
+    "options": [
+      "Остеомиелит",
+      "Остеосаркома",
+      "Паностит",
+      "Перелом"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущая хирургическая патология — остеомиелит. После открытого перелома или операции лихорадка, боль и остеолиз указывают на инфекцию кости. Лечение включает антибиотики, хирургическую обработку и стабильную фиксацию.",
+    "redFlags": "Сепсис, секвестр, несращение, патологический перелом.",
+    "nextSteps": "Рентген, КТ, посев кости, антибиотики, дебридмент, удаление нежизнеспособной ткани и фиксаторов.",
+    "differentials": "Остеосаркома, паностит, перелом, грибковая инфекция.",
+    "source": "Merck Veterinary Manual — Osteomyelitis",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/osteopathies-in-small-animals/osteomyelitis-in-animals"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём хирургическую тактику и следующий шаг.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги и следующий хирургический шаг.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Визуальная диагностика: рентген, УЗИ, КТ | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ДЕМО-ШАПКА -->
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Визуальная диагностика</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+    <!-- КОНЕЦ ДЕМО-ШАПКИ -->
+
+    <div class="container">
+        <h1>🩻 Визуальная диагностика: рентген, УЗИ, КТ</h1>
+        <div class="sub">Интерпретация снимков, ультразвуковых паттернов и ЭхоКГ</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Визуальный разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Собака 11 лет, кашель и одышка. На боковой рентгенограмме грудной клетки: выраженная кардиомегалия, увеличение левого предсердия, альвеолярный паттерн в каудодорсальных отделах лёгких. Венозный рисунок усилен.",
+    "options": [
+      "Кардиогенный отёк лёгких",
+      "Пневмоторакс",
+      "Плевральный выпот",
+      "Лёгочная контузия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — кардиогенный отёк лёгких. Кардиомегалия, увеличение левого предсердия и альвеолярные затемнения в каудодорсальных отделах типичны для застойной сердечной недостаточности. Рентгенография — ключевой метод оценки наличия отёка лёгких, тогда как ЭхоКГ подтверждает кардиальную причину.",
+    "redFlags": "Тяжёлая гипоксемия, отёк лёгких, аритмия, стресс-индуцированное ухудшение.",
+    "nextSteps": "Кислород, минимальный стресс, диуретики, ЭхоКГ, NT-proBNP, оценка электролитов и функции почек.",
+    "differentials": "Пневмония, плевральный выпот, лёгочная контузия, астма, ТЭЛА.",
+    "source": "Merck Veterinary Manual — Heart Failure in Dogs and Cats",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heart-failure-in-dogs-and-cats/heart-failure-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 3 года, после ДТП. На рентгенограмме грудной клетки: лёгкие спавшиеся, между лёгкими и грудной стенкой определяется обширная зона без лёгочного рисунка. Сердце смещено, диафрагма уплощена.",
+    "options": [
+      "Пневмоторакс",
+      "Плевральный выпот",
+      "Кардиомегалия",
+      "Лёгочная контузия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — пневмоторакс. Свободный воздух в плевральной полости даёт зону повышенной прозрачности без лёгочного рисунка и коллапс лёгких. Это не выпот: при выпоте затемнение будет мягкотканным, а не воздушным.",
+    "redFlags": "Напряжённый пневмоторакс, гипоксия, гипотензия, смещение средостения, остановка дыхания.",
+    "nextSteps": "Кислород, торакоцентез при напряжённом пневмотораксе, дренирование, повторная рентгенография, поиск источника утечки.",
+    "differentials": "Плевральный выпот, гемоторакс, диафрагмальная грыжа, лёгочная контузия.",
+    "source": "Merck Veterinary Manual — Radiography of Animals",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-imaging/radiography-of-animals"
+  },
+  {
+    "description": "Кошка 10 лет, одышка. На рентгенограмме: сердечный силуэт не визуализируется, лёгкие смещены дорсально, в нижних отделах грудной полости — гомогенное мягкотканное затемнение с вогнутой границей.",
+    "options": [
+      "Плевральный выпот",
+      "Пневмоторакс",
+      "Кардиогенный отёк лёгких",
+      "Астма"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — плевральный выпот. Жидкость в плевральной полости вызывает потерю кардиального силуэта, смещение лёгких и гомогенное затемнение с мениском. Для подтверждения и облегчения состояния выполняют торакоцентез под УЗИ-контролем.",
+    "redFlags": "Тампонада, гипоксия, дыхательная недостаточность, сепсис, злокачественный выпот.",
+    "nextSteps": "УЗИ грудной клетки, торакоцентез, анализ жидкости, цитология, бактериология, ЭхоКГ.",
+    "differentials": "Пневмоторакс, гемоторакс, хилоторакс, диафрагмальная грыжа, новообразование.",
+    "source": "Merck Veterinary Manual — Radiography of Animals",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-imaging/radiography-of-animals"
+  },
+  {
+    "description": "Собака 4 года, после падения. На рентгенограмме: участок альвеолярного затемнения в лёгких без чётких границ, соответствующий зоне удара. Пневмоторакса и выпота нет.",
+    "options": [
+      "Лёгочная контузия",
+      "Пневмоторакс",
+      "Плевральный выпот",
+      "Кардиогенный отёк"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — лёгочная контузия. После травмы альвеолярное затемнение в зоне удара без чётких границ отражает кровоизлияние и отёк лёгких. Контузия может прогрессировать в течение 24–48 часов.",
+    "redFlags": "Гипоксемия, прогрессирующая дыхательная недостаточность, пневмоторакс, гемоторакс.",
+    "nextSteps": "Кислород, анальгезия, повторная визуализация, газы крови, при необходимости ИВЛ.",
+    "differentials": "Пневмония, аспирация, кардиогенный отёк, кровотечение, ателектаз.",
+    "source": "Merck Veterinary Manual — Trauma in Emergency Medicine",
+    "url": "https://www.merckvetmanual.com/emergency-medicine-and-critical-care/specific-diagnostics-and-therapy/trauma-in-emergency-medicine-in-small-animals"
+  },
+  {
+    "description": "Кошка 5 лет, кашель и свистящее дыхание. На рентгенограмме: бронхиальный паттерн, утолщение стенок бронхов, лёгкие гиперинфлированы, купол диафрагмы уплощён. Кардиомегалии нет.",
+    "options": [
+      "Бронхиальная астма",
+      "Кардиогенный отёк лёгких",
+      "Плевральный выпот",
+      "Пневмоторакс"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — бронхиальное заболевание. Бронхиальный паттерн, гиперинфляция и уплощение диафрагмы у кошки с кашлем типичны для астмы. Отсутствие кардиомегалии делает кардиогенный отёк менее вероятным.",
+    "redFlags": "Тяжёлый бронхоспазм, гипоксия, дыхательная недостаточность, стресс.",
+    "nextSteps": "Кислород, минимальный стресс, бронходилататоры, глюкокортикоиды, рентген/КТ, при необходимости БАЛ.",
+    "differentials": "Кардиогенный отёк, пневмония, плевральный выпот, обструкция верхних дыхательных путей.",
+    "source": "Merck Veterinary Manual — Feline Bronchial Asthma",
+    "url": "https://www.merckvetmanual.com/respiratory-system/respiratory-diseases-of-small-animals/feline-bronchial-asthma"
+  },
+  {
+    "description": "Дог 8 лет. На рентгенограмме брюшной полости: резко расширенный желудок с газом, смещение пилоруса дорсально и вправо, «двойной пузырь». Живот тимпанический.",
+    "options": [
+      "Заворот желудка (GDV)",
+      "Простое расширение желудка",
+      "Панкреатит",
+      "Пиометра"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — GDV. Расширенный газом желудок с дорсальным смещением пилоруса и картиной «двойного пузыря» указывает на заворот. Это хирургическая экстренная ситуация, а не просто вздутие.",
+    "redFlags": "Шок, ишемия желудка, некроз, разрыв, аритмии, ДВС.",
+    "nextSteps": "Стабилизация, декомпрессия, обезболивание, ЭКГ, экстренная лапаротомия с гастропексией.",
+    "differentials": "Расширение желудка без заворота, панкреатит, спленомегалия, перитонит.",
+    "source": "Merck Veterinary Manual — Gastric Dilation and Volvulus",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastric-dilation-and-volvulus-in-small-animals"
+  },
+  {
+    "description": "Собака 4 года, рвота, отсутствие стула. На рентгенограмме: несколько расширенных газом петель тонкой кишки, уровень жидкости, отсутствие нормального газового рисунка. В одном участке — линейное инородное тело.",
+    "options": [
+      "Кишечная непроходимость",
+      "Панкреатит",
+      "Пиометра",
+      "Гепатомегалия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — механическая кишечная непроходимость. Расширенные петли с газом и жидкостью, ileus и линейное инородное тело указывают на обструкцию. Линейное инородное тело может вызывать пликацию кишки.",
+    "redFlags": "Перфорация, перитонит, ишемия кишки, шок, сепсис.",
+    "nextSteps": "УЗИ, повторная рентгенография, хирургия при обструкции, стабилизация и обезболивание.",
+    "differentials": "Паралитический ileus, панкреатит, перитонит, инвагинация.",
+    "source": "Merck Veterinary Manual — Gastrointestinal Obstruction",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastrointestinal-obstruction-in-small-animals"
+  },
+  {
+    "description": "Щенок 10 мес., рвота, диарея. На УЗИ брюшной полости — концентрические кольца, картина «мишени» в области илеоцекального соединения. Кишка расширена проксимальнее.",
+    "options": [
+      "Инвагинация",
+      "Инородное тело",
+      "Панкреатит",
+      "Пиометра"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — инвагинация. Концентрические кольца и симптом «мишени» на УЗИ отражают внедрение одного участка кишки в другой. Это может привести к обструкции и ишемии.",
+    "redFlags": "Ишемия, некроз, перфорация, перитонит, шок.",
+    "nextSteps": "Стабилизация, УЗИ, хирургическое лечение, оценка жизнеспособности кишки.",
+    "differentials": "Инородное тело, интуссусцепция, новообразование, воспалительная болезнь кишечника.",
+    "source": "Merck Veterinary Manual — Intestinal Intussusception",
+    "url": "https://www.merckvetmanual.com/multimedia/image/intestinal-intussusception-ultrasonogram-dog"
+  },
+  {
+    "description": "Собака 3 года, острая рвота. На обзорной рентгенограмме брюшной полости — рентгеноконтрастный объект в желудке, окружённый газом. Свободного газа в брюшной полости нет.",
+    "options": [
+      "Рентгеноконтрастное инородное тело",
+      "Пневмоперитонеум",
+      "Пиометра",
+      "Гепатомегалия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — рентгеноконтрастное инородное тело. Металл, кости и некоторые камни видны на обзорной рентгенограмме. Отсутствие свободного газа не исключает перфорацию, но снижает её вероятность.",
+    "redFlags": "Обструкция, перфорация, перитонит, ишемия.",
+    "nextSteps": "УЗИ, повторная визуализация, эндоскопия или хирургия в зависимости от локализации и клиники.",
+    "differentials": "Безоар, уролит, новообразование, физиологическое содержимое.",
+    "source": "Merck Veterinary Manual — Gastrointestinal Obstruction",
+    "url": "https://www.merckvetmanual.com/digestive-system/surgical-problems-of-the-gastrointestinal-tract-in-small-animals/gastrointestinal-obstruction-in-small-animals"
+  },
+  {
+    "description": "Кошка 6 лет, гематурия, дизурия. На рентгенограмме — множественные рентгеноконтрастные образования в мочевом пузыре. На УЗИ — акустическая тень позади камней.",
+    "options": [
+      "Уролитиаз",
+      "Пиелонефрит",
+      "Пиометра",
+      "Гепатомегалия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — уролитиаз. Рентгеноконтрастные камни в мочевом пузыре с акустической тенью на УЗИ типичны для уролитов. Не все камни рентгеноконтрастны: ураты и иногда цистин могут требовать УЗИ или контраста.",
+    "redFlags": "Обструкция уретры, инфекция, боль, повреждение почек.",
+    "nextSteps": "Анализ мочи, посев, оценка размера и состава камней, диета/литотрипсия/хирургия по показаниям.",
+    "differentials": "Цистит, новообразование, полипы, сгустки крови.",
+    "source": "Merck Veterinary Manual — Urolithiasis",
+    "url": "https://www.merckvetmanual.com/urinary-system/urolithiasis-in-small-animals/overview-of-urolithiasis-in-small-animals"
+  },
+  {
+    "description": "Собака 3 года, подозрение на беременность. На УЗИ через 28 дней после вязки визуализируются плодные пузыри, сердцебиение плодов. Рентгенография пока неинформативна.",
+    "options": [
+      "Беременность, УЗИ",
+      "Пиометра",
+      "Гематометра",
+      "Киста яичника"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный метод — УЗИ для ранней диагностики беременности. С 25–35 дня можно обнаружить плодные пузыри и оценить жизнеспособность. Рентгенография становится информативной позже, после минерализации скелета.",
+    "redFlags": "Внематочная беременность, резорбция, гибель плодов, инфекция.",
+    "nextSteps": "Повторное УЗИ, оценка жизнеспособности, планирование родов, контроль сроков.",
+    "differentials": "Пиометра, мукометра, киста, ложная беременность.",
+    "source": "Merck Veterinary Manual — Pregnancy Determination",
+    "url": "https://www.merckvetmanual.com/management-and-nutrition/management-of-reproduction-dogs-and-cats/pregnancy-determination-in-bitches-and-queens"
+  },
+  {
+    "description": "Собака 7 лет, не стерилизована. На УЗИ — расширенная матка с анэхогенной/гипоэхогенной жидкостью и взвесью, стенки утолщены. Клинически — лихорадка, гнойные выделения.",
+    "options": [
+      "Пиометра",
+      "Беременность",
+      "Киста яичника",
+      "Метрит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — пиометра. Расширенная матка с жидкостью и взвесью у нестерилизованной собаки с лихорадкой и выделениями типична для гнойного воспаления. УЗИ помогает оценить толщину стенки и риск разрыва.",
+    "redFlags": "Сепсис, разрыв матки, перитонит, шок.",
+    "nextSteps": "Стабилизация, антибиотики, экстренная овариогистерэктомия, мониторинг.",
+    "differentials": "Беременность, мукометра, метрит, новообразование.",
+    "source": "Merck Veterinary Manual — Pyometra",
+    "url": "https://www.merckvetmanual.com/reproductive-system/reproductive-diseases-of-the-female-small-animal/cystic-endometrial-hyperplasia-pyometra-complex-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, увеличение живота. На рентгенограмме — потеря серозной детализации, гомогенное затемнение в брюшной полости, петли кишки смещены. На УЗИ — свободная жидкость.",
+    "options": [
+      "Асцит/перитонеальный выпот",
+      "Пневмоперитонеум",
+      "Гепатомегалия",
+      "Пиометра"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — свободная жидкость в брюшной полости. Потеря серозной детализации и гомогенное затемнение на рентгене, подтверждённые УЗИ, указывают на асцит или перитонеальный выпот. Причина может быть кардиогенной, печёночной, опухолевой или инфекционной.",
+    "redFlags": "Перитонит, сепсис, тампонада, гипоальбуминемия, злокачественный выпот.",
+    "nextSteps": "Диагностический лапароцентез, анализ жидкости, цитология, посев, УЗИ органов, ЭхоКГ.",
+    "differentials": "Пневмоперитонеум, гепатомегалия, спленомегалия, беременность, ожирение.",
+    "source": "Merck Veterinary Manual — Peritonitis",
+    "url": "https://www.merckvetmanual.com/digestive-system/peritonitis/peritonitis-in-animals"
+  },
+  {
+    "description": "Собака 9 лет, одышка, асцит. На ЭхоКГ — большой объём жидкости в перикарде, коллапс правого предсердия, вариабельность трансмитрального потока. На рентгене — шаровидная кардиомегалия.",
+    "options": [
+      "Перикардиальный выпот/тампонада",
+      "Плевральный выпот",
+      "Кардиогенный отёк лёгких",
+      "Пневмоторакс"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — перикардиальный выпот с признаками тампонады. Шаровидное сердце на рентгене и жидкость в перикарде на ЭхоКГ, коллапс правого предсердия и вариабельность потоков указывают на нарушение диастолического наполнения.",
+    "redFlags": "Тампонада, гипотензия, шок, остановка сердца.",
+    "nextSteps": "ЭхоКГ, перикардиоцентез при тампонаде, инфузия с осторожностью, поиск причины (новообразование, идиопатический выпот).",
+    "differentials": "Плевральный выпот, кардиомегалия, дилатационная кардиомиопатия, правосторонняя СН.",
+    "source": "Merck Veterinary Manual — Pericardial Disease",
+    "url": "https://www.merckvetmanual.com/circulatory-system/various-heart-diseases-in-dogs-and-cats/pericardial-disease-in-dogs-and-cats"
+  },
+  {
+    "description": "Кошка 12 лет, одышка. На ЭхоКГ — выраженная гипертрофия межжелудочковой перегородки и задней стенки, увеличение левого предсердия, динамическая обструкция выносящего тракта. На рентгене — кардиомегалия.",
+    "options": [
+      "Гипертрофическая кардиомиопатия",
+      "Дилатационная кардиомиопатия",
+      "Перикардиальный выпот",
+      "Пневмоторакс"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — гипертрофическая кардиомиопатия. Утолщение стенок левого желудочка, увеличение левого предсердия и динамическая обструкция типичны для HCM у кошки. ЭхоКГ — основной метод диагностики.",
+    "redFlags": "Застойная сердечная недостаточность, тромбоэмболия, аритмия, внезапная смерть.",
+    "nextSteps": "ЭхоКГ, NT-proBNP, давление, оценка функции почек, антикоагулянтная профилактика по показаниям.",
+    "differentials": "DCM, перикардиальный выпот, системная гипертензия, гипертиреоз.",
+    "source": "Merck Veterinary Manual — Cardiomyopathy in Cats",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heart-disease-in-cats/cardiomyopathy-in-cats"
+  },
+  {
+    "description": "Собака 2 года, хромота. На рентгенограмме таза — мелкая вертлужная впадина, уплощённая головка бедра, subluxation, вторичные остеофиты. Тест Ortolani положительный.",
+    "options": [
+      "Дисплазия тазобедренного сустава",
+      "Разрыв крестовидной связки",
+      "Вывих коленной чашечки",
+      "Паностит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — дисплазия тазобедренного сустава. Мелкая впадина, уплощённая головка бедра, subluxation и остеофиты типичны для дисплазии. Рентгенография — ключевой метод оценки степени.",
+    "redFlags": "Тяжёлый остеоартрит, двустороннее поражение, потеря функции.",
+    "nextSteps": "Рентгенография в стандартных проекциях, оценка Ortolani, контроль веса, физиотерапия, хирургия по показаниям.",
+    "differentials": "Разрыв ККС, вывих пателлы, остеоартрит, травма.",
+    "source": "Merck Veterinary Manual — Joint Disorders",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/musculoskeletal-system-introduction/joint-disorders-in-animals"
+  },
+  {
+    "description": "Собака 8 лет, хромота на тазовую конечность. На рентгене коленного сустава — выпот, остеофиты, смещение большеберцовой кости краниально. Положительный тест краниального выдвижения.",
+    "options": [
+      "Разрыв краниальной крестовидной связки",
+      "Дисплазия ТБС",
+      "Вывих пателлы",
+      "Паностит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — разрыв ККС с вторичным остеоартритом. Выпот, остеофиты и краниальное смещение большеберцовой кости вместе с положительным drawer-тестом типичны для разрыва. Рентген не визуализирует саму связку, но показывает последствия.",
+    "redFlags": "Разрыв мениска, прогрессирующий остеоартрит, двустороннее поражение.",
+    "nextSteps": "Рентген, оценка drawer/тибиального толчка, при необходимости МРТ/артроскопия, хирургия.",
+    "differentials": "Дисплазия ТБС, вывих пателлы, остеоартрит, новообразование.",
+    "source": "Merck Veterinary Manual — Joint Trauma",
+    "url": "https://www.merckvetmanual.com/musculoskeletal-system/arthropathies-and-related-disorders-in-small-animals/joint-trauma-in-dogs-and-cats"
+  },
+  {
+    "description": "Такса 6 лет, острая слабость тазовых конечностей. На МРТ — компрессия спинного мозга на уровне Th12–L1, дорсальное смещение диска. На рентгене — сужение межпозвонкового пространства.",
+    "options": [
+      "Межпозвонковая грыжа (IVDD)",
+      "Фиброкартилагинозная эмболия",
+      "Дисплазия ТБС",
+      "Дегенеративная миелопатия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — компрессия спинного мозга при IVDD. МРТ показывает смещение диска и степень компрессии, рентген — сужение пространства и косвенные признаки. МРТ/КТ необходимы для планирования хирургии.",
+    "redFlags": "Потеря глубокой болевой чувствительности, прогрессирующий паралич, миеломаляция.",
+    "nextSteps": "Неврологический осмотр, МРТ/КТ, консервативное лечение или хирургия в зависимости от степени.",
+    "differentials": "Фиброкартилагинозная эмболия, дискоспондилит, новообразование, травма.",
+    "source": "Merck Veterinary Manual — Intervertebral Disk Disease",
+    "url": "https://www.merckvetmanual.com/nervous-system/diseases-of-the-spinal-column-and-cord/degenerative-diseases-of-the-spinal-column-and-cord-in-animals"
+  },
+  {
+    "description": "Собака 10 лет, кашель. На рентгенограмме грудной клетки — множественные округлые мягкотканные узелки в лёгких, разного размера, преимущественно в каудальных долях. Лимфоузлы средостения увеличены.",
+    "options": [
+      "Метастатическое поражение лёгких",
+      "Пневмоторакс",
+      "Плевральный выпот",
+      "Кардиогенный отёк"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — множественные лёгочные узелки. Округлые мягкотканные образования разного размера в лёгких у пожилой собаки типичны для метастазов. Нужно найти первичную опухоль и оценить лимфоузлы.",
+    "redFlags": "Дыхательная недостаточность, плевральный выпот, кавитация, кровохарканье.",
+    "nextSteps": "КТ грудной клетки, поиск первичной опухоли, цитология/биопсия, стадирование.",
+    "differentials": "Гранулёмы, абсцессы, грибковая инфекция, первичная опухоль лёгкого.",
+    "source": "Merck Veterinary Manual — Radiography of Animals",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/diagnostic-imaging/radiography-of-animals"
+  },
+  {
+    "description": "Собака 5 лет, коллапс. На FAST-УЗИ — анэхогенная жидкость вокруг сердца и в брюшной полости. На рентгене — шаровидная кардиомегалия. Гипотензия, тахикардия, глухие тоны.",
+    "options": [
+      "Перикардиальный выпот/тампонада",
+      "Плевральный выпот",
+      "Пневмоторакс",
+      "Гемоабдомен без тампонады"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий визуальный паттерн — перикардиальный выпот с тампонадой. FAST выявляет жидкость вокруг сердца, а шаровидная кардиомегалия и глухие тоны поддерживают диагноз. Тампонада — клинический диагноз, требующий немедленного перикардиоцентеза.",
+    "redFlags": "Тампонада, шок, остановка сердца, гипотензия.",
+    "nextSteps": "ЭхоКГ, перикардиоцентез, инфузия с осторожностью, поиск причины.",
+    "differentials": "Плевральный выпот, кардиомегалия, правосторонняя СН, гемоторакс.",
+    "source": "Merck Veterinary Manual — Pericardial Disease",
+    "url": "https://www.merckvetmanual.com/circulatory-system/various-heart-diseases-in-dogs-and-cats/pericardial-disease-in-dogs-and-cats"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём визуальный паттерн и следующий шаг.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги и следующий диагностический шаг.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        </p>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор проекта и тренажера: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Инвазионные болезни: диагностика и лечение | ВетСим</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #FDF8F0;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: #3E5C4A;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            padding: 1.8rem 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #7C8F7C;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #F4F0E8;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-text, .scenario-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #3E5C4A;
+        }
+
+        .case-description {
+            background: #F8F6F0;
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #A3B18A;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #FDFBF7;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #E7EDE2;
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #F5F3EC; }
+
+        .option-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2C7DA0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-item label {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .option-item.correct-answer {
+            background: #E4F2DF;
+            border-color: #6B9E6B;
+        }
+
+        .option-item.wrong-answer {
+            background: #FDE8E0;
+            border-color: #D47A6A;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            background: #EEF2E9;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            color: #3E5C4A;
+        }
+
+        .btn-primary { background: #2C7DA0; color: white; }
+        .btn-primary:hover { background: #236B8A; }
+        .btn-secondary { background: #A3B18A; color: white; }
+        .btn-secondary:hover { background: #8FA375; }
+        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
+        .btn-success { background: #6B9E6B; color: white; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 24px;
+            background: #F8F6F0;
+            display: none;
+        }
+
+        .result-area .message {
+            font-size: 0.95rem;
+            color: #5A7052;
+            line-height: 1.5;
+        }
+
+        .explanation-area {
+            margin-top: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            background: #FDF7E6;
+            border: 1px dashed #C9D6BA;
+            display: none;
+            line-height: 1.55;
+            font-size: 0.93rem;
+        }
+
+        .explanation-area strong { color: #2C7DA0; }
+
+        .explanation-area h4 {
+            font-size: 0.9rem;
+            color: #1F4E6E;
+            margin: 1rem 0 0.25rem;
+        }
+
+        .explanation-area h4:first-of-type { margin-top: 0.8rem; }
+
+        .explanation-area .source-link {
+            display: inline-block;
+            margin-top: 0.8rem;
+            color: #2C7DA0;
+            font-size: 0.82rem;
+            text-decoration: none;
+            border-bottom: 1px dotted #2C7DA0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #EEF2E9;
+            color: #3E5C4A;
+            border-radius: 20px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #A7B89A;
+            margin-top: 2rem;
+            border-top: 1px solid #E2EAD9;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1.2rem 1rem; }
+            .option-item { padding: 0.6rem 1rem; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .btn { text-align: center; }
+            h1 { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+    <div style="background: #EEF2E9; padding: 0.8rem 1.5rem; border-bottom: 2px solid #A3B18A; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <strong style="color: #1F4E6E;">🐾 ВетСим</strong>
+            <span style="color: #5F7C62; margin-left: 1rem; font-size: 0.9rem;">Инвазионные болезни · РФ</span>
+        </div>
+        <div style="font-size: 0.8rem;">
+            <a href="index.html" style="color: #2C7DA0; text-decoration: none;">← Назад к списку</a>
+            <span style="color: #A7B89A; margin: 0 0.5rem;">|</span>
+            <span style="color: #A7B89A;">📧 https://vk.ru/vetsimpros</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>🪱 Инвазионные болезни: диагностика и лечение</h1>
+        <div class="sub">Гельминты, простейшие, клещи, блохи и зоонозы</div>
+
+        <div class="progress-bar">
+            <span class="progress-text" id="scenarioLabel">Сценарий 1 из 20</span>
+            <span class="scenario-counter" id="counterDisplay">✅ Пройдено: 0 · Верно: 0</span>
+        </div>
+
+        <div id="scenarioContainer">
+            <div class="case-description" id="caseDescription"></div>
+            <div class="options-group" id="optionsGroup"></div>
+        </div>
+
+        <div id="resultArea" class="result-area">
+            <div class="message" id="resultMessage"></div>
+        </div>
+
+        <div id="explanationArea" class="explanation-area">
+            <strong>📌 Паразитологический разбор:</strong>
+            <div id="explanationText"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+            <button id="showExplanationBtn" class="btn btn-secondary">📖 Показать пояснение</button>
+            <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующий сценарий</button>
+            <button id="restartBtn" class="btn btn-warning" style="display:none;">🔄 Начать заново</button>
+        </div>
+
+        <footer>© ВетСим — тренажёр для ветеринарного образования.</footer>
+    </div>
+
+    <script>
+        const scenarios = [
+  {
+    "description": "Щенок 4 месяца, диарея, вздутие, потеря веса. В кале — цисты Giardia. В доме ещё один щенок и кошка.",
+    "options": [
+      "Джиардиоз: фенбендазол и гигиена",
+      "Парвовирус",
+      "Кокцидиоз",
+      "Гельминтоз без лечения"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — джиардиоз. Цисты Giardia, диарея и потеря веса у щенка типичны. Лечение включает фенбендазол, при необходимости метронидазол, а также мытьё, дезинфекцию и обработку контактных животных.",
+    "redFlags": "Обезвоживание, гипогликемия, потеря веса, распространение в питомнике.",
+    "nextSteps": "Фенбендазол 50 мг/кг 3–5 дней, гигиена, повторный анализ, лечение контактов, контроль воды.",
+    "differentials": "Парвовирус, кокцидиоз, коронавирус, пищевая непереносимость.",
+    "russia": "В РФ доступны фенбендазол, метронидазол, пробиотики. Дезинфекция важна: Giardia устойчива во влажной среде.",
+    "source": "Merck Veterinary Manual — Giardiasis",
+    "url": "https://www.merckvetmanual.com/digestive-system/giardiasis-giardia/giardiasis-in-animals"
+  },
+  {
+    "description": "Котёнок 3 месяца, диарея со слизью, вздутие. В кале — ооцисты Isospora. В питомнике несколько котят.",
+    "options": [
+      "Кокцидиоз: триметоприм-сульфаниметоксазол и гигиена",
+      "Парвовирус",
+      "Джиардиоз",
+      "Токсокароз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — кокцидиоз. Ооцисты Isospora, диарея и вспышка в питомнике типичны. Лечение — триметоприм-сульфаниметоксазол или тoltrazuril, гигиена и изоляция.",
+    "redFlags": "Обезвоживание, кровь в кале, потеря веса, распространение.",
+    "nextSteps": "Копрология, антипротозойное лечение, дезинфекция, контроль контактов.",
+    "differentials": "Джиардиоз, парвовирус, коронавирус, гельминтоз.",
+    "russia": "В РФ доступны триметоприм-сульфаниметоксазол, толтразурил, фенбендазол. Лечение по весу и виду животного.",
+    "source": "Merck Veterinary Manual — Coccidiosis",
+    "url": "https://www.merckvetmanual.com/digestive-system/coccidiosis/coccidiosis-in-animals"
+  },
+  {
+    "description": "Щенок 2 месяца, большой живот, кашель, плохой аппетит. В кале — яйца Toxocara canis. Владелец спрашивает об опасности для ребёнка.",
+    "options": [
+      "Токсокароз, дегельминтизация и меры против зооноза",
+      "Парвовирус",
+      "Кокцидиоз",
+      "Джиардиоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — токсокароз. Яйца Toxocara, вздутый живот и кашель у щенка типичны. Toxocara опасна для человека, особенно для детей, поэтому важны дегельминтизация и гигиена.",
+    "redFlags": "Кишечная непроходимость, кашель, зооноз, отставание в росте.",
+    "nextSteps": "Пирантел или фенбендазол, повтор через 10–14 дней, гигиена, обработка среды, дегельминтизация контактов.",
+    "differentials": "Аскариды, кокцидиоз, джиардиоз, парвовирус.",
+    "russia": "В РФ доступны пирантел, фенбендазол, мильбемицин. Щенков дегельминтизируют с 2 недель и далее по протоколу.",
+    "source": "Merck Veterinary Manual — Roundworms",
+    "url": "https://www.merckvetmanual.com/digestive-system/gastrointestinal-parasites-of-small-animals/roundworms-in-small-animals"
+  },
+  {
+    "description": "Собака 5 лет, зуд в области ануса, «езда на попе». В кале — членики ленточного червя. Блохи не обнаружены, но собака контактирует с кошкой.",
+    "options": [
+      "Дипилидиоз, празиквантел и контроль блох",
+      "Токсокароз",
+      "Джиардиоз",
+      "Кокцидиоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — дипилидиоз. Членики в кале и зуд в области ануса типичны для Dipylidium caninum, который передаётся через блох. Лечение — празиквантел, но без контроля блох рецидив неизбежен.",
+    "redFlags": "Рецидив, блошиная инвазия, зооноз, зуд.",
+    "nextSteps": "Празиквантел, обработка от блох всех животных, обработка среды, повтор через 2–4 недели.",
+    "differentials": "Тениоз, токсокароз, аллергия на блох, анальный зуд.",
+    "russia": "В РФ доступны празиквантел, фенбендазол, пирантел, капли/таблетки от блох. Празиквантел часто в комбинации с пирантелом.",
+    "source": "Merck Veterinary Manual — Tapeworms",
+    "url": "https://www.merckvetmanual.com/digestive-system/gastrointestinal-parasites-of-small-animals/tapeworms-in-small-animals"
+  },
+  {
+    "description": "Собака 6 лет, кашель, непереносимость нагрузки, потеря веса. Живёт в эндемичном по дирофиляриозу регионе. Тест на антиген Dirofilaria immitis положительный.",
+    "options": [
+      "Дирофиляриоз: стадирование, доксициклин и меларсомин",
+      "Парвовирус",
+      "Лептоспироз",
+      "Бронхит"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — дирофиляриоз. Положительный антиген, кашель и непереносимость нагрузки типичны. Лечение включает стадирование, доксициклин, меларсомин и ограничение активности; при тяжёлом течении — хирургическое удаление.",
+    "redFlags": "Тромбоэмболия, лёгочная гипертензия, правосторонняя СН, кава-синдром.",
+    "nextSteps": "Рентген, ЭхоКГ, тест на микрофилярии, доксициклин, меларсомин по протоколу, профилактика.",
+    "differentials": "Бронхит, пневмония, кардиомиопатия, лёгочная гипертензия.",
+    "russia": "В РФ дирофиляриоз встречается в южных регионах. Доступны тесты, доксициклин, ивермектин/моксидектин для профилактики; меларсомин может быть недоступен.",
+    "source": "Merck Veterinary Manual — Heartworm Disease",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heartworm-disease/heartworm-disease-in-dogs-cats-and-ferrets"
+  },
+  {
+    "description": "Кошка 4 года, живёт на улице, кашель, одышка. Тест на Dirofilaria положительный. Владелец спрашивает, можно ли лечить как собаку.",
+    "options": [
+      "У кошек дирофиляриоз лечат иначе: поддержка и профилактика",
+      "Меларсомин в той же дозе",
+      "Не лечить",
+      "Антибиотик"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — дирофиляриоз у кошек отличается от собак. Меларсомин не применяют из-за риска тяжёлых реакций; лечение поддерживающее, профилактика и контроль симптомов. Диагноз сложнее, часто нужны антитела и ЭхоКГ.",
+    "redFlags": "Внезапная смерть, лёгочная гипертензия, бронхоспазм, рвота.",
+    "nextSteps": "Антитела/антиген, ЭхоКГ, рентген, поддержка, профилактика моксидектином/ивермектином, избегать меларсомина.",
+    "differentials": "Астма, кардиомиопатия, пневмония, плевральный выпот.",
+    "russia": "В РФ доступны профилактические макроциклические лактоны. Меларсомин для кошек не применяют; при тяжёлой симптоматике — стабилизация и перевод.",
+    "source": "Merck Veterinary Manual — Heartworm Disease",
+    "url": "https://www.merckvetmanual.com/circulatory-system/heartworm-disease/heartworm-disease-in-dogs-cats-and-ferrets"
+  },
+  {
+    "description": "Собака 3 года, после укуса клеща. Лихорадка, слабость, бледность, тёмная моча, желтуха. В мазке крови — Babesia canis.",
+    "options": [
+      "Бабезиоз: имидокарб и поддержка",
+      "Пироплазмоз не лечится",
+      "Лептоспироз",
+      "Дирофиляриоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — бабезиоз. Укус клеща, лихорадка, анемия, желтуха и гемоглобинурия типичны. Лечение — имидокарб, поддержка, контроль осложнений; при тяжёлой анемии — трансфузия.",
+    "redFlags": "Шок, ДВС, ОПП, тяжёлая анемия, неврологические signs.",
+    "nextSteps": "Мазок, ПЦР, имидокарб, инфузия, контроль PCV, коагулограммы, профилактика клещей.",
+    "differentials": "ИМГА, лептоспироз, отравление, гемоплазмоз.",
+    "russia": "В РФ бабезиоз распространён в южных регионах. Доступны имидокарб, азитромицин (альтернатива), препараты от клещей.",
+    "source": "Merck Veterinary Manual — Babesiosis",
+    "url": "https://www.merckvetmanual.com/circulatory-system/blood-parasites/babesiosis-in-animals"
+  },
+  {
+    "description": "Собака 4 года, привезена из эндемичного региона. Язвы на морде, потеря веса, лимфаденопатия, поражение почек. В цитологии — Leishmania.",
+    "options": [
+      "Лейшманиоз: подтверждение и комплексная терапия",
+      "Бабезиоз",
+      "Демодекоз",
+      "Пиодермия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — лейшманиоз. Язвы, лимфаденопатия, поражение почек и цитологическое подтверждение типичны. Лечение длительное, комплексное, с контролем почек и рецидивов.",
+    "redFlags": "Почечная недостаточность, иммунодефицит, рецидив, зооноз.",
+    "nextSteps": "Цитология/ПЦР, биохимия, анализ мочи, антимониат/милтефозин/аллопуринол по протоколу, контроль.",
+    "differentials": "Бабезиоз, грибковая инфекция, пиодермия, новообразование.",
+    "russia": "В РФ лейшманиоз встречается редко, чаще у привезённых животных. Препараты могут быть недоступны; лечение в специализированных центрах.",
+    "source": "Merck Veterinary Manual — Leishmaniosis",
+    "url": "https://www.merckvetmanual.com/circulatory-system/blood-parasites/leishmaniosis-in-animals"
+  },
+  {
+    "description": "Собака 2 года, генерализованная алопеция, эритема, комедоны, вторичная пиодермия. В соскобах — Demodex canis. Зуд умеренный.",
+    "options": [
+      "Демодекоз: акарицид и лечение пиодермии",
+      "Саркоптоз",
+      "Аллергия на блох",
+      "Дерматофитоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — демодекоз. Генерализованная алопеция, комедоны и Demodex в соскобах типичны. Лечение — изоксазолины или макроциклические лактоны, антибиотики при пиодермии; стероиды противопоказаны.",
+    "redFlags": "Глубокая пиодермия, сепсис, иммунодефицит, рецидив.",
+    "nextSteps": "Соскобы, цитология, изоксазолин, лечение инфекции, контроль соскобов до двух отрицательных.",
+    "differentials": "Саркоптоз, дерматофитоз, аллергия, эндокринопатия.",
+    "russia": "В РФ доступны изоксазолины (афоксоланер, флураланер), ивермектин, мильбемицин. Стероиды при демодекозе не применять.",
+    "source": "Merck Veterinary Manual — Mange",
+    "url": "https://www.merckvetmanual.com/integumentary-system/mange/mange-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 1 год, сильный зуд, расчёсы на ушах, локтях и животе. В соскобах — Sarcoptes scabiei. Владелец также чешется.",
+    "options": [
+      "Саркоптоз: акарицид и лечение контактов",
+      "Демодекоз",
+      "Аллергия на блох",
+      "Дерматофитоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — саркоптоз. Интенсивный зуд, расчёсы и Sarcoptes в соскобах типичны. Заболевание заразно для других животных и человека, поэтому лечат всех контактов и среду.",
+    "redFlags": "Вторичная пиодермия, зооноз, распространение в питомнике.",
+    "nextSteps": "Селамектин или изоксазолин, лечение контактов, стирка, повторная обработка.",
+    "differentials": "Демодекоз, аллергия, дерматофитоз, блошиная инвазия.",
+    "russia": "В РФ доступны селамектин, ивермектин, изоксазолины. Лечение контактных животных обязательно.",
+    "source": "Merck Veterinary Manual — Sarcoptic Mange",
+    "url": "https://www.merckvetmanual.com/integumentary-system/mange/mange-in-dogs-and-cats"
+  },
+  {
+    "description": "Кошка 2 года, трясёт головой, чешет уши, в ушной раковине — тёмный налёт. При отоскопии — Otodectes cynotis.",
+    "options": [
+      "Отодектоз: очистка и акарицид",
+      "Демодекоз",
+      "Саркоптоз",
+      "Грибковая инфекция"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — отодектоз. Тёмный налёт, зуд ушей и Otodectes при отоскопии типичны. Лечение — очистка ушей и акарицид, обработка всех контактных животных.",
+    "redFlags": "Повреждение барабанной перепонки, отит, распространение.",
+    "nextSteps": "Отоскопия, очистка, селамектин/ивермектин, лечение контактов, повтор через 2–4 недели.",
+    "differentials": "Отит, грибковая инфекция, аллергия, инородное тело.",
+    "russia": "В РФ доступны капли от отодектоза, селамектин, ивермектин. Не используйте препараты с ототоксичностью при повреждённой перепонке.",
+    "source": "Merck Veterinary Manual — Ear Mites",
+    "url": "https://www.merckvetmanual.com/ear-disorders/diseases-of-the-pinna/mite-infestations-affecting-the-pinna-in-animals"
+  },
+  {
+    "description": "Собака 5 лет, сильный зуд в области поясницы и хвоста, алопеция, блошиный дерматит. Владелец обработал только собаку, но не кошку и не дом.",
+    "options": [
+      "Аллергия на блох: обработка всех животных и среды",
+      "Демодекоз",
+      "Саркоптоз",
+      "Пищевая аллергия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — блошиная аллергия. Зуд в области хвоста и поясницы, алопеция и блохи типичны. Лечение включает обработку всех животных, среды и контроль реинфестации.",
+    "redFlags": "Вторичная пиодермия, анемия у котят, распространение.",
+    "nextSteps": "Изоксазолины/фипронил, обработка дома, лечение кошки, повтор через месяц.",
+    "differentials": "Атопия, пищевая аллергия, саркоптоз, дерматофитоз.",
+    "russia": "В РФ доступны фипронил, имидаклоприд, афоксоланер, флураланер, селамектин. Обрабатывайте всех животных в доме.",
+    "source": "Merck Veterinary Manual — Flea Allergy Dermatitis",
+    "url": "https://www.merckvetmanual.com/integumentary-system/fleas-and-flea-allergy-dermatitis/flea-allergy-dermatitis-in-dogs-and-cats"
+  },
+  {
+    "description": "Кошка 3 года, кашель, одышка, эозинофилия. В фекалиях — личинки Aelurostrongylus abstrusus. Живёт на улице, ест улиток.",
+    "options": [
+      "Лёгочный гельминтоз кошек",
+      "Астма",
+      "Дирофиляриоз",
+      "Пневмония"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — лёгочный гельминтоз. Кашель, эозинофилия и личинки в фекалиях типичны для Aelurostrongylus. Лечение — фенбендазол или макроциклические лактоны.",
+    "redFlags": "Тяжёлая одышка, пневмония, эозинофильный выпот.",
+    "nextSteps": "Baermann, фенбендазол, контроль дыхания, профилактика охоты.",
+    "differentials": "Астма, дирофиляриоз, пневмония, плевральный выпот.",
+    "russia": "В РФ доступны фенбендазол, ивермектин, селамектин. Диагностика — Baermann или ПЦР.",
+    "source": "Merck Veterinary Manual — Parasitology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/parasitology/parasitology-in-veterinary-practice"
+  },
+  {
+    "description": "Собака 2 года, кашель, непереносимость нагрузки, нарушение свёртывания. В фекалиях — личинки Angiostrongylus vasorum. Живёт в эндемичном районе.",
+    "options": [
+      "Лёгочный гельминтоз собак",
+      "Дирофиляриоз",
+      "Пневмония",
+      "Бабезиоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — ангиостронгилёз. Кашель, непереносимость нагрузки и нарушения свёртывания типичны для Angiostrongylus vasorum. Лечение — макроциклические лактоны, поддержка.",
+    "redFlags": "Кровотечения, пневмония, лёгочная гипертензия, ДВС.",
+    "nextSteps": "Baermann/ПЦР, фенбендазол или моксидектин, контроль коагуляции, профилактика.",
+    "differentials": "Дирофиляриоз, пневмония, отравление родентицидом, ДВС.",
+    "russia": "В РФ ангиостронгилёз встречается в отдельных регионах. Доступны фенбендазол, моксидектин; диагностика ограничена.",
+    "source": "Merck Veterinary Manual — Parasitology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/parasitology/parasitology-in-veterinary-practice"
+  },
+  {
+    "description": "Кошка 1 год, хроническая диарея, вздутие, неприятный запах. В кале — Tritrichomonas foetus. Лечение метронидазолом не помогло.",
+    "options": [
+      "Трихомоноз: ронидазол и гигиена",
+      "Джиардиоз",
+      "Кокцидиоз",
+      "Пищевая аллергия"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — трихомоноз. Хроническая диарея, вздутие и Tritrichomonas в кале типичны. Метронидазол часто неэффективен; используют ронидазол и строгую гигиену.",
+    "redFlags": "Обезвоживание, потеря веса, распространение в питомнике.",
+    "nextSteps": "ПЦР, ронидазол, изоляция, дезинфекция, лечение контактов.",
+    "differentials": "Джиардиоз, кокцидиоз, воспалительная болезнь кишечника, коронавирус.",
+    "russia": "Ронидазол может быть недоступен; используют метронидазол с ограниченным эффектом. Диагностика — ПЦР.",
+    "source": "Merck Veterinary Manual — Trichomoniasis",
+    "url": "https://www.merckvetmanual.com/digestive-system/trichomoniasis/trichomoniasis-in-animals"
+  },
+  {
+    "description": "Щенок 3 месяца, диарея, иммунодефицит. В кале — Cryptosporidium. В доме есть человек с иммунодефицитом.",
+    "options": [
+      "Криптоспоридиоз: поддержка и меры против зооноза",
+      "Кокцидиоз",
+      "Джиардиоз",
+      "Парвовирус"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — криптоспоридиоз. Диарея и Cryptosporidium у щенка типичны; заболевание опасно для иммунокомпрометированных людей. Лечение поддерживающее, специфическая терапия ограничена.",
+    "redFlags": "Обезвоживание, зооноз, тяжёлое течение у иммунодефицитных.",
+    "nextSteps": "ПЦР, поддержка, гигиена, предупреждение владельца, изоляция.",
+    "differentials": "Джиардиоз, кокцидиоз, парвовирус, бактериальная диарея.",
+    "russia": "В РФ доступны тесты и поддерживающая терапия; специфические препараты ограничены. Гигиена рук обязательна.",
+    "source": "Merck Veterinary Manual — Cryptosporidiosis",
+    "url": "https://www.merckvetmanual.com/digestive-system/cryptosporidiosis/cryptosporidiosis-in-animals"
+  },
+  {
+    "description": "Кошка 2 года, лихорадка, одышка, желтуха, увеличение лимфоузлов. Владелец беременен. В крови — Toxoplasma gondii.",
+    "options": [
+      "Токсоплазмоз: лечение и консультация по зоонозу",
+      "Джиардиоз",
+      "Бабезиоз",
+      "Лейшманиоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — токсоплазмоз. Лихорадка, одышка, желтуха и лимфаденопатия у кошки возможны при токсоплазмозе. Беременным владельцам нужна консультация по зоонозу и гигиене.",
+    "redFlags": "Пневмония, гепатит, энцефалит, зооноз для беременных.",
+    "nextSteps": "Серология/ПЦР, клиндамицин + пириметамин, фолиевая кислота, консультация владельца.",
+    "differentials": "FeLV, FIP, лимфома, бактериальная инфекция.",
+    "russia": "В РФ доступны клиндамицин, пириметамин, фолиевая кислота. Беременным — избегать контакта с лотком и сырым мясом.",
+    "source": "Merck Veterinary Manual — Toxoplasmosis",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/toxoplasmosis/toxoplasmosis-in-animals"
+  },
+  {
+    "description": "Собака 4 года, зуд, алопеция, корочки. В соскобах — Demodex. Владелец использовал стероидный крем, стало хуже.",
+    "options": [
+      "Демодекоз: стероиды противопоказаны",
+      "Саркоптоз",
+      "Аллергия",
+      "Дерматофитоз"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий синдром — демодекоз, обострённый стероидами. Глюкокортикоиды подавляют иммунитет и усугубляют размножение клещей. Лечение — акарицид и терапия вторичной инфекции.",
+    "redFlags": "Генерализация, пиодермия, сепсис, иммунодефицит.",
+    "nextSteps": "Соскобы, изоксазолин, антибиотики, отмена стероидов, контроль до отрицательных соскобов.",
+    "differentials": "Саркоптоз, дерматофитоз, аллергия, эндокринопатия.",
+    "russia": "В РФ доступны изоксазолины, ивермектин, мильбемицин. Стероиды при демодекозе не применять.",
+    "source": "Merck Veterinary Manual — Demodicosis",
+    "url": "https://www.merckvetmanual.com/integumentary-system/mange/mange-in-dogs-and-cats"
+  },
+  {
+    "description": "Собака 3 года, после поездки в лес. На теле найден клещ. Через неделю — лихорадка, хромота, увеличение лимфоузлов. Владелец спрашивает, нужно ли сдавать тест.",
+    "options": [
+      "Тест на боррелиоз и другие клещевые инфекции",
+      "Только антибиотик без теста",
+      "Ничего не делать",
+      "Удалить клеща и забыть"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — клещевые инфекции. После укуса клеща возможны боррелиоз, анаплазмоз, эрлихиоз, бабезиоз. Лихорадка и хромота требуют тестирования и оценки клиники.",
+    "redFlags": "Артрит, анемия, тромбоцитопения, неврологические signs.",
+    "nextSteps": "ПЦР/серология, доксициклин при боррелиозе/анаплазмозе, имидокарб при бабезиозе, профилактика клещей.",
+    "differentials": "Бабезиоз, анаплазмоз, эрлихиоз, травма, артрит.",
+    "russia": "В РФ доступны тесты на боррелиоз, анаплазмоз, эрлихиоз, бабезиоз. Доксициклин и имидокарб доступны.",
+    "source": "Merck Veterinary Manual — Tick-borne Diseases",
+    "url": "https://www.merckvetmanual.com/infectious-diseases/tick-borne-diseases-of-dogs-and-cats"
+  },
+  {
+    "description": "Владелец двух собак и кошки хочет «одну таблетку от всех паразитов» раз в год. В доме есть щенок и ребёнок.",
+    "options": [
+      "Индивидуальный план по возрасту, виду и риску, а не одна таблетка в год",
+      "Одна таблетка всем раз в год",
+      "Только от блох",
+      "Только от глистов"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ведущий принцип — индивидуальная противопаразитарная программа. Риск зависит от вида, возраста, образа жизни, региона и контакта с детьми. Нужны разные препараты и кратность, а не универсальная схема.",
+    "redFlags": "Зоонозы, резистентность, токсичность у котят, передозировка.",
+    "nextSteps": "Составить план для каждого животного, учесть вес, беременность, возраст, регион, обработку среды.",
+    "differentials": "Блохи, клещи, гельминты, простейшие, дерматофиты.",
+    "russia": "В РФ доступны комбинированные препараты, но не все разрешены котятам и щенкам. Подбирайте по весу и инструкции.",
+    "source": "Merck Veterinary Manual — Parasitology",
+    "url": "https://www.merckvetmanual.com/clinical-pathology-and-procedures/parasitology/parasitology-in-veterinary-practice"
+  }
+];
+
+        let currentIndex = 0;
+        let completedCount = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        const totalScenarios = scenarios.length;
+
+        const caseDescription = document.getElementById('caseDescription');
+        const optionsGroup = document.getElementById('optionsGroup');
+        const checkBtn = document.getElementById('checkBtn');
+        const showExplanationBtn = document.getElementById('showExplanationBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const resultArea = document.getElementById('resultArea');
+        const resultMessage = document.getElementById('resultMessage');
+        const explanationArea = document.getElementById('explanationArea');
+        const explanationText = document.getElementById('explanationText');
+        const scenarioLabel = document.getElementById('scenarioLabel');
+        const counterDisplay = document.getElementById('counterDisplay');
+
+        function renderScenario(index) {
+            const scenario = scenarios[index];
+            if (!scenario) return;
+
+            isAnswered = false;
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            nextBtn.disabled = true;
+            checkBtn.disabled = false;
+            showExplanationBtn.disabled = false;
+            restartBtn.style.display = 'none';
+
+            scenarioLabel.textContent = `Сценарий ${index + 1} из ${totalScenarios}`;
+            caseDescription.textContent = scenario.description;
+
+            optionsGroup.innerHTML = '';
+            scenario.options.forEach((optionText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'syndrome';
+                radio.value = idx;
+                radio.id = `option-${idx}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `option-${idx}`;
+                label.textContent = optionText;
+
+                div.appendChild(radio);
+                div.appendChild(label);
+                optionsGroup.appendChild(div);
+            });
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `✅ Пройдено: ${completedCount} · Верно: ${correctCount}`;
+        }
+
+        function buildExplanation(scenario, showAnswer) {
+            const answer = showAnswer
+                ? `<p><strong>Правильный ответ:</strong> ${scenario.options[scenario.correctIndex]}</p>`
+                : '';
+            return `${answer}
+                <p>${scenario.explanation}</p>
+                <h4>🚩 Красные флаги</h4>
+                <p>${scenario.redFlags}</p>
+                <h4>🧪 Что делать дальше</h4>
+                <p>${scenario.nextSteps}</p>
+                <h4>🇷🇺 Препараты и доступность в РФ</h4>
+                <p>${scenario.russia}</p>
+                <h4>🔀 Дифференциальные диагнозы</h4>
+                <p>${scenario.differentials}</p>
+                <a class="source-link" href="${scenario.url}" target="_blank" rel="noopener noreferrer">Источник: ${scenario.source}</a>`;
+        }
+
+        function checkAnswer() {
+            if (isAnswered) return;
+
+            const selected = document.querySelector('input[name="syndrome"]:checked');
+            if (!selected) {
+                alert('Пожалуйста, выберите один из вариантов.');
+                return;
+            }
+
+            const selectedIndex = parseInt(selected.value, 10);
+            const scenario = scenarios[currentIndex];
+            const isCorrect = (selectedIndex === scenario.correctIndex);
+
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                item.classList.remove('correct-answer', 'wrong-answer');
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else if (idx === selectedIndex && !isCorrect) item.classList.add('wrong-answer');
+            });
+
+            resultArea.style.display = 'block';
+            if (isCorrect) {
+                correctCount++;
+                resultMessage.innerHTML = '✅ Правильно! Разберём паразитологическую тактику и лечение.';
+            } else {
+                resultMessage.innerHTML = `❌ Неправильно. Правильный ответ: <strong>${scenario.options[scenario.correctIndex]}</strong>`;
+            }
+
+            explanationText.innerHTML = buildExplanation(scenario, false);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('input[name="syndrome"]').forEach(input => input.disabled = true);
+            nextBtn.disabled = false;
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            isAnswered = true;
+            updateCounter();
+        }
+
+        function showExplanation() {
+            if (isAnswered) return;
+            const scenario = scenarios[currentIndex];
+            explanationText.innerHTML = buildExplanation(scenario, true);
+            explanationArea.style.display = 'block';
+
+            document.querySelectorAll('.option-item').forEach((item, idx) => {
+                if (idx === scenario.correctIndex) item.classList.add('correct-answer');
+                else item.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            showExplanationBtn.disabled = true;
+        }
+
+        function nextScenario() {
+            if (!isAnswered) return;
+            completedCount++;
+
+            if (currentIndex + 1 < totalScenarios) {
+                currentIndex++;
+                renderScenario(currentIndex);
+                updateCounter();
+            } else {
+                updateCounter();
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const percent = Math.round((correctCount / totalScenarios) * 100);
+            scenarioLabel.textContent = 'Тренажёр завершён';
+            caseDescription.innerHTML = `<span class="badge">Итог</span><br><strong>Вы прошли все ${totalScenarios} сценариев.</strong><br>Правильных ответов: ${correctCount} из ${totalScenarios} (${percent}%).<br><br>Разберите сценарии, где были ошибки: обратите внимание на красные флаги, диагностику и лечение.`;
+            optionsGroup.innerHTML = '';
+            resultArea.style.display = 'none';
+            explanationArea.style.display = 'none';
+            checkBtn.disabled = true;
+            showExplanationBtn.disabled = true;
+            nextBtn.disabled = true;
+            restartBtn.style.display = 'inline-block';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            completedCount = 0;
+            correctCount = 0;
+            isAnswered = false;
+            updateCounter();
+            renderScenario(0);
+        }
+
+        function init() {
+            renderScenario(0);
+            updateCounter();
+            checkBtn.addEventListener('click', checkAnswer);
+            showExplanationBtn.addEventListener('click', showExplanation);
+            nextBtn.addEventListener('click', nextScenario);
+            restartBtn.addEventListener('click', restart);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+    <footer style="padding: 1.5rem 0; text-align: center; border-top: 1px solid #E2E9DC; font-size: 0.75rem; color: #89A07B; margin-top: 2rem;">
+        <p>🐾 <strong>ВетСим</strong> — интерактивные тренажёры для ветеринарного образования</p>
+        <p style="margin-top: 0.5rem;">
+            Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" style="color: #568A6B;">CC BY‑NC 4.0</a>
+        <p style="font-size: 0.7rem; color: #89A07B;">
+            © 2026 ВетСим · Автор проекта и тренажера: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔬 Гистология · Мини-карта · ВетСим</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f2f6f4; color: #1c3a2e; padding: 18px; max-width: 900px; margin: 0 auto; }
+  header { background: linear-gradient(135deg,#1e6b4f,#2f9e73); color:#fff; border-radius: 14px; padding: 16px 22px; margin-bottom: 16px; }
+  header h1 { font-size: 1.35rem; }
+  header p.sub { font-size: .85rem; opacity:.9; margin-top: 4px; }
+  .panel { background:#fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .panel h2 { font-size: 1.05rem; color:#1e6b4f; margin-bottom: 10px; }
+  /* ---- Таймер ---- */
+  .timerbox { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  #timer { font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; color:#1e6b4f; min-width: 150px; }
+  .timerbox.run #timer { color:#b3541e; }
+  .timerbox.over #timer { color:#c62828; animation: blink 1s steps(2,start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  .tbtn { border:none; border-radius: 8px; padding: 9px 16px; font-size: .95rem; cursor:pointer; background:#1e6b4f; color:#fff; }
+  .tbtn.alt { background:#eef4f1; color:#1e6b4f; border:1px solid #bcd2c9; }
+  #signal { display:none; background:#c62828; color:#fff; font-weight:700; padding:8px 16px; border-radius:8px; }
+  .timerbox.over #signal { display:inline-block; animation: pulse .6s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  /* ---- Формы ---- */
+  label.fld { display:block; font-size:.86rem; font-weight:600; margin:12px 0 4px; }
+  textarea, input[type=text] { width:100%; border:1px solid #bcd2c9; border-radius:8px; padding:8px 10px; font: inherit; font-size:.95rem; background:#fbfdfc; }
+  textarea { min-height: 52px; resize: vertical; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .chip { border:1px solid #bcd2c9; border-radius:20px; padding:5px 13px; font-size:.85rem; cursor:pointer; background:#fff; user-select:none; }
+  .chip.on { background:#1e6b4f; color:#fff; border-color:#1e6b4f; }
+  table { width:100%; border-collapse: collapse; margin-top:8px; font-size:.92rem; }
+  th, td { border:1px solid #bcd2c9; padding:7px 9px; text-align:left; vertical-align: top; }
+  th { background:#eef4f1; }
+  td.fill { min-width: 140px; }
+  textarea.cellta { min-height: 40px; border:none; background:transparent; padding:2px; }
+  details { margin-top: 10px; border:1px solid #d7e5df; border-radius:8px; padding:8px 12px; background:#fbfdfc; }
+  summary { cursor:pointer; font-weight:600; font-size:.92rem; color:#1e6b4f; }
+  details ul { margin: 8px 0 4px 18px; font-size:.92rem; }
+  details li { margin-bottom: 4px; }
+  .warn { background:#fff7ec; border-left: 4px solid #e8a13c; border-radius: 8px; padding: 10px 14px; font-size:.88rem; margin-bottom: 14px; }
+  /* ---- Кнопки действий ---- */
+  .actions { display:flex; gap:12px; flex-wrap:wrap; }
+  .big { border:none; border-radius:10px; padding:12px 22px; font-size:1rem; font-weight:600; cursor:pointer; }
+  .big.save { background:#1e6b4f; color:#fff; }
+  .big.reset { background:#fff; color:#1e6b4f; border:2px solid #1e6b4f; }
+  .idline { display:flex; gap:12px; flex-wrap:wrap; }
+  .idline div { flex:1; min-width: 200px; }
+  footer { text-align:center; font-size:.78rem; color:#6b8f82; margin-top: 18px; }
+  /* ---- Печать ---- */
+  @media print {
+    body { background:#fff; padding:0; }
+    header { border-radius:0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .timerbox, .actions, .noprint { display:none !important; }
+    textarea, input[type=text] { border:1px solid #999; }
+    .panel { box-shadow:none; border:1px solid #ccc; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Гистология</h1>
+  <p class="sub">Мини-карта станции · «Кожа — зеркало здоровья» · МДК 02.01 · ВетСим</p>
+</header>
+
+<div class="panel noprint">
+  <h2>⏱ Таймер станции — 6 минут</h2>
+  <div class="timerbox" id="timerbox">
+    <div id="timer">06:00</div>
+    <button class="tbtn" id="btnStart">▶ Старт</button>
+    <button class="tbtn alt" id="btnPause">⏸ Пауза</button>
+    <button class="tbtn alt" id="btnReset">↺ Сброс</button>
+    <div id="signal">🔔 Время вышло — сохраняем и переходим!</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>👥 Команда</h2>
+  <div class="idline">
+    <div>
+      <label class="fld">Номер команды</label>
+      <select id="teamNum" style="width:100%;padding:8px;border:1px solid #bcd2c9;border-radius:8px;font:inherit;">
+        <option value="1">Команда 1</option>
+        <option value="2">Команда 2</option>
+        <option value="3">Команда 3</option>
+      </select>
+    </div>
+    <div>
+      <label class="fld">ФИО участников (через запятую)</label>
+      <input type="text" id="teamNames" placeholder="Иванов И., Петров П., Сидорова А., Кузнецов Д.">
+    </div>
+  </div>
+</div>
+
+<div class="warn">⚠️ <b>Биобезопасность:</b> работаем спокойно и бережно, в перчатках. Осторожно со стёклами и микроскопом. После работы — руки и рабочая поверхность.</div>
+
+<div class="panel">
+  <h2>📖 Алгоритм работы</h2>
+  <p>Станция «Гистология»: работа с микропрепаратами кожи и скотч-тестом. Цель: распознать основные структуры кожи, найти границу нормы и патологии.</p>
+  <details open>
+<summary>Правила работы с микроскопом (кратко)</summary>
+<ul>
+<li>Начинайте с <b>малого увеличения</b>: сначала общий план строения препарата.</li>
+<li>Перемещайте препарат медленно от края к центру.</li>
+<li>К большому увеличению переходите только после того, как нашли нужную структуру.</li>
+<li>Резкость и освещение — постепенно; не используйте грубый винт на большом увеличении.</li>
+<li>После работы — препарат в штатив, освещение выключить, микроскоп накрыть.</li>
+</ul>
+</details>
+<details open>
+<summary>Что искать на препаратах</summary>
+<ul>
+<li><b>Кожа без волос:</b> граница эпидермиса и дермы; сосочковый и сетчатый слои; подкожная основа с адипоцитами.</li>
+<li><b>Кожа с волосом:</b> стержень и корень волоса; волосяная луковица и сосочек; сальные и потовые железы.</li>
+<li><b>Скотч-тест:</b> рассмотрите при малом и большом увеличении; при обнаружении — форма, размеры, количество, локализация клещей.</li>
+</ul>
+</details>
+</div>
+
+<div class="panel">
+  <h2>✍️ Рабочие поля — заполняет оператор ввода команды</h2>
+  
+<table>
+<tr><th style="width:26%">Препарат</th><th style="width:40%">Найдено</th><th>Комментарий команды</th></tr>
+<tr><td><b>Кожа без волос</b><br><span style="font-size:.78rem">эпидермис · сосочковый слой · сетчатый слой · подкожная основа с адипоцитами</span></td>
+    <td><textarea class="cellta" id="s2_skin1"></textarea></td><td><textarea class="cellta" id="s2_skin1c"></textarea></td></tr>
+<tr><td><b>Кожа с волосом</b><br><span style="font-size:.78rem">стержень и корень · луковица · сосочек · сальные железы · потовые железы</span></td>
+    <td><textarea class="cellta" id="s2_skin2"></textarea></td><td><textarea class="cellta" id="s2_skin2c"></textarea></td></tr>
+<tr><td><b>Скотч-тест</b><br><span style="font-size:.78rem">клещи Demodex</span></td>
+    <td><textarea class="cellta" id="s2_scotch"></textarea></td><td><textarea class="cellta" id="s2_scotchc"></textarea></td></tr>
+<tr><td><b>Молочная железа</b><br><span style="font-size:.78rem">по возможности, если время осталось</span></td>
+    <td><textarea class="cellta" id="s2_mammary"></textarea></td><td><textarea class="cellta" id="s2_mammaryc"></textarea></td></tr>
+</table>
+<label class="fld">Вывод команды: как строение кожи связано с её функциями?</label>
+<textarea id="s2_conclusion"></textarea>
+
+</div>
+
+<div class="panel">
+  <h2>✅ Самопроверка перед переходом</h2>
+<div class="chips">
+  <span class="chip">Начали с малого увеличения</span>
+  <span class="chip">На коже с волосом найдены луковица и железы</span>
+  <span class="chip">Скотч-тест описан объективно</span>
+  <span class="chip">Сформулирован вывод «строение → функция»</span>
+  <span class="chip">PDF сохранён ✔</span>
+</div>
+<p style="font-size:.8rem;color:#6b8f82;margin-top:8px;">Эталон ответов — в полной инструкционной карте (открывается после выполнения).</p>
+</div>
+
+<div class="actions">
+  <button class="big save" id="btnSave">💾 Сохранить в PDF</button>
+  <button class="big reset" id="btnNew">🧹 Начать заново (следующая команда)</button>
+</div>
+
+<footer>© ВетСим · Мини-карта станции «Гистология» · занятие «Кожа — зеркало здоровья»<br>Автор: Тераевич Алла Сергеевна, БПОУ ВО «Вологодский аграрно-экономический колледж»</footer>
+
+<script>
+(function() {
+  var KEY = 'vetsim_minikarta_gisto';
+  var FILE_STATION = 'Гистология';
+  var DURATION = 6*60; // секунд
+  var left = DURATION, timerId = null, over = false;
+  var timerEl = document.getElementById('timer');
+  var box = document.getElementById('timerbox');
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
+  if (saved) {
+    if (saved.fields) Object.keys(saved.fields).forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.value = saved.fields[id];
+    });
+    if (saved.teamNum) document.getElementById('teamNum').value = saved.teamNum;
+  }
+  function collect() {
+    var d = { fields: {} };
+    document.querySelectorAll('textarea, input[type=text]').forEach(function(el) {
+      if (el.id) d.fields[el.id] = el.value;
+    });
+    d.teamNum = document.getElementById('teamNum').value;
+    return d;
+  }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch(e) {} }
+  document.body.addEventListener('input', persist);
+  document.getElementById('teamNum').addEventListener('change', persist);
+
+  function pad(n) { return (n<10?'0':'')+n; }
+  function render() {
+    var m = Math.floor(left/60), s = left%60;
+    timerEl.textContent = pad(m)+':'+pad(s);
+  }
+  function beep() {
+    try {
+      var ctx = new (window.AudioContext||window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach(function(t) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 880; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.35);
+      });
+    } catch(e) {}
+  }
+  function finish() {
+    over = true; box.classList.add('over'); render(); beep();
+    if (navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
+  }
+  function tick() {
+    left--;
+    if (left <= 0) { left = 0; render(); finish(); return; }
+    render();
+  }
+  function updateBtn() {
+    document.getElementById('btnStart').textContent = timerId ? '⏸ Пауза' : '▶ Старт';
+  }
+  document.getElementById('btnStart').addEventListener('click', function() {
+    if (timerId) { clearInterval(timerId); timerId = null; box.classList.remove('run'); }
+    else { if (over) return; box.classList.add('run'); timerId = setInterval(tick, 1000); }
+    updateBtn();
+  });
+  document.getElementById('btnPause').addEventListener('click', function() {
+    if (timerId) { clearInterval(timerId); timerId = null; box.classList.remove('run'); }
+    updateBtn();
+  });
+  document.getElementById('btnReset').addEventListener('click', function() {
+    clearInterval(timerId); timerId = null; left = DURATION; over = false;
+    box.classList.remove('over'); box.classList.remove('run'); render(); updateBtn();
+  });
+
+  document.getElementById('btnSave').addEventListener('click', function() {
+    var cmd = document.getElementById('teamNum').value;
+    document.title = 'Команда ' + cmd + ' — Станция ' + FILE_STATION;
+    window.print();
+  });
+  document.getElementById('btnNew').addEventListener('click', function() {
+    if (!confirm('Очистить карту для следующей команды? Несохранённый PDF текущей команды будет потерян.')) return;
+    localStorage.removeItem(KEY);
+    document.querySelectorAll('textarea, input[type=text]').forEach(function(el) { el.value = ''; });
+    document.getElementById('btnReset').click();
+  });
+  render();
+  // чипы самопроверки — только визуальная отметка
+  document.querySelectorAll('.chip').forEach(function(c) {{
+    c.addEventListener('click', function() {{ c.classList.toggle('on'); }});
+  }});
+})();
+</script>
+</body>
+</html>

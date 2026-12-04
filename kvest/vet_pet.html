@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВетПитомец — игра для будущих ветеринаров</title>
+<style>
+  /* === Сброс и базовые стили === */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg-1: #FFF5E1;
+    --bg-2: #FFE8D6;
+    --card: #FFFFFF;
+    --text: #3D2C1E;
+    --text-soft: #8B7355;
+    --accent: #FF8C42;
+    --accent-soft: #FFD4A8;
+    --health: #E74C3C;
+    --mood: #F1C40F;
+    --hunger: #E67E22;
+    --exp: #3498DB;
+    --good: #27AE60;
+    --bad: #C0392B;
+    --shadow: 0 4px 16px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app { max-width: 720px; margin: 0 auto; }
+
+  /* === Экраны === */
+  .screen { animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* === Экран выбора питомца === */
+  .choose-title { text-align: center; margin: 12px 0 6px; font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; }
+  .choose-sub { text-align: center; color: var(--text-soft); margin-bottom: 18px; font-size: 0.98rem; }
+
+  .pet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+  .pet-card {
+    background: var(--card);
+    border: 3px solid transparent;
+    border-radius: var(--radius);
+    padding: 18px 10px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .15s, border-color .15s;
+  }
+  .pet-card:hover { transform: translateY(-4px); border-color: var(--accent-soft); }
+  .pet-card:active { transform: translateY(-1px); }
+  .pet-emoji { font-size: 3.4rem; display: block; line-height: 1; }
+  .pet-name { font-weight: 700; font-size: 1.1rem; margin-top: 6px; }
+  .pet-desc { font-size: 0.82rem; color: var(--text-soft); margin-top: 4px; min-height: 2.4em; }
+
+  /* === Верхняя панель === */
+  .top-panel { background: var(--card); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .day-badge { background: var(--accent); color: white; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; }
+  .pet-badge { font-size: 0.88rem; color: var(--text-soft); }
+  .pet-badge b { color: var(--text); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .stat { text-align: center; }
+  .stat-label { font-size: 0.68rem; color: var(--text-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stat-bar { height: 8px; background: #EEE; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .stat-fill { height: 100%; border-radius: 999px; transition: width .5s ease; }
+  .stat-value { font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+  .stat.health .stat-fill { background: var(--health); }
+  .stat.mood .stat-fill { background: var(--mood); }
+  .stat.hunger .stat-fill { background: var(--hunger); }
+  .stat.exp .stat-fill { background: var(--exp); }
+
+  /* === Прогресс дней === */
+  .day-progress { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .day-dot { width: 10px; height: 10px; border-radius: 50%; background: #DDD; transition: all .2s; }
+  .day-dot.done { background: var(--good); }
+  .day-dot.current { background: var(--accent); transform: scale(1.4); }
+
+  /* === Сцена с питомцем === */
+  .pet-stage { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-align: center; margin-bottom: 12px; }
+  .pet-big { font-size: clamp(5rem, 22vw, 7rem); line-height: 1; display: inline-block; animation: petBob 2.4s ease-in-out infinite; }
+  @keyframes petBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .pet-big.sick { animation: petSick 1.6s ease-in-out infinite; filter: saturate(0.8); }
+  @keyframes petSick { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-2deg) translateY(-2px); } 75% { transform: rotate(2deg) translateY(-2px); } }
+  .pet-big.happy { animation: petHappy 0.7s ease-in-out infinite; }
+  @keyframes petHappy { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.08); } }
+
+  .pet-name-text { margin-top: 6px; font-size: 1.05rem; font-weight: 700; }
+  .symptom-banner { background: #FFF0F0; border: 2px dashed var(--health); color: var(--health); padding: 8px 14px; border-radius: 12px; font-weight: 700; margin: 8px auto 0; display: inline-block; font-size: 0.95rem; }
+  .phase-hint { color: var(--text-soft); font-size: 0.9rem; margin-top: 10px; font-style: italic; }
+
+  /* === Кнопки действий === */
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .btn { border: none; background: var(--accent); color: white; font-size: 1rem; font-weight: 700; padding: 14px 12px; border-radius: 12px; cursor: pointer; transition: transform .12s, filter .12s, opacity .12s; box-shadow: 0 3px 0 rgba(0,0,0,0.12); font-family: inherit; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.secondary { background: #95A5A6; }
+  .btn.green { background: var(--good); }
+  .btn.blue { background: var(--exp); }
+  .btn.yellow { background: var(--mood); color: #5d4500; }
+
+  /* === Зоны осмотра === */
+  .panel { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .panel-title { font-weight: 700; margin-bottom: 10px; text-align: center; font-size: 1.05rem; }
+  .zones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .zone { border: 2px solid #EEE; background: #FAFAFA; border-radius: 12px; padding: 14px 8px; cursor: pointer; text-align: center; font-weight: 600; transition: all .15s; font-size: 0.95rem; font-family: inherit; color: var(--text); }
+  .zone:hover { border-color: var(--accent); background: #FFF8F0; }
+  .zone.examined { border-color: var(--accent); background: var(--accent-soft); cursor: default; }
+  .zone-icon { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+  .findings { margin-top: 12px; }
+  .finding { padding: 9px 12px; border-radius: 8px; font-size: 0.93rem; margin-bottom: 6px; border-left: 4px solid var(--accent); background: #FFF9F0; animation: slideIn .25s ease; }
+  .finding.alert { border-left-color: var(--health); background: #FFF5F5; }
+  .finding.ok { border-left-color: var(--good); background: #F0FBF4; }
+  .finding-tag { font-weight: 700; margin-right: 4px; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* === Выбор (диагноз/лечение) === */
+  .choice-list { display: grid; gap: 10px; }
+  .choice { background: var(--card); border: 2px solid #EEE; border-radius: 12px; padding: 14px; cursor: pointer; font-weight: 600; text-align: left; transition: all .15s; font-size: 1rem; font-family: inherit; color: var(--text); }
+  .choice:hover { border-color: var(--accent); background: #FFF8F0; }
+  .choice:disabled { cursor: default; }
+  .choice.correct { border-color: var(--good); background: #F0FBF4; }
+  .choice.wrong { border-color: var(--bad); background: #FFF5F5; opacity: 0.75; }
+
+  /* === Результат действия === */
+  .result { background: var(--card); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 12px; border-left: 6px solid var(--accent); animation: slideIn .25s ease; }
+  .result.good { border-left-color: var(--good); }
+  .result.bad { border-left-color: var(--bad); }
+  .result-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+  .result-text { font-size: 0.93rem; color: var(--text-soft); }
+  .delta { display: inline-block; margin-left: 6px; font-weight: 800; font-size: 0.88rem; }
+  .delta-up { color: var(--good); }
+  .delta-down { color: var(--bad); }
+
+  /* === Вечерний отчёт === */
+  .evening { background: linear-gradient(135deg, #2C3E50, #4A6FA5); color: white; border-radius: var(--radius); padding: 24px 18px; box-shadow: var(--shadow); text-align: center; }
+  .evening-pet { font-size: 5rem; animation: petHappy 0.7s ease-in-out infinite; display: inline-block; }
+  .evening-title { font-size: 1.35rem; font-weight: 800; margin: 8px 0; }
+  .evening-msg { font-size: 0.98rem; opacity: 0.95; margin-bottom: 14px; }
+  .evening-stats { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; margin-bottom: 14px; text-align: left; }
+  .evening-stats div { margin: 5px 0; font-size: 0.92rem; display: flex; justify-content: space-between; }
+  .evening-stats span { font-weight: 700; }
+
+  /* === Финал === */
+  .final { background: linear-gradient(135deg, #FFB347, #FFCC70); color: var(--text); border-radius: var(--radius); padding: 28px 18px; box-shadow: var(--shadow); text-align: center; }
+  .final-pet { font-size: 6rem; animation: petHappy 0.7s ease-in-out infinite; display: inline-block; }
+  .final-title { font-size: 1.5rem; font-weight: 800; margin: 10px 0; }
+
+  /* === Тост === */
+  .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 11px 18px; border-radius: 999px; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 1000; animation: toastIn .3s ease; max-width: 90vw; text-align: center; font-size: 0.88rem; }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* === Сброс === */
+  .reset-link { display: block; text-align: center; color: var(--text-soft); font-size: 0.8rem; margin-top: 14px; cursor: pointer; text-decoration: underline; background: none; border: none; font-family: inherit; width: 100%; }
+  .reset-link:hover { color: var(--bad); }
+
+  /* === Адаптив === */
+  @media (max-width: 480px) {
+    .stats { gap: 4px; }
+    .stat-label { font-size: 0.66rem; letter-spacing: 0.2px; }
+    .stat-value { font-size: 0.74rem; }
+    .btn { padding: 14px 8px; font-size: 0.92rem; }
+    .zone { padding: 12px 6px; font-size: 0.9rem; }
+    .zone-icon { font-size: 1.7rem; }
+    .pet-desc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   ВЕТПИТОМЕЦ — игра для студентов СПО 36.02.01 Ветеринария
+   Формирование профессиональных привычек ухода за животными.
+   Один файл, Vanilla JS, сохранение в localStorage.
+   ========================================================= */
+
+/* ---------- База данных питомцев и клинических кейсов ---------- */
+/* Каждый питомец имеет 4 кейса. Кейс = симптом + находки по 4 зонам
+   (кожа/глаза/уши/живот) + 3 диагноза (1 верный) + 3 лечения (1 верное)
+   + обучающие объяснения. */
+const PETS = {
+  puppy: {
+    name: 'Щенок', adultName: 'Взрослая собака',
+    babyEmoji: '🐶', adultEmoji: '🐕',
+    desc: 'Активный, любит всё грызть',
+    cases: [
+      {
+        symptom: 'У щенка понос',
+        zones: {
+          skin:  { text: 'Кожа чистая, без покраснений', ok: true },
+          eyes:  { text: 'Глаза ясные, блестящие', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот вздут, урчит при пальпации', ok: false }
+        },
+        diagnoses: ['Смена корма', 'Паразиты (глисты)', 'Кишечная инфекция'],
+        correctDiagnosis: 'Смена корма',
+        diagnosisExplain: 'Вздутие и урчание живота при чистых глазах и ушах — типичная картина пищевой непереносимости из-за резкой смены корма.',
+        treatments: ['Щадящая диета', 'Антибиотик', 'Дегельминтизация'],
+        correctTreatment: 'Щадящая диета',
+        treatmentExplain: 'Голодная пауза 12 ч, затем щадящая диета (рисовый отвар, отварная индейка) — и работа кишечника восстановится.'
+      },
+      {
+        symptom: 'Щенок постоянно чешется',
+        zones: {
+          skin:  { text: 'На коже расчёсы и красные точки (укусы)', ok: false },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Блохи', 'Пищевая аллергия', 'Лишай'],
+        correctDiagnosis: 'Блохи',
+        diagnosisExplain: 'Расчёсы и красные точки-укусы на коже — классический признак блошиной инвазии.',
+        treatments: ['Капли от блох на холку', 'Антигистаминное', 'Противогрибковая мазь'],
+        correctTreatment: 'Капли от блох на холку',
+        treatmentExplain: 'Капли от блох на холку (фипронил, имидаклоприд) уничтожают паразитов и снимают зуд.'
+      },
+      {
+        symptom: 'Щенок вялый, не играет',
+        zones: {
+          skin:  { text: 'Слизистые бледные', ok: false },
+          eyes:  { text: 'Глаза тусклые', ok: false },
+          ears:  { text: 'Уши холодные', ok: false },
+          belly: { text: 'Живот мягкий, безболезненный', ok: true }
+        },
+        diagnoses: ['Глистная инвазия', 'Простуда', 'Отравление'],
+        correctDiagnosis: 'Глистная инвазия',
+        diagnosisExplain: 'Бледность слизистых, тусклые глаза и вялость у непроглистогоненного щенка указывают на глистную инвазию.',
+        treatments: ['Дегельминтизация', 'Антибиотик', 'Сорбент'],
+        correctTreatment: 'Дегельминтизация',
+        treatmentExplain: 'Препараты для дегельминтизации (празиквантел, мебендазол) избавляют щенка от паразитов.'
+      },
+      {
+        symptom: 'Щенок поджимает лапу',
+        zones: {
+          skin:  { text: 'Кожа целая', ok: true },
+          eyes:  { text: 'Глаза ясные', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Лапа: отёк, болезненность при ощупывании', ok: false }
+        },
+        diagnoses: ['Травма', 'Артрит', 'Дисплазия сустава'],
+        correctDiagnosis: 'Травма',
+        diagnosisExplain: 'Свежий отёк и болезненность после активной игры — признаки ушиба или растяжения.',
+        treatments: ['Холод и покой', 'Противовоспалительное', 'Хондропротектор'],
+        correctTreatment: 'Холод и покой',
+        treatmentExplain: 'В первые сутки после травмы — холод (15 мин 3–4 раза) и ограничение движения.'
+      }
+    ]
+  },
+
+  kitten: {
+    name: 'Котёнок', adultName: 'Взрослая кошка',
+    babyEmoji: '🐱', adultEmoji: '🐈',
+    desc: 'Любопытный, ловкий',
+    cases: [
+      {
+        symptom: 'Котёнок чешется',
+        zones: {
+          skin:  { text: 'Расчёсы за ушами и на шее', ok: false },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'В ушах чёрная крошка', ok: false },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Блохи', 'Аллергия', 'Лишай'],
+        correctDiagnosis: 'Блохи',
+        diagnosisExplain: 'Расчёсы и блошиные экскременты (чёрная крошка) — признаки блошиной инвазии.',
+        treatments: ['Капли от блох на холку', 'Антигистаминное', 'Противогрибковое'],
+        correctTreatment: 'Капли от блох на холку',
+        treatmentExplain: 'Капли от блох на холку безопасны для котят старше 8 недель и эффективно уничтожают паразитов.'
+      },
+      {
+        symptom: 'Котёнок чихает',
+        zones: {
+          skin:  { text: 'Кожа чистая', ok: true },
+          eyes:  { text: 'Глаза слезятся, покраснели', ok: false },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Ринотрахеит (вирусная инфекция)', 'Аллергия', 'Инородное тело в носу'],
+        correctDiagnosis: 'Ринотрахеит (вирусная инфекция)',
+        diagnosisExplain: 'Чихание и слезящиеся глаза у непривитого котёнка — типичная картина герпесвирусной инфекции (ринотрахеита).',
+        treatments: ['Противовирусное + поддержка', 'Антигистаминное', 'Удаление инородного тела'],
+        correctTreatment: 'Противовирусное + поддержка',
+        treatmentExplain: 'Противовирусные препараты, иммуномодуляторы и симптоматическая поддержка лечат ринотрахеит.'
+      },
+      {
+        symptom: 'Котёнка рвёт шерстью',
+        zones: {
+          skin:  { text: 'Шерсть густая, активная линька', ok: true },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Комки шерсти в желудке', 'Гастрит', 'Кишечная инфекция'],
+        correctDiagnosis: 'Комки шерсти в желудке',
+        diagnosisExplain: 'Рвота шерстью при линьке — нормальная реакция на накопление комков в желудке.',
+        treatments: ['Мальт-паста', 'Антибиотик', 'Противорвотное'],
+        correctTreatment: 'Мальт-паста',
+        treatmentExplain: 'Мальт-паста облегчает выведение комков шерсти через кишечник.'
+      },
+      {
+        symptom: 'Котёнок прячется и не ест',
+        zones: {
+          skin:  { text: 'Кожа чистая', ok: true },
+          eyes:  { text: 'Зрачки расширены, глаза насторожены', ok: false },
+          ears:  { text: 'Уши прижаты', ok: false },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Стресс', 'Боль', 'Инфекция'],
+        correctDiagnosis: 'Стресс',
+        diagnosisExplain: 'Прижатые уши, расширенные зрачки и прятание — признаки страха и стресса (например, после переезда).',
+        treatments: ['Тихое место + феромоны', 'Обезболивающее', 'Антибиотик'],
+        correctTreatment: 'Тихое место + феромоны',
+        treatmentExplain: 'Тихое укрытие и кошачьи феромоны снижают тревожность и возвращают аппетит.'
+      }
+    ]
+  },
+
+  rabbit: {
+    name: 'Крольчонок', adultName: 'Взрослый кролик',
+    babyEmoji: '🐰', adultEmoji: '🐇',
+    desc: 'Пугливый, чувствительное пищеварение',
+    cases: [
+      {
+        symptom: 'Крольчонок отказывается от еды',
+        zones: {
+          skin:  { text: 'Шерсть взъерошена', ok: false },
+          eyes:  { text: 'Слюнотечение, мокрый подбородок', ok: false },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот болезненный', ok: false }
+        },
+        diagnoses: ['Зубная патология (малокклюзия)', 'Стресс', 'ЖКТ-стаз'],
+        correctDiagnosis: 'Зубная патология (малокклюзия)',
+        diagnosisExplain: 'Слюнотечение и отказ от еды у кролика часто связаны с патологией зубов (малокклюзия, абсцесс).',
+        treatments: ['Обработка рта у ветеринара', 'Успокоительное', 'Массаж живота'],
+        correctTreatment: 'Обработка рта у ветеринара',
+        treatmentExplain: 'Подрезание зубов и лечение абсцесса у специалиста возвращают кролику аппетит.'
+      },
+      {
+        symptom: 'У крольчонка вздутие живота',
+        zones: {
+          skin:  { text: 'Кожа чистая', ok: true },
+          eyes:  { text: 'Глаза тусклые', ok: false },
+          ears:  { text: 'Уши холодные', ok: false },
+          belly: { text: 'Живот твёрдый, вздут, нет кала', ok: false }
+        },
+        diagnoses: ['ЖКТ-стаз', 'Отравление', 'Травма'],
+        correctDiagnosis: 'ЖКТ-стаз',
+        diagnosisExplain: 'Твёрдый вздутый живот и отсутствие кала — признаки остановки пищеварения (ЖКТ-стаз), жизнеугрожающее состояние у кроликов.',
+        treatments: ['Массаж живота + жидкости', 'Антибиотик', 'Холод'],
+        correctTreatment: 'Массаж живота + жидкости',
+        treatmentExplain: 'Массаж живота, тёплая грелка, форсированное питьё и ветпомощь восстанавливают перистальтику.'
+      },
+      {
+        symptom: 'У крольчонка жидкий стул',
+        zones: {
+          skin:  { text: 'Шерсть вокруг ануса испачкана', ok: false },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот слегка вздут', ok: false }
+        },
+        diagnoses: ['Кокцидиоз', 'Смена корма', 'Стресс'],
+        correctDiagnosis: 'Кокцидиоз',
+        diagnosisExplain: 'Жидкий стул у крольчат в подсосный период часто вызывает кокцидиоз (эймерии).',
+        treatments: ['Антикокцидийный препарат', 'Голодная диета', 'Успокоительное'],
+        correctTreatment: 'Антикокцидийный препарат',
+        treatmentExplain: 'Толтразурил или ампролиум подавляют эймерий и излечивают кокцидиоз.'
+      },
+      {
+        symptom: 'Крольчонок чешет уши',
+        zones: {
+          skin:  { text: 'На ушах корочки', ok: false },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'Внутри уха струпья, кролик трясёт головой', ok: false },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Ушной клещ (псороптоз)', 'Аллергия', 'Отит'],
+        correctDiagnosis: 'Ушной клещ (псороптоз)',
+        diagnosisExplain: 'Струпья в ушах и тряхание головой — типичные признаки псороптоза (ушной клещ Psoroptes).',
+        treatments: ['Акарицидные капли в уши', 'Антигистаминное', 'Антибиотик'],
+        correctTreatment: 'Акарицидные капли в уши',
+        treatmentExplain: 'Акарицидные капли в уши (ивермектин) уничтожают клеща и снимают зуд.'
+      }
+    ]
+  },
+
+  calf: {
+    name: 'Теленок', adultName: 'Взрослая корова',
+    babyEmoji: '🐂', adultEmoji: '🐄',
+    desc: 'Любит пастись, чувствителен к сырости',
+    cases: [
+      {
+        symptom: 'Теленок хромает',
+        zones: {
+          skin:  { text: 'Кожа целая', ok: true },
+          eyes:  { text: 'Глаза ясные', ok: true },
+          ears:  { text: 'Уши подвижные', ok: true },
+          belly: { text: 'Копыто: отёк, местное повышение температуры', ok: false }
+        },
+        diagnoses: ['Травма', 'Артрит', 'Копытная гниль'],
+        correctDiagnosis: 'Травма',
+        diagnosisExplain: 'Отёк и повышение температуры копыта без гнилостного запаха — признаки свежей травмы.',
+        treatments: ['Холод и покой', 'Противовоспалительное', 'Раскопка и обработка копыта'],
+        correctTreatment: 'Холод и покой',
+        treatmentExplain: 'При свежей травме показаны холодные ванночки и ограничение движения.'
+      },
+      {
+        symptom: 'У теленка жидкий стул',
+        zones: {
+          skin:  { text: 'Шерсть взъерошена, признаки обезвоживания', ok: false },
+          eyes:  { text: 'Глаза запавшие', ok: false },
+          ears:  { text: 'Уши вялые', ok: false },
+          belly: { text: 'Живот урчит', ok: false }
+        },
+        diagnoses: ['Диспепсия (нарушение пищеварения)', 'Травма', 'Стресс'],
+        correctDiagnosis: 'Диспепсия (нарушение пищеварения)',
+        diagnosisExplain: 'Жидкий стул и обезвоживание у телёнка-молочника — признаки диспепсии из-за нарушений кормления.',
+        treatments: ['Регидратация + диета', 'Антибиотик широкого спектра', 'Холод'],
+        correctTreatment: 'Регидратация + диета',
+        treatmentExplain: 'Выпаивание электролитными растворами и голодная пауза восстанавливают пищеварение.'
+      },
+      {
+        symptom: 'Теленок кашляет',
+        zones: {
+          skin:  { text: 'Кожа чистая', ok: true },
+          eyes:  { text: 'Слизистые выделения из глаз', ok: false },
+          ears:  { text: 'Уши вялые', ok: false },
+          belly: { text: 'Дыхание учащённое, хрипы', ok: false }
+        },
+        diagnoses: ['Бронхопневмония', 'Травма', 'Отравление'],
+        correctDiagnosis: 'Бронхопневмония',
+        diagnosisExplain: 'Кашель, выделения из глаз и хрипы у телёнка в сырый период — типичная бронхопневмония телят.',
+        treatments: ['Антибиотик + отхаркивающее', 'Холод', 'Сорбент'],
+        correctTreatment: 'Антибиотик + отхаркивающее',
+        treatmentExplain: 'Антибактериальная терапия (тилозин, флорфеникол) и муколитики лечат бронхопневмонию.'
+      },
+      {
+        symptom: 'Теленок чешет спину',
+        zones: {
+          skin:  { text: 'На спине залысины и корочки', ok: false },
+          eyes:  { text: 'Глаза чистые', ok: true },
+          ears:  { text: 'Уши чистые', ok: true },
+          belly: { text: 'Живот мягкий', ok: true }
+        },
+        diagnoses: ['Чесотка (саркоптоз)', 'Аллергия', 'Авитаминоз'],
+        correctDiagnosis: 'Чесотка (саркоптоз)',
+        diagnosisExplain: 'Залысины и корочки на спине у телёнка — признаки чесотки, вызванной клещом Sarcoptes.',
+        treatments: ['Обработка от клещей (ивермектин)', 'Антигистаминное', 'Витамины'],
+        correctTreatment: 'Обработка от клещей (ивермектин)',
+        treatmentExplain: 'Ивермектин инъекционно уничтожает чесоточного клеща.'
+      }
+    ]
+  }
+};
+
+/* Иконки для 4 зон осмотра */
+const ZONE_ICONS = { skin: '✋', eyes: '👁️', ears: '👂', belly: '🩺' };
+const ZONE_LABELS = { skin: 'Кожа', eyes: 'Глаза', ears: 'Уши', belly: 'Живот' };
+const TOTAL_DAYS = 10;
+const GROW_UP_DAY = 6;     /* день, когда питомец взрослеет */
+const ABSENCE_MS = 2 * 24 * 60 * 60 * 1000; /* порог отсутствия — 2 суток */
+const STORAGE_KEY = 'vetpet_save_v1';
+
+/* ---------- Состояние игры ---------- */
+let state = null;
+
+function defaultState() {
+  return {
+    petType: null,
+    day: 1,
+    health: 80,
+    mood: 90,
+    hunger: 60,
+    exp: 0,
+    phase: 'choose-pet',     /* choose-pet | morning | examine | diagnose | treat | evening | final */
+    caseQueue: [],           /* перемешанные индексы кейсов питомца */
+    currentCase: null,
+    examinedZones: [],
+    diagnosisChoice: null,
+    treatmentChoice: null,
+    diagCorrect: false,
+    treatCorrect: false,
+    fedToday: false,
+    pettedToday: false,
+    grewUp: false,
+    lastVisit: Date.now(),
+    bonusToday: 0
+  };
+}
+
+/* ---------- Сохранение / загрузка ---------- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    /* Проверка отсутствия: если с последнего визита прошло > 2 суток — питомец грустит */
+    if (s.lastVisit) {
+      const diff = Date.now() - s.lastVisit;
+      if (diff > ABSENCE_MS && s.phase !== 'choose-pet' && s.phase !== 'final') {
+        const daysMissed = Math.floor(diff / (24 * 60 * 60 * 1000));
+        s.mood = Math.max(0, s.mood - 20);
+        s._absenceMsg = 'Вы отсутствовали ' + daysMissed + ' дн. Питомец скучал без вас: настроение −20.';
+      }
+    }
+    s.lastVisit = Date.now();
+    state = Object.assign(defaultState(), s);
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- Утилиты ---------- */
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+/* Тасование Фишера–Йетса */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Тост-уведомление */
+let toastTimer = null;
+function toast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  if (toastTimer) clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 2200);
+}
+
+/* Выбор кейса на день — берём из перемешанной очереди */
+function pickCase() {
+  const pet = PETS[state.petType];
+  if (state.caseQueue.length === 0) {
+    state.caseQueue = shuffle([...Array(pet.cases.length).keys()]);
+  }
+  const idx = state.caseQueue.shift();
+  return pet.cases[idx];
+}
+
+/* Эмодзи питомца с учётом стадии роста */
+function petEmoji() {
+  const p = PETS[state.petType];
+  return state.grewUp ? p.adultEmoji : p.babyEmoji;
+}
+function petName() {
+  const p = PETS[state.petType];
+  return state.grewUp ? p.adultName : p.name;
+}
+
+/* Класс анимации питомца по состоянию */
+function petAnimClass() {
+  if (state.phase === 'final') return 'happy';
+  if (state.phase === 'evening') return state.treatCorrect ? 'happy' : 'sick';
+  if (state.phase === 'treat' && state.treatmentChoice) return state.treatCorrect ? 'happy' : 'sick';
+  if (state.phase === 'diagnose' && state.diagnosisChoice) return state.diagCorrect ? 'happy' : 'sick';
+  return 'sick'; /* утро/осмотр — питомец болен */
+}
+
+/* ---------- Модификаторы параметров ---------- */
+function modHealth(d) { state.health = clamp(state.health + d, 0, 100); }
+function modMood(d)   { state.mood   = clamp(state.mood + d, 0, 100); }
+function modHunger(d) { state.hunger = clamp(state.hunger + d, 0, 100); }
+function modExp(d)    { state.exp    = clamp(state.exp + d, 0, 100); }
+
+/* ---------- Игровые действия ---------- */
+
+/* Выбор питомца в начале игры */
+function choosePet(type) {
+  state = defaultState();
+  state.petType = type;
+  state.phase = 'morning';
+  state.currentCase = pickCase();
+  toast('Вы выбрали: ' + PETS[type].name + '! Начинаем День 1.');
+  render();
+}
+
+/* Начать осмотр (из фазы morning) */
+function startExam() {
+  state.phase = 'examine';
+  render();
+}
+
+/* Осмотреть зону тела */
+function examineZone(zone) {
+  if (state.examinedZones.includes(zone)) return;
+  state.examinedZones.push(zone);
+  render();
+}
+
+/* Перейти к выбору диагноза (после осмотра всех зон) */
+function goToDiagnose() {
+  state.phase = 'diagnose';
+  render();
+}
+
+/* Выбрать диагноз */
+function makeDiagnosis(d) {
+  if (state.diagnosisChoice) return;
+  state.diagnosisChoice = d;
+  state.diagCorrect = (d === state.currentCase.correctDiagnosis);
+  if (state.diagCorrect) {
+    modHealth(+15);
+    modExp(+10);
+    state.bonusToday += 10;
+    toast('Верный диагноз! +15 здоровья, +10 опыта');
+  } else {
+    modHealth(-5);
+    toast('Неверный диагноз. −5 здоровья');
+  }
+  render();
+}
+
+/* Перейти к выбору лечения */
+function goToTreat() {
+  state.phase = 'treat';
+  render();
+}
+
+/* Выбрать лечение */
+function makeTreatment(t) {
+  if (state.treatmentChoice) return;
+  state.treatmentChoice = t;
+  state.treatCorrect = (t === state.currentCase.correctTreatment);
+  if (state.treatCorrect) {
+    modMood(+10);
+    modExp(+5);
+    state.bonusToday += 5;
+    toast('Верное лечение! +10 настроения, +5 опыта');
+  } else {
+    modMood(-5);
+    toast('Неверное лечение. −5 настроения');
+  }
+  render();
+}
+
+/* Покормить (доступно до вечера, 1 раз в день) */
+function feed() {
+  if (state.fedToday) { toast('Сегодня уже кормили'); return; }
+  if (state.phase === 'evening' || state.phase === 'final') return;
+  state.fedToday = true;
+  modHunger(-30);
+  modMood(+5);
+  toast('Покормили: голод −30, настроение +5');
+  render();
+}
+
+/* Погладить (1 раз в день) */
+function petAnimal() {
+  if (state.pettedToday) { toast('Сегодня уже гладили'); return; }
+  if (state.phase === 'evening' || state.phase === 'final') return;
+  state.pettedToday = true;
+  modMood(+10);
+  toast('Погладили: настроение +10');
+  render();
+}
+
+/* Завершить день — перейти к вечернему отчёту */
+function endDay() {
+  state.phase = 'evening';
+  /* Вечерний бонус за заботу */
+  let bonus = 0;
+  if (state.diagCorrect) bonus += 5;
+  if (state.treatCorrect) bonus += 5;
+  if (state.fedToday) bonus += 3;
+  if (state.pettedToday) bonus += 2;
+  modExp(+bonus);
+  state.bonusToday += bonus;
+  render();
+}
+
+/* Следующий день */
+function nextDay() {
+  state.day++;
+  /* На 6-й день питомец взрослеет */
+  if (state.day === GROW_UP_DAY && !state.grewUp) {
+    state.grewUp = true;
+    toast('Питомец вырос! Теперь это ' + PETS[state.petType].adultName + '.');
+  }
+  /* Если прошли все дни — финал */
+  if (state.day > TOTAL_DAYS) {
+    state.phase = 'final';
+    render();
+    return;
+  }
+  /* Сброс дневных параметров */
+  state.phase = 'morning';
+  state.currentCase = pickCase();
+  state.examinedZones = [];
+  state.diagnosisChoice = null;
+  state.treatmentChoice = null;
+  state.diagCorrect = false;
+  state.treatCorrect = false;
+  state.fedToday = false;
+  state.pettedToday = false;
+  state.bonusToday = 0;
+  /* Утро: голод растёт, настроение чуть падает */
+  modHunger(+15);
+  modMood(-5);
+  render();
+}
+
+/* Сброс прогресса — двухшаговый паттерн без confirm():
+   первое нажатие просит подтверждения, второе (в течение 3 сек) сбрасывает. */
+let resetPending = false;
+let resetTimer = null;
+function resetGame() {
+  if (!resetPending) {
+    resetPending = true;
+    toast('Нажмите ещё раз, чтобы подтвердить сброс прогресса');
+    if (resetTimer) clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { resetPending = false; }, 3000);
+    return;
+  }
+  resetPending = false;
+  if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  toast('Прогресс сброшен. Начинаем заново!');
+  render();
+}
+
+/* =========================================================
+   РЕНДЕР ЭКРАНОВ
+   ========================================================= */
+
+function render() {
+  const app = document.getElementById('app');
+  state.lastVisit = Date.now();
+  save();
+
+  /* Сообщение об отсутствии, если было */
+  let absenceHtml = '';
+  if (state._absenceMsg) {
+    absenceHtml = '<div class="result bad" style="border-left-color:var(--bad)"><div class="result-title">⏰ ' + state._absenceMsg + '</div></div>';
+    state._absenceMsg = null;
+  }
+
+  let html = absenceHtml;
+
+  if (state.phase === 'choose-pet') {
+    html += renderChoosePet();
+  } else if (state.phase === 'final') {
+    html += renderFinal();
+  } else if (state.phase === 'evening') {
+    html += renderEvening();
+  } else {
+    html += renderGame();
+  }
+
+  html += '<button class="reset-link" onclick="resetGame()">Сбросить прогресс</button>';
+  app.innerHTML = html;
+}
+
+/* --- Экран выбора питомца --- */
+function renderChoosePet() {
+  let cards = '';
+  for (const key in PETS) {
+    const p = PETS[key];
+    cards += '<div class="pet-card" onclick="choosePet(\'' + key + '\')">' +
+      '<span class="pet-emoji">' + p.babyEmoji + '</span>' +
+      '<div class="pet-name">' + p.name + '</div>' +
+      '<div class="pet-desc">' + p.desc + '</div>' +
+      '</div>';
+  }
+  return '<div class="screen">' +
+    '<h1 class="choose-title">🐾 ВетПитомец</h1>' +
+    '<p class="choose-sub">Выберите подопечного. Вы будете заботиться о нём 10 дней: осматривать, ставить диагноз и лечить. На 6-й день питомец вырастет.</p>' +
+    '<div class="pet-grid">' + cards + '</div>' +
+    '</div>';
+}
+
+/* --- Шапка с параметрами --- */
+function renderTopPanel() {
+  const dots = [];
+  for (let i = 1; i <= TOTAL_DAYS; i++) {
+    let cls = 'day-dot';
+    if (i < state.day) cls += ' done';
+    else if (i === state.day) cls += ' current';
+    dots.push('<span class="' + cls + '"></span>');
+  }
+  return '<div class="top-panel">' +
+    '<div class="top-row">' +
+      '<span class="day-badge">День ' + state.day + ' / ' + TOTAL_DAYS + '</span>' +
+      '<span class="pet-badge">' + PETS[state.petType].babyEmoji + '→' + PETS[state.petType].adultEmoji + ' <b>' + petName() + '</b></span>' +
+    '</div>' +
+    '<div class="stats">' +
+      statBlock('health', '❤️ Здоровье', state.health) +
+      statBlock('mood', '😊 Настроение', state.mood) +
+      statBlock('hunger', '🍖 Голод', state.hunger) +
+      statBlock('exp', '⭐ Опыт', state.exp) +
+    '</div>' +
+    '<div class="day-progress">' + dots.join('') + '</div>' +
+  '</div>';
+}
+
+function statBlock(cls, label, val) {
+  return '<div class="stat ' + cls + '">' +
+    '<div class="stat-label">' + label + '</div>' +
+    '<div class="stat-bar"><div class="stat-fill" style="width:' + val + '%"></div></div>' +
+    '<div class="stat-value">' + val + '</div>' +
+  '</div>';
+}
+
+/* --- Сцена с питомцем --- */
+function renderPetStage() {
+  const c = state.currentCase;
+  let statusText = '';
+  let symptom = '';
+  if (state.phase === 'morning') {
+    statusText = 'Питомец проснулся. Что-то не так...';
+    symptom = '<div class="symptom-banner">🚨 ' + c.symptom + '</div>';
+  } else if (state.phase === 'examine') {
+    statusText = 'Осмотрите питомца, чтобы собрать анамнез';
+    symptom = '<div class="symptom-banner">🚨 ' + c.symptom + '</div>';
+  } else if (state.phase === 'diagnose') {
+    statusText = 'Поставьте диагноз на основе находок';
+    symptom = '<div class="symptom-banner">🚨 ' + c.symptom + '</div>';
+  } else if (state.phase === 'treat') {
+    statusText = 'Назначьте лечение';
+    symptom = '<div class="symptom-banner">🚨 ' + c.symptom + '</div>';
+  }
+  /* ВАЖНО: тернарный оператор собираем отдельно, иначе из-за приоритета
+     '+/?:' ломается вся разметка pet-stage. */
+  const statusHtml = statusText ? '<div class="phase-hint">' + statusText + '</div>' : '';
+  return '<div class="pet-stage">' +
+    '<div class="pet-big ' + petAnimClass() + '">' + petEmoji() + '</div>' +
+    '<div class="pet-name-text">' + petName() + '</div>' +
+    statusHtml +
+    symptom +
+  '</div>';
+}
+
+/* --- Основной игровой экран (morning/examine/diagnose/treat) --- */
+function renderGame() {
+  let html = '<div class="screen">';
+  html += renderTopPanel();
+  html += renderPetStage();
+
+  /* Кнопки ухода (кормить/гладить) — доступны до вечера */
+  html += '<div class="actions">';
+  html += '<button class="btn yellow" onclick="petAnimal()" ' + (state.pettedToday ? 'disabled' : '') + '>🤚 Погладить</button>';
+  html += '<button class="btn green" onclick="feed()" ' + (state.fedToday ? 'disabled' : '') + '>🍖 Покормить</button>';
+  html += '</div>';
+
+  /* Контент в зависимости от фазы */
+  if (state.phase === 'morning') {
+    html += '<div class="panel"><div class="panel-title">Утро, День ' + state.day + '</div>' +
+      '<p style="text-align:center;color:var(--text-soft);margin-bottom:12px">' + state.currentCase.symptom + '. Нужно провести клинический осмотр.</p>' +
+      '<button class="btn" style="width:100%" onclick="startExam()">🩺 Начать осмотр</button></div>';
+  } else if (state.phase === 'examine') {
+    html += renderExamine();
+  } else if (state.phase === 'diagnose') {
+    html += renderDiagnose();
+  } else if (state.phase === 'treat') {
+    html += renderTreat();
+  }
+
+  html += '</div>';
+  return html;
+}
+
+/* --- Осмотр зон тела --- */
+function renderExamine() {
+  const zones = ['skin', 'eyes', 'ears', 'belly'];
+  let zoneBtns = '';
+  zones.forEach(z => {
+    const examined = state.examinedZones.includes(z);
+    zoneBtns += '<button class="zone ' + (examined ? 'examined' : '') + '" onclick="examineZone(\'' + z + '\')" ' + (examined ? 'disabled' : '') + '>' +
+      '<span class="zone-icon">' + ZONE_ICONS[z] + '</span>' + ZONE_LABELS[z] +
+      (examined ? ' ✓' : '') +
+    '</button>';
+  });
+
+  /* Найденные находки */
+  let findingsHtml = '';
+  if (state.examinedZones.length > 0) {
+    findingsHtml = '<div class="findings">';
+    state.examinedZones.forEach(z => {
+      const f = state.currentCase.zones[z];
+      const cls = f.ok ? 'ok' : 'alert';
+      const tag = f.ok ? '✓' : '⚠️';
+      findingsHtml += '<div class="finding ' + cls + '"><span class="finding-tag">' + tag + ' ' + ZONE_LABELS[z] + ':</span> ' + f.text + '</div>';
+    });
+    findingsHtml += '</div>';
+  }
+
+  const allExamined = state.examinedZones.length === 4;
+  const hint = allExamined
+    ? 'Осмотр завершён. Можно ставить диагноз.'
+    : 'Осмотрите все 4 зоны (' + state.examinedZones.length + '/4).';
+
+  return '<div class="panel">' +
+    '<div class="panel-title">🔍 Клинический осмотр</div>' +
+    '<div class="zones">' + zoneBtns + '</div>' +
+    findingsHtml +
+    '<p class="phase-hint">' + hint + '</p>' +
+    '<button class="btn" style="width:100%;margin-top:8px" onclick="goToDiagnose()" ' + (allExamined ? '' : 'disabled') + '>📋 К постановке диагноза</button>' +
+  '</div>';
+}
+
+/* --- Выбор диагноза --- */
+function renderDiagnose() {
+  const c = state.currentCase;
+  let choiceHtml = '';
+  c.diagnoses.forEach(d => {
+    let cls = 'choice';
+    if (state.diagnosisChoice) {
+      if (d === c.correctDiagnosis) cls += ' correct';
+      else if (d === state.diagnosisChoice) cls += ' wrong';
+    }
+    choiceHtml += '<button class="' + cls + '" onclick="makeDiagnosis(\'' + d.replace(/'/g, "\\'") + '\')" ' + (state.diagnosisChoice ? 'disabled' : '') + '>' + d + '</button>';
+  });
+
+  let resultHtml = '';
+  if (state.diagnosisChoice) {
+    const ok = state.diagCorrect;
+    resultHtml = '<div class="result ' + (ok ? 'good' : 'bad') + '">' +
+      '<div class="result-title">' + (ok ? '✅ Верный диагноз!' : '❌ Неверный диагноз') +
+      ' <span class="delta ' + (ok ? 'delta-up' : 'delta-down') + '">' + (ok ? '+15 ❤️ +10 ⭐' : '−5 ❤️') + '</span></div>' +
+      '<div class="result-text">' + c.diagnosisExplain + '</div>' +
+    '</div>';
+  }
+
+  const btn = state.diagnosisChoice
+    ? '<button class="btn green" style="width:100%" onclick="goToTreat()">💊 Перейти к лечению</button>'
+    : '<p class="phase-hint">Выберите наиболее вероятный диагноз на основе находок осмотра.</p>';
+
+  return '<div class="panel">' +
+    '<div class="panel-title">📋 Постановка диагноза</div>' +
+    '<div class="choice-list">' + choiceHtml + '</div>' +
+    resultHtml +
+    btn +
+  '</div>';
+}
+
+/* --- Выбор лечения --- */
+function renderTreat() {
+  const c = state.currentCase;
+  let choiceHtml = '';
+  c.treatments.forEach(t => {
+    let cls = 'choice';
+    if (state.treatmentChoice) {
+      if (t === c.correctTreatment) cls += ' correct';
+      else if (t === state.treatmentChoice) cls += ' wrong';
+    }
+    choiceHtml += '<button class="' + cls + '" onclick="makeTreatment(\'' + t.replace(/'/g, "\\'") + '\')" ' + (state.treatmentChoice ? 'disabled' : '') + '>' + t + '</button>';
+  });
+
+  let resultHtml = '';
+  if (state.treatmentChoice) {
+    const ok = state.treatCorrect;
+    resultHtml = '<div class="result ' + (ok ? 'good' : 'bad') + '">' +
+      '<div class="result-title">' + (ok ? '✅ Верное лечение!' : '❌ Неверное лечение') +
+      ' <span class="delta ' + (ok ? 'delta-up' : 'delta-down') + '">' + (ok ? '+10 😊 +5 ⭐' : '−5 😊') + '</span></div>' +
+      '<div class="result-text">' + c.treatmentExplain + '</div>' +
+    '</div>';
+  }
+
+  const btn = state.treatmentChoice
+    ? '<button class="btn blue" style="width:100%" onclick="endDay()">🌙 Завершить день</button>'
+    : '<p class="phase-hint">Выберите подходящее лечение для поставленного диагноза.</p>';
+
+  return '<div class="panel">' +
+    '<div class="panel-title">💊 Назначение лечения</div>' +
+    '<div class="choice-list">' + choiceHtml + '</div>' +
+    resultHtml +
+    btn +
+  '</div>';
+}
+
+/* --- Вечерний отчёт --- */
+function renderEvening() {
+  const c = state.currentCase;
+  const diagTxt = state.diagCorrect ? '✅ Верно: ' : '❌ Ошибка: ';
+  const treatTxt = state.treatCorrect ? '✅ Верно: ' : '❌ Ошибка: ';
+
+  /* Формируем благодарственное сообщение от питомца */
+  let moodMsg = '';
+  if (state.diagCorrect && state.treatCorrect) {
+    moodMsg = 'Спасибо! Мне намного лучше. Завтра я буду играть снова!';
+  } else if (state.diagCorrect || state.treatCorrect) {
+    moodMsg = 'Спасибо за заботу. Мне лучше, но не полностью. Завтра поправимся!';
+  } else {
+    moodMsg = 'Мне всё ещё грустно... Но я верю в тебя. Завтра точно станет лучше!';
+  }
+
+  return '<div class="screen">' +
+    renderTopPanel() +
+    '<div class="evening">' +
+      '<div class="evening-pet">' + petEmoji() + '</div>' +
+      '<div class="evening-title">🌙 Вечер, День ' + state.day + '</div>' +
+      '<div class="evening-msg">' + moodMsg + '</div>' +
+      '<div class="evening-stats">' +
+        '<div><span>📋 Диагноз:</span> ' + diagTxt + state.diagnosisChoice + '</div>' +
+        '<div><span>💊 Лечение:</span> ' + treatTxt + state.treatmentChoice + '</div>' +
+        '<div><span>🍖 Кормление:</span> ' + (state.fedToday ? '✅ Да' : '—') + '</div>' +
+        '<div><span>🤚 Ласка:</span> ' + (state.pettedToday ? '✅ Да' : '—') + '</div>' +
+        '<div><span>⭐ Бонус за день:</span> +' + state.bonusToday + ' опыта</div>' +
+      '</div>' +
+      (state.day < TOTAL_DAYS
+        ? '<button class="btn" style="width:100%" onclick="nextDay()">☀️ Следующий день</button>'
+        : '<button class="btn green" style="width:100%" onclick="nextDay()">🏁 Завершить игру</button>') +
+    '</div>' +
+  '</div>';
+}
+
+/* --- Финальный экран --- */
+function renderFinal() {
+  /* Итоговый вердикт по опыту */
+  let verdict = '';
+  let emoji = '';
+  if (state.exp >= 80) { verdict = 'Отличный ветеринар! Питомец здоров и счастлив.'; emoji = '🏆'; }
+  else if (state.exp >= 50) { verdict = 'Хороший уход! Есть куда расти.'; emoji = '🥈'; }
+  else if (state.exp >= 25) { verdict = 'Старались, но многому предстоит научиться.'; emoji = '🥉'; }
+  else { verdict = 'Питомец выжил, но было трудно. Повторите материал.'; emoji = '📚'; }
+
+  return '<div class="screen">' +
+    '<div class="final">' +
+      '<div class="final-pet">' + petEmoji() + '</div>' +
+      '<div class="final-title">' + emoji + ' Игра пройдена!</div>' +
+      '<p style="font-size:1.05rem;margin-bottom:14px">' + verdict + '</p>' +
+      '<div class="evening-stats" style="background:rgba(255,255,255,0.3);color:var(--text)">' +
+        '<div><span>Дней пройдено:</span> ' + TOTAL_DAYS + '</div>' +
+        '<div><span>Итоговый опыт:</span> ' + state.exp + ' / 100</div>' +
+        '<div><span>Здоровье питомца:</span> ' + state.health + '</div>' +
+        '<div><span>Настроение:</span> ' + state.mood + '</div>' +
+      '</div>' +
+      '<button class="btn green" style="width:100%" onclick="resetGame()">🔄 Сыграть заново</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------- Старт ---------- */
+if (!load()) {
+  state = defaultState();
+}
+render();
+</script>
+</body>
+</html>

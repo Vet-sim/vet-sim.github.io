@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цито-Детектив — квест по дерматопатологии</title>
+<style>
+/* ============================================================
+   ЦИТО-ДЕТЕКТИВ — научный квест по теме «Кожный покров»
+   Стиль: тёмная лаборатория, моноширинный шрифт для данных,
+   CSS-схемы гистологических препаратов с кликабельными зонами.
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #14142b;
+  --bg-2: #1a1a3a;
+  --card: #20204a;
+  --card-2: #28285a;
+  --border: #3a3a6a;
+  --text: #e8e8f8;
+  --text-dim: #9999bb;
+  --text-faint: #6a6a8a;
+  --accent: #64ffda;
+  --accent-2: #4dd0e1;
+  --warn: #ff6b6b;
+  --good: #51cf66;
+  --gold: #ffd43b;
+  --mono: 'Courier New', 'Consolas', monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 12px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { max-width: 760px; margin: 0 auto; }
+
+/* === Экраны === */
+.screen { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === Верхняя панель === */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.brand { font-weight: 800; font-size: 1.15rem; color: var(--accent); letter-spacing: 0.5px; }
+.brand .emoji { font-size: 1.3rem; }
+.score-badge {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 5px 14px; border-radius: 999px; font-family: var(--mono);
+  font-size: 0.85rem; color: var(--gold);
+}
+.mode-toggle {
+  display: flex; background: var(--card); border: 1px solid var(--border);
+  border-radius: 999px; overflow: hidden; font-size: 0.82rem;
+}
+.mode-toggle button {
+  background: none; border: none; color: var(--text-dim);
+  padding: 6px 14px; cursor: pointer; font-family: var(--sans); font-weight: 600;
+  transition: all .15s;
+}
+.mode-toggle button.active { background: var(--accent); color: var(--bg); }
+
+/* === Карточки === */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 12px;
+}
+.card-title {
+  font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--accent); margin-bottom: 8px;
+  font-family: var(--mono);
+}
+.case-header { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+.case-sub { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 12px; }
+.clinical {
+  background: var(--bg-2); border-left: 4px solid var(--accent);
+  padding: 12px 14px; border-radius: 8px; font-size: 0.93rem;
+  color: var(--text); font-family: var(--mono);
+}
+
+/* === Прогресс дел === */
+.case-progress { display: flex; gap: 6px; margin: 10px 0; }
+.case-pip {
+  flex: 1; height: 6px; border-radius: 3px; background: var(--border);
+  transition: background .3s;
+}
+.case-pip.done { background: var(--good); }
+.case-pip.current { background: var(--accent); }
+.case-pip.weak { background: var(--warn); }
+
+.step-progress { display: flex; gap: 4px; margin: 8px 0 14px; }
+.step-pip {
+  flex: 1; height: 4px; border-radius: 2px; background: var(--border);
+}
+.step-pip.done { background: var(--good); }
+.step-pip.current { background: var(--accent); }
+
+/* === Схемы препаратов === */
+.diagram-wrap {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin: 12px 0;
+}
+.diagram-label {
+  text-align: center; font-family: var(--mono); font-size: 0.78rem;
+  color: var(--text-faint); margin-bottom: 8px; text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.diagram {
+  position: relative; width: 100%; max-width: 360px; margin: 0 auto;
+  border-radius: 10px; overflow: hidden; border: 2px solid var(--border);
+  background: #0d0d22;
+}
+
+/* Зона (кликабельный элемент схемы) */
+.zone {
+  position: absolute; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: filter .15s, box-shadow .15s;
+  border-radius: 6px;
+}
+.zone:hover { filter: brightness(1.25); }
+.zone:hover .zone-glow { opacity: 0.4; }
+.zone-glow {
+  position: absolute; inset: 0; border: 2px solid var(--accent);
+  border-radius: 6px; opacity: 0; transition: opacity .15s; pointer-events: none;
+}
+.zone.correct-pick { box-shadow: 0 0 0 3px var(--good); z-index: 5; }
+.zone.wrong-pick { box-shadow: 0 0 0 3px var(--warn); z-index: 5; animation: shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+.zone-label {
+  position: relative; z-index: 2; font-size: 0.72rem; font-weight: 700;
+  color: rgba(0,0,0,0.85); text-align: center; padding: 2px 6px;
+  background: rgba(255,255,255,0.65); border-radius: 4px; pointer-events: none;
+  line-height: 1.2;
+}
+.exam-mode .zone-label { display: none; }
+
+/* === Схема: КОЖА (слои) === */
+.skin-diagram { height: 384px; }
+.skin-band {
+  position: relative; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: default;
+}
+.skin-band.clickable { cursor: pointer; transition: filter .15s; }
+.skin-band.clickable:hover { filter: brightness(1.25); }
+.skin-band.clickable.correct-pick { box-shadow: inset 0 0 0 4px var(--good); }
+.skin-band.clickable.wrong-pick { box-shadow: inset 0 0 0 4px var(--warn); animation: shake .3s; }
+.band-corneum { background: #d0d0d0; height: 46px; }
+.band-lucid { background: #e8d0a8; height: 12px; }
+.band-granular { background: #a08560; height: 44px; }
+.band-spinous { background: #c89070; height: 44px; }
+.band-basal { background: #5a3a20; height: 44px; }
+.band-papillary { background: #e89090; height: 46px; }
+.band-reticular { background: #b85050; height: 72px; }
+.band-hypodermis { background: #f0c050; height: 76px; }
+.band-hypodermis::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, #fff 2px, transparent 2px);
+  background-size: 18px 18px; opacity: 0.4;
+}
+
+/* === Схема: ФОЛЛИКУЛ === */
+.follicle-diagram { height: 380px; background: #0d0d22; }
+.follicle-diagram .bg-layer { position: absolute; width: 100%; }
+.bg-epi-f { top: 0; height: 42px; background: #5a3a20; }
+.bg-der-f { top: 42px; height: 240px; background: #d88080; }
+.bg-hyp-f { top: 282px; height: 98px; background: #f0c050; }
+.bg-hyp-f::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, #fff 1.5px, transparent 1.5px);
+  background-size: 14px 14px; opacity: 0.4;
+}
+.surface-line {
+  position: absolute; width: 100%; height: 2px; background: var(--accent);
+  opacity: 0.5; z-index: 1;
+}
+.hair-shaft {
+  position: absolute; background: #3a2a10; border-radius: 2px; z-index: 1;
+}
+.follicle-visual {
+  position: absolute; left: 50%; transform: translateX(-50%);
+}
+.follicle-tube {
+  width: 20px; height: 160px; background: #8b6f47;
+  border-radius: 10px 10px 0 0; border: 1px solid #4a3020;
+}
+.follicle-bulb {
+  width: 36px; height: 36px; background: #a08060;
+  border-radius: 50%; border: 1px solid #4a3020; margin-top: -2px;
+}
+.seb-cluster { display: flex; gap: 3px; align-items: center; }
+.seb-cell { width: 16px; height: 16px; background: #f0a060; border-radius: 50%; border: 1px solid #c07040; }
+.sweat-coil { display: flex; flex-wrap: wrap; gap: 3px; width: 42px; justify-content: center; }
+.sweat-coil .sc { width: 16px; height: 16px; border: 2px solid #6090d0; border-radius: 50%; }
+.arrector-muscle {
+  position: absolute; width: 5px; height: 50px; background: #c06060;
+  transform: rotate(20deg); border-radius: 3px;
+}
+
+/* === Схема: КОПЫТО === */
+.hoof-diagram { height: 380px; background: #0d0d22; }
+.hoof-bg { position: absolute; inset: 0; background: linear-gradient(180deg, #2a1a10 0%, #3a2a18 100%); }
+.hoof-zone { position: absolute; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: filter .15s; border-radius: 4px; }
+.hoof-zone:hover { filter: brightness(1.3); }
+.hoof-zone.correct-pick { box-shadow: 0 0 0 3px var(--good); z-index: 5; }
+.hoof-zone.wrong-pick { box-shadow: 0 0 0 3px var(--warn); z-index: 5; animation: shake .3s; }
+.hoof-coronet-bg { background: #e8c080; }
+.hoof-coronary-bg { background: #c89860; }
+.hoof-wall-bg { background: #4a3020; }
+.hoof-lamellar-bg { background: #8a6040; }
+.hoof-sole-bg { background: #d0a868; }
+.hoof-frog-bg { background: #604030; }
+.hoof-grooves-bg { background: #6a5030; }
+.groove-line { position: absolute; width: 100%; height: 2px; background: rgba(255,255,255,0.4); }
+.lamellar-lines { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent 0, transparent 5px, rgba(255,255,255,0.2) 5px, rgba(255,255,255,0.2) 6px); }
+
+/* === Схема: МОЛОЧНАЯ ЖЕЛЕЗА === */
+.mammary-diagram { height: 380px; background: #2a1a2a; }
+.mammary-bg { position: absolute; inset: 0; background: #3a2238; }
+.alveolus {
+  position: absolute; width: 44px; height: 44px;
+  border-radius: 50%; border: 4px solid #c07050; background: #f0c080;
+}
+.mammary-zone { position: absolute; cursor: pointer; transition: filter .15s; border-radius: 8px; }
+.mammary-zone:hover { filter: brightness(1.25); }
+.mammary-zone.correct-pick { box-shadow: 0 0 0 3px var(--good); z-index: 5; }
+.mammary-zone.wrong-pick { box-shadow: 0 0 0 3px var(--warn); z-index: 5; animation: shake .3s; }
+.duct-line { position: absolute; background: #d0a070; border-radius: 2px; }
+.magnified-alveolus {
+  position: absolute; width: 90px; height: 90px;
+  border-radius: 50%; border: 10px solid #c07050; background: #f0c080;
+}
+.magnified-label {
+  position: absolute; font-size: 0.68rem; color: var(--text);
+  background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 4px;
+  font-family: var(--mono); white-space: nowrap;
+}
+
+/* === Вопрос и варианты === */
+.question-prompt {
+  font-size: 1.05rem; font-weight: 700; margin: 14px 0 8px;
+  padding: 12px 16px; background: var(--bg-2); border-radius: 8px;
+  border-left: 4px solid var(--accent);
+}
+.phase-tag {
+  display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--accent-2);
+  margin-bottom: 6px;
+}
+.options { display: grid; gap: 8px; margin: 10px 0; }
+.option-btn {
+  background: var(--card-2); border: 2px solid var(--border); color: var(--text);
+  padding: 14px 16px; border-radius: 10px; cursor: pointer;
+  font-size: 0.95rem; font-weight: 600; text-align: left;
+  transition: all .15s; font-family: var(--sans); line-height: 1.4;
+}
+.option-btn:hover { border-color: var(--accent); background: #2a2a5a; }
+.option-btn.correct { border-color: var(--good); background: rgba(81,207,102,0.12); }
+.option-btn.wrong { border-color: var(--warn); background: rgba(255,107,107,0.12); opacity: 0.8; }
+.option-btn:disabled { cursor: default; }
+
+/* === Обратная связь === */
+.feedback {
+  padding: 14px 16px; border-radius: 10px; margin: 10px 0;
+  border-left: 5px solid var(--accent); animation: slideIn .25s ease;
+}
+.feedback.good { border-left-color: var(--good); background: rgba(81,207,102,0.08); }
+.feedback.bad { border-left-color: var(--warn); background: rgba(255,107,107,0.08); }
+.feedback.info { border-left-color: var(--accent-2); background: rgba(77,208,225,0.08); }
+.feedback-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+.feedback-title.good { color: var(--good); }
+.feedback-title.bad { color: var(--warn); }
+.feedback-text { font-size: 0.92rem; color: var(--text); }
+.feedback-text .mono { font-family: var(--mono); color: var(--accent-2); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+/* === Кнопки === */
+.btn {
+  background: var(--accent); color: var(--bg); border: none;
+  padding: 14px 20px; border-radius: 10px; font-size: 1rem; font-weight: 800;
+  cursor: pointer; transition: transform .12s, filter .12s; font-family: var(--sans);
+  width: 100%; margin-top: 8px;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:active { transform: translateY(2px); }
+.btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.btn.gold { background: var(--gold); }
+
+/* === Заключение (сборка) === */
+.conclusion-prompt { font-size: 0.98rem; margin-bottom: 10px; color: var(--text-dim); }
+.fragments { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.fragment {
+  background: var(--card-2); border: 2px solid var(--border); color: var(--text);
+  padding: 10px 14px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-family: var(--mono); transition: all .15s;
+}
+.fragment:hover { border-color: var(--accent); }
+.fragment.selected { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fragment.selected-wrong { background: var(--warn); color: #fff; border-color: var(--warn); }
+.fragment.correct { background: var(--good); color: var(--bg); border-color: var(--good); }
+.assembled {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px; margin: 10px 0; font-family: var(--mono); font-size: 0.92rem;
+  min-height: 50px; color: var(--text);
+}
+.assembled .placeholder { color: var(--text-faint); font-style: italic; }
+
+/* === Финал === */
+.final-card {
+  background: linear-gradient(135deg, var(--card), var(--card-2));
+  border: 1px solid var(--accent); border-radius: 16px; padding: 24px;
+  text-align: center; margin-bottom: 12px;
+}
+.final-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+.final-rank {
+  font-size: 1.2rem; color: var(--gold); font-weight: 700;
+  margin: 8px 0; font-family: var(--mono);
+}
+.final-score {
+  font-size: 2.5rem; font-weight: 800; color: var(--accent);
+  font-family: var(--mono);
+}
+.final-score small { font-size: 1rem; color: var(--text-dim); }
+.learned-list, .weak-list {
+  text-align: left; margin: 12px 0; font-size: 0.9rem;
+}
+.learned-list li, .weak-list li { margin: 4px 0; list-style: none; padding-left: 20px; position: relative; }
+.learned-list li::before { content: '✓'; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+.weak-list li::before { content: '⚠'; position: absolute; left: 0; color: var(--warn); }
+.section-label {
+  font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--accent); margin: 14px 0 6px; font-weight: 700;
+}
+
+/* === Welcome === */
+.welcome-card {
+  background: linear-gradient(135deg, var(--card), var(--bg-2));
+  border: 1px solid var(--accent); border-radius: 16px; padding: 28px 20px;
+  text-align: center; margin-bottom: 12px;
+}
+.welcome-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; color: var(--accent); }
+.welcome-sub { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 16px; }
+.rules { text-align: left; background: var(--bg-2); border-radius: 10px; padding: 14px; margin: 12px 0; font-size: 0.88rem; }
+.rules li { margin: 6px 0; list-style: none; padding-left: 22px; position: relative; }
+.rules li::before { content: '▸'; position: absolute; left: 4px; color: var(--accent); }
+.best-result {
+  font-family: var(--mono); font-size: 0.85rem; color: var(--gold);
+  margin-top: 10px;
+}
+
+/* === Адаптив === */
+@media (max-width: 480px) {
+  .diagram { max-width: 320px; }
+  .zone-label { font-size: 0.62rem; padding: 1px 4px; }
+  .option-btn { padding: 12px 14px; font-size: 0.88rem; }
+  .question-prompt { font-size: 0.95rem; padding: 10px 12px; }
+  .welcome-title { font-size: 1.4rem; }
+  .clinical { font-size: 0.85rem; }
+  .topbar { font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ ИГРЫ — все дела, вопросы, обоснования, дистракторы.
+   Единственный источник фактов — научный справочник.
+   Дистракторы строятся на типичных заблуждениях студентов.
+   ============================================================ */
+
+/* Названия зон для каждого типа схемы (используется в feedback) */
+const DIAGRAM_ZONES = {
+  skin: {
+    corneum: 'Роговой слой', lucid: 'Блестящий слой',
+    granular: 'Зернистый слой', spinous: 'Шиповатый слой',
+    basal: 'Базальный слой', papillary: 'Сосочковый слой дермы',
+    reticular: 'Сетчатый слой дермы', hypodermis: 'Гиподерма'
+  },
+  follicle: {
+    follicle: 'Волосяной фолликул', sebaceous: 'Сальная железа',
+    sweat: 'Потовая железа', bulb: 'Волосяная луковица',
+    arrector: 'Мышца-подниматель волоса'
+  },
+  hoof: {
+    coronet: 'Копытная кайма', coronary: 'Венчик',
+    wall: 'Копытная стенка', lamellar: 'Листочковый слой',
+    sole: 'Копытная подошва', frog: 'Стрелка',
+    grooves: 'Голодные борозды'
+  },
+  mammary: {
+    alveoli: 'Альвеолы', myoepithelium: 'Миоэпителий',
+    ducts: 'Протоки', stroma: 'Строма'
+  }
+};
+
+const CASES = [
+  /* === ДЕЛО 1: Ожог — эпидермис === */
+  {
+    id: 1,
+    title: 'Дело №1: Об ожоге',
+    subtitle: 'Эпидермис — строение и регенерация',
+    clinical: 'У собаки после воздействия высокой температуры — участок кожи без волос, гиперемирован, с пузырями. Термический ожог в пределах эпидермиса.',
+    diagram: 'skin',
+    questions: [
+      {
+        type: 'click',
+        prompt: 'Укажите на схеме кожи базальный слой эпидермиса.',
+        targetZone: 'basal',
+        targetName: 'Базальный слой',
+        hint: 'Самый глубокий слой эпидермиса, тёмная узкая полоска на границе с дермой',
+        structureLearned: 'Базальный слой эпидермиса',
+        justifications: [
+          { text: 'Это камбий: здесь идёт митоз, отсюда восстановление эпидермиса', correct: true },
+          { text: 'Питается кровеносными сосудами', correct: false, debunk: 'В эпидермисе нет кровеносных сосудов — питание диффузное из дермы.' },
+          { text: 'Мёртвые корнеоциты без ядер', correct: false, debunk: 'Это описание рогового слоя, а не базального.' }
+        ],
+        correctExplain: 'Базальный слой — камбий эпидермиса: здесь идёт митоз, отсюда восстанавливается эпидермис после повреждения.'
+      },
+      {
+        type: 'click',
+        prompt: 'Укажите на схеме роговой слой эпидермиса.',
+        targetZone: 'corneum',
+        targetName: 'Роговой слой',
+        hint: 'Самый верхний слой, светлый, protects от внешней среды',
+        structureLearned: 'Роговой слой эпидермиса',
+        justifications: [
+          { text: 'Мёртвые корнеоциты без ядер', correct: true },
+          { text: 'Зёрна кератогиалина', correct: false, debunk: 'Зёрна кератогиалина — признак зернистого слоя, а не рогового.' },
+          { text: 'Только в безволосых участках', correct: false, debunk: 'Это описание блестящего слоя, который есть только в безволосых участках.' }
+        ],
+        correctExplain: 'Роговой слой — мёртвые корнеоциты без ядер, защитный барьер кожи.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Заживёт ли участок с рубцом, если повреждён только эпидермис?',
+        options: [
+          { text: 'Нет, при повреждении только эпидермиса — без рубца' },
+          { text: 'Да, любой ожог оставляет рубец' },
+          { text: 'Рубец образуется только при повреждении дермы' }
+        ],
+        correctOption: 0,
+        hint: 'Эрозия vs язва — в чём разница?',
+        structureLearned: 'Эрозия и язва: правило рубца',
+        justifications: [
+          { text: 'При повреждении только эпидермиса (эрозия) — заживление без рубца', correct: true },
+          { text: 'Рубец образуется при повреждении сетчатого слоя дермы', correct: false, debunk: 'Это верное правило вообще, но в данном случае повреждён только эпидермис — значит рубца не будет.' },
+          { text: 'Любое повреждение кожи даёт рубец', correct: false, debunk: 'Рубец образуется только при повреждении сетчатого слоя дермы. Эрозия (только эпидермис) заживает без рубца.' }
+        ],
+        correctExplain: 'Эрозия — повреждение только эпидермиса — заживает без рубца. Рубец образуется только при повреждении сетчатого слоя дермы (язва).'
+      }
+    ],
+    conclusion: {
+      prompt: 'Соберите заключение по делу об ожоге. Выберите 4 верных фрагмента.',
+      fragments: [
+        { text: 'Ожог в пределах эпидермиса →', correct: true },
+        { text: 'Ожог с поражением дермы →', correct: false },
+        { text: 'эрозия →', correct: true },
+        { text: 'язва →', correct: false },
+        { text: 'заживление без рубца', correct: true },
+        { text: 'рубец и деформация', correct: false },
+        { text: 'за счёт митоза базального слоя.', correct: true },
+        { text: 'требуется кожная пластика.', correct: false }
+      ],
+      finalText: 'Ожог в пределах эпидермиса → эрозия → заживление без рубца за счёт митоза базального слоя.'
+    }
+  },
+
+  /* === ДЕЛО 2: Залысины — фолликул и демодекоз === */
+  {
+    id: 2,
+    title: 'Дело №2: О залысинах',
+    subtitle: 'Волосяной фолликул и демодекоз',
+    clinical: 'Собака чешется, шерсть выпадает клочьями, кожа красная, утолщена. Подозрение на демодекоз.',
+    diagram: 'follicle',
+    questions: [
+      {
+        type: 'click',
+        prompt: 'Найдите на препарате волосяной фолликул.',
+        targetZone: 'follicle',
+        targetName: 'Волосяной фолликул',
+        hint: 'Вертикальная структура в дерме с расширением (луковицей) у основания',
+        structureLearned: 'Волосяной фолликул',
+        justifications: [
+          { text: 'Корень волоса в дерме, основание — луковица с волосяным сосочком', correct: true },
+          { text: 'Это продолжение росткового слоя эпидермиса', correct: false, debunk: 'Это описание наружного корневого влагалища, а не всего фолликула.' },
+          { text: 'Питается кровеносными сосудами эпидермиса', correct: false, debunk: 'В эпидермисе нет сосудов. Волос питается через волосяной сосочек с капиллярами.' }
+        ],
+        correctExplain: 'Волосяной фолликул: корень в дерме, основание — луковица (камбий) с волосяным сосочком (соединительная ткань + капилляры).'
+      },
+      {
+        type: 'click',
+        prompt: 'Укажите локализацию клеща Demodex canis на препарате.',
+        targetZone: 'follicle',
+        targetName: 'Волосяной фолликул / сальная железа',
+        hint: 'Demodex живёт глубоко — в той же структуре, что и волос',
+        structureLearned: 'Demodex canis',
+        justifications: [
+          { text: 'Demodex живёт в фолликуле и сальной железе, тело сигарообразное, удлинённое', correct: true },
+          { text: 'Demodex живёт на поверхности эпидермиса', correct: false, debunk: 'Demodex — глубокий клещ, живёт в волосяных фолликулах и сальных железах. На поверхности — другие паразиты.' },
+          { text: 'Demodex питается кератином рогового слоя', correct: false, debunk: 'Кератином питаются дерматофиты. Demodex обитает в фолликуле и сальной железе.' }
+        ],
+        correctExplain: 'Demodex canis — удлинённый сигарообразный клещ, обитает в волосяных фолликулах и сальных железах.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Выберите метод диагностики демодекоза.',
+        options: [
+          { text: 'Глубокий соскоб до сукровицы' },
+          { text: 'Поверхностный соскоб' },
+          { text: 'Лампа Вуда' }
+        ],
+        correctOption: 0,
+        hint: 'Клещ живёт глубоко — поверхностного соскоба недостаточно',
+        structureLearned: 'Глубокий соскоб до сукровицы',
+        justifications: [
+          { text: 'Demodex живёт глубоко в фолликуле — нужен соскоб до сукровицы', correct: true },
+          { text: 'Поверхностного соскоба достаточно', correct: false, debunk: 'Поверхностный соскоб не достанет клеща в фолликуле — нужен глубокий соскоб до сукровицы.' },
+          { text: 'Лампа Вуда выявит клеща', correct: false, debunk: 'Лампа Вуда — метод диагностики дерматофитоза (микроспории), не клещей.' }
+        ],
+        correctExplain: 'Диагноз демодекоза ставится по глубокому соскобу кожи до сукровицы — клещ живёт глубоко в фолликуле.'
+      }
+    ],
+    conclusion: {
+      prompt: 'Соберите заключение по делу о залысинах. Выберите 4 верных фрагмента.',
+      fragments: [
+        { text: 'Залысины с зудом и утолщением →', correct: true },
+        { text: 'Очаги без зуда, «пеньки» волос →', correct: false },
+        { text: 'глубокий соскоб до сукровицы →', correct: true },
+        { text: 'лампа Вуда (изумрудное свечение) →', correct: false },
+        { text: 'обнаружен Demodex (сигарообразное тело) →', correct: true },
+        { text: 'обнаружен дерматофит (питается кератином) →', correct: false },
+        { text: 'демодекоз.', correct: true },
+        { text: 'дерматофитоз (микроспория).', correct: false }
+      ],
+      finalText: 'Залысины с зудом и утолщением → глубокий соскоб до сукровицы → обнаружен Demodex (сигарообразное тело) → демодекоз.'
+    }
+  },
+
+  /* === ДЕЛО 3: Хромота — копыто и ламинит === */
+  {
+    id: 3,
+    title: 'Дело №3: О хромоте',
+    subtitle: 'Копыто и ламинит',
+    clinical: 'Лошадь после перекорма зерном: копыта горячие, стоит с вытянутыми вперёд передними ногами, переносит вес на задние.',
+    diagram: 'hoof',
+    questions: [
+      {
+        type: 'click',
+        prompt: 'Укажите на схеме копыта венчик.',
+        targetZone: 'coronary',
+        targetName: 'Венчик',
+        hint: 'Полоса ниже каймы, продуцирует рог стенки',
+        structureLearned: 'Венчик копыта',
+        justifications: [
+          { text: 'Венчик продуцирует трубчатый рог стенки', correct: true },
+          { text: 'Венчик продуцирует глазурь — блестящую плёнку', correct: false, debunk: 'Глазурь продуцирует копытная кайма, а не венчик.' },
+          { text: 'Венчик продуцирует мягкий рог подошвы', correct: false, debunk: 'Подошву образует копытная подошва (мягкий трубчатый рог). Венчик продуцирует трубчатый рог стенки.' }
+        ],
+        correctExplain: 'Венчик продуцирует трубчатый рог копытной стенки.'
+      },
+      {
+        type: 'click',
+        prompt: 'Укажите на схеме листочковый слой копытной стенки.',
+        targetZone: 'lamellar',
+        targetName: 'Листочковый слой',
+        hint: 'Внутренняя часть стенки, зона связи дермы с рогом',
+        structureLearned: 'Листочковый слой копыта',
+        justifications: [
+          { text: 'При ламините воспаляется листочковый слой, связь дермы с копытной костью нарушается', correct: true },
+          { text: 'Листочковый слой продуцирует трубчатый рог', correct: false, debunk: 'Трубчатый рог продуцирует венчик. Листочковый слой — зона связи дермы с рогом стенки.' },
+          { text: 'Листочковый слой — это подкожный слой копыта', correct: false, debunk: 'В копыте подкожного слоя НЕТ. Листочковый слой — внутренняя часть стенки.' }
+        ],
+        correctExplain: 'При ламините воспаляется листочковый слой — связь дермы с копытной костью нарушается.'
+      },
+      {
+        type: 'click',
+        prompt: 'Найдите на схеме «голодные борозды».',
+        targetZone: 'grooves',
+        targetName: 'Голодные борозды',
+        hint: 'Поперечные кольца на роговой стенке',
+        structureLearned: 'Голодные борозды',
+        justifications: [
+          { text: 'Поперечные кольца на стенке при нарушении роста рога из венчика', correct: true },
+          { text: 'Продольные трещины от сухости', correct: false, debunk: 'Это продольные трещины. Голодные борозды — поперечные кольца от нарушения роста рога из венчика.' },
+          { text: 'Голодные борозды — от воспаления подошвы', correct: false, debunk: 'Ламинит воспаляет листочковый слой. Голодные борозды — от нарушения роста рога из венчика.' }
+        ],
+        correctExplain: 'Голодные борозды — поперечные кольца на роговой стенке; образуются при нарушении роста рога из венчика (ламинит, резкая смена кормления).'
+      }
+    ],
+    conclusion: {
+      prompt: 'Соберите заключение по делу о хромоте. Выберите 4 верных фрагмента.',
+      fragments: [
+        { text: 'Перекорм зерном → ламинит →', correct: true },
+        { text: 'Перекорм зерном → артрит →', correct: false },
+        { text: 'воспаление листочкового слоя →', correct: true },
+        { text: 'воспаление подошвы →', correct: false },
+        { text: 'копыто горячее, пульсация усилена →', correct: true },
+        { text: 'копыто холодное, без пульсации →', correct: false },
+        { text: 'позже — голодные борозды на стенке.', correct: true },
+        { text: 'позже — язвы на подошве.', correct: false }
+      ],
+      finalText: 'Перекорм зерном → ламинит → воспаление листочкового слоя → копыто горячее, пульсация усилена → позже — голодные борозды на стенке.'
+    }
+  },
+
+  /* === ДЕЛО 4: Вымя — мастит === */
+  {
+    id: 4,
+    title: 'Дело №4: О вымени',
+    subtitle: 'Молочная железа и мастит',
+    clinical: 'У коровы после отёла задняя правая четверть вымени горячая, болезненная, молоко с хлопьями и сгустками.',
+    diagram: 'mammary',
+    questions: [
+      {
+        type: 'click',
+        prompt: 'Найдите на препарате молочной железы альвеолы.',
+        targetZone: 'alveoli',
+        targetName: 'Альвеолы',
+        hint: 'Круглые мешочки, выстланные лактоцитами, в просвете — секрет',
+        structureLearned: 'Альвеолы молочной железы',
+        justifications: [
+          { text: 'Выстланы лактоцитами, в просвете секрет', correct: true },
+          { text: 'Выстланы миоэпителием', correct: false, debunk: 'Миоэпителий — снаружи альвеол («корзинчатые» клетки). Внутри — лактоциты.' },
+          { text: 'Выстланы кубическим эпителием протоков', correct: false, debunk: 'Кубический эпителий — в внутридольковых протоках. Альвеолы выстланы лактоцитами.' }
+        ],
+        correctExplain: 'Альвеолы (50–150 мкм) выстланы лактоцитами, в просвете — секрет (молоко).'
+      },
+      {
+        type: 'click',
+        prompt: 'Найдите на препарате миоэпителиальные клетки.',
+        targetZone: 'myoepithelium',
+        targetName: 'Миоэпителий',
+        hint: '«Корзинчатые» клетки снаружи альвеол',
+        structureLearned: 'Миоэпителий (корзинчатые клетки)',
+        justifications: [
+          { text: 'Корзинчатые клетки, при сокращении выжимают молоко в протоки', correct: true },
+          { text: 'Это клетки Лангерганса', correct: false, debunk: 'Клетки Лангерганса — иммунные клетки эпидермиса. В молочной железе — миоэпителий.' },
+          { text: 'Это гладкие миоциты соскового сфинктера', correct: false, debunk: 'Сфинктер соска — из гладких миоцитов. Миоэпителий — «корзинчатые» клетки вокруг альвеол.' }
+        ],
+        correctExplain: 'Миоэпителиальные клетки («корзинчатые») окружают альвеолы снаружи; при сокращении выжимают молоко в протоки.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Выберите метод диагностики мастита.',
+        options: [
+          { text: 'Проба молока из каждой четверти' },
+          { text: 'Биопсия вымени' },
+          { text: 'Лампа Вуда' }
+        ],
+        correctOption: 0,
+        hint: 'При мастите изменения видны в молоке',
+        structureLearned: 'Проба молока',
+        justifications: [
+          { text: 'При мастите в молоке — хлопья и сгустки; первично поражаются альвеолы и протоки', correct: true },
+          { text: 'Биопсия покажет опухоль', correct: false, debunk: 'Биопсия — для опухолей и глубоких поражений. При мастите достаточно пробы молока.' },
+          { text: 'Лампа Вуда покажет инфекцию', correct: false, debunk: 'Лампа Вуда — для дерматофитоза. При мастите берут пробу молока.' }
+        ],
+        correctExplain: 'Мастит: доля увеличена, горячая, болезненная, хлопья и сгустки в молоке. Первично поражаются альвеолы и протоки. Метод — проба молока из каждой четверти.'
+      }
+    ],
+    conclusion: {
+      prompt: 'Соберите заключение по делу о вымени. Выберите 4 верных фрагмента.',
+      fragments: [
+        { text: 'Горячая болезненная четверть + хлопья →', correct: true },
+        { text: 'Холодная безболезненная четверть →', correct: false },
+        { text: 'мастит: воспаление альвеол и протоков →', correct: true },
+        { text: 'опухоль: разрастание стромы →', correct: false },
+        { text: 'проба молока из каждой четверти →', correct: true },
+        { text: 'биопсия вымени →', correct: false },
+        { text: 'лечение по результатам.', correct: true },
+        { text: 'удаление доли.', correct: false }
+      ],
+      finalText: 'Горячая болезненная четверть + хлопья в молоке → мастит: воспаление альвеол и протоков → проба молока из каждой четверти → лечение по результатам.'
+    }
+  }
+];
+
+const STORAGE_KEY = 'cytodetective_v1';
+const BEST_KEY = 'cytodetective_best_v1';
+
+/* Ранги по итоговому баллу (макс. 12) */
+const RANKS = [
+  { min: 0, max: 3, name: 'Лаборант', emoji: '🔬' },
+  { min: 4, max: 6, name: 'Цитотехник', emoji: '🧫' },
+  { min: 7, max: 9, name: 'Диагност', emoji: '🔍' },
+  { min: 10, max: 12, name: 'Судмедэксперт по дерматопатии', emoji: '⚖️' }
+];
+
+function getRank(score) {
+  return RANKS.find(r => score >= r.min && score <= r.max) || RANKS[0];
+}
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+let state = null;
+
+function defaultState() {
+  return {
+    screen: 'welcome',        /* welcome | case | conclusion | final */
+    mode: 'training',         /* training | exam */
+    currentCase: 0,
+    currentQuestion: 0,
+    phase: 'identify',        /* identify | justify | feedback */
+    score: 0,
+    structureFirstTry: null,  /* был ли верный выбор структуры с первой попытки */
+    structureAttempts: 0,
+    pickedJustification: null,
+    lastFeedback: null,       /* {type, title, text} для отображения */
+    caseResults: [],          /* [{questionResults:[{structureFirstTry, justificationCorrect, earnedPoint}], conclusionCorrect, isWeak}] */
+    currentCaseResult: null,  /* накапливается в текущем деле */
+    weakCases: [],            /* индексы дел с ошибками */
+    structuresLearned: [],    /* список изученных структур */
+    selectedFragments: [],    /* для заключения */
+    conclusionFeedback: null
+  };
+}
+
+/* --- Сохранение / загрузка --- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    state = Object.assign(defaultState(), JSON.parse(raw));
+    return true;
+  } catch(e) { return false; }
+}
+function getBest() {
+  try {
+    const raw = localStorage.getItem(BEST_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+function saveBest(score, rankName) {
+  try {
+    const prev = getBest();
+    if (!prev || score > prev.score) {
+      localStorage.setItem(BEST_KEY, JSON.stringify({ score, rankName }));
+    }
+  } catch(e) {}
+}
+
+/* --- Утилиты --- */
+function esc(s) { return String(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;'); }
+
+/* ============================================================
+   РЕНДЕР СХЕМ-ПРЕПАРАТОВ (CSS-фигуры с кликабельными зонами)
+   ============================================================ */
+
+function renderDiagram(type) {
+  if (type === 'skin') return renderSkinDiagram();
+  if (type === 'follicle') return renderFollicleDiagram();
+  if (type === 'hoof') return renderHoofDiagram();
+  if (type === 'mammary') return renderMammaryDiagram();
+  return '';
+}
+
+/* Схема кожи: горизонтальные слои-полосы */
+function renderSkinDiagram() {
+  const bands = [
+    { zone: 'corneum', cls: 'band-corneum', label: 'Роговой', clickable: true },
+    { zone: 'lucid', cls: 'band-lucid', label: 'Блестящий (только безволосые)', clickable: false },
+    { zone: 'granular', cls: 'band-granular', label: 'Зернистый', clickable: true },
+    { zone: 'spinous', cls: 'band-spinous', label: 'Шиповатый', clickable: true },
+    { zone: 'basal', cls: 'band-basal', label: 'Базальный (камбий)', clickable: true },
+    { zone: 'papillary', cls: 'band-papillary', label: 'Сосочковый слой дермы', clickable: true },
+    { zone: 'reticular', cls: 'band-reticular', label: 'Сетчатый слой дермы', clickable: true },
+    { zone: 'hypodermis', cls: 'band-hypodermis', label: 'Гиподерма (адипоциты)', clickable: true }
+  ];
+  let html = '<div class="diagram skin-diagram">';
+  bands.forEach(b => {
+    const click = b.clickable ? `clickable" onclick="clickZone('${b.zone}')` : '"';
+    html += `<div class="skin-band ${b.cls} ${click}" data-zone="${b.zone}">` +
+      `<span class="zone-label">${b.label}</span></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+/* Схема волосяного фолликула: колба в разрезе кожи */
+function renderFollicleDiagram() {
+  const labels = state.mode === 'training';
+  const lbl = (text) => labels ? `<span class="zone-label">${text}</span>` : '';
+  return `<div class="diagram follicle-diagram">
+    <div class="bg-layer bg-epi-f"></div>
+    <div class="bg-layer bg-der-f"></div>
+    <div class="bg-layer bg-hyp-f"></div>
+    <div class="surface-line" style="top:42px"></div>
+    <div class="hair-shaft" style="top:0;left:49%;width:4px;height:42px"></div>
+    <div class="arrector-muscle" style="top:80px;left:58%"></div>
+
+    <div class="zone" data-zone="follicle" onclick="clickZone('follicle')"
+         style="top:42px;left:42%;width:64px;height:230px">
+      <div class="follicle-visual" style="top:0">
+        <div class="follicle-tube"></div>
+        <div class="follicle-bulb"></div>
+      </div>
+      <div class="zone-glow"></div>
+      ${lbl('Фолликул')}
+    </div>
+
+    <div class="zone" data-zone="sebaceous" onclick="clickZone('sebaceous')"
+         style="top:75px;left:60%;width:56px;height:50px">
+      <div class="seb-cluster">
+        <div class="seb-cell"></div><div class="seb-cell"></div><div class="seb-cell"></div>
+      </div>
+      <div class="zone-glow"></div>
+      ${lbl('Сальная железа')}
+    </div>
+
+    <div class="zone" data-zone="sweat" onclick="clickZone('sweat')"
+         style="top:265px;left:18%;width:56px;height:56px">
+      <div class="sweat-coil">
+        <div class="sc"></div><div class="sc"></div><div class="sc"></div>
+        <div class="sc"></div>
+      </div>
+      <div class="zone-glow"></div>
+      ${lbl('Потовая железа')}
+    </div>
+  </div>`;
+}
+
+/* Схема копыта: срез с зонами */
+function renderHoofDiagram() {
+  const labels = state.mode === 'training';
+  const lbl = (text) => labels ? `<span class="zone-label" style="color:#fff;background:rgba(0,0,0,0.6)">${text}</span>` : '';
+  return `<div class="diagram hoof-diagram">
+    <div class="hoof-bg"></div>
+
+    <div class="hoof-zone hoof-coronet-bg" data-zone="coronet" onclick="clickZone('coronet')"
+         style="top:8px;left:28%;width:44%;height:44px">
+      ${lbl('Копытная кайма')}
+    </div>
+
+    <div class="hoof-zone hoof-coronary-bg" data-zone="coronary" onclick="clickZone('coronary')"
+         style="top:54px;left:22%;width:56%;height:44px">
+      ${lbl('Венчик')}
+    </div>
+
+    <div class="hoof-zone hoof-wall-bg" data-zone="wall" onclick="clickZone('wall')"
+         style="top:100px;left:12%;width:18%;height:150px">
+      <div class="groove-line" style="top:40px"></div>
+      <div class="groove-line" style="top:90px"></div>
+      <div class="groove-line" style="top:140px"></div>
+      ${lbl('Стенка')}
+    </div>
+
+    <div class="hoof-zone hoof-lamellar-bg" data-zone="lamellar" onclick="clickZone('lamellar')"
+         style="top:100px;left:30%;width:16%;height:150px">
+      <div class="lamellar-lines"></div>
+      ${lbl('Листочковый')}
+    </div>
+
+    <div class="hoof-zone hoof-sole-bg" data-zone="sole" onclick="clickZone('sole')"
+         style="top:252px;left:10%;width:45%;height:44px">
+      ${lbl('Подошва')}
+    </div>
+
+    <div class="hoof-zone hoof-frog-bg" data-zone="frog" onclick="clickZone('frog')"
+         style="top:252px;left:40%;width:22%;height:60px">
+      ${lbl('Стрелка')}
+    </div>
+
+    <div class="hoof-zone hoof-grooves-bg" data-zone="grooves" onclick="clickZone('grooves')"
+         style="top:100px;left:48%;width:80px;height:80px">
+      <div style="width:100%;height:100%;position:relative">
+        <div class="groove-line" style="top:15px;background:rgba(255,255,255,0.7);height:3px"></div>
+        <div class="groove-line" style="top:35px;background:rgba(255,255,255,0.7);height:3px"></div>
+        <div class="groove-line" style="top:55px;background:rgba(255,255,255,0.7);height:3px"></div>
+      </div>
+      ${lbl('Голодные борозды')}
+    </div>
+  </div>`;
+}
+
+/* Схема молочной железы: кластер альвеол + выноска */
+function renderMammaryDiagram() {
+  const labels = state.mode === 'training';
+  const lbl = (text) => labels ? `<span class="zone-label" style="color:#fff;background:rgba(0,0,0,0.6)">${text}</span>` : '';
+  /* Координаты альвеол внутри кластера */
+  const alveoli = [
+    { x: 30, y: 50 }, { x: 90, y: 50 }, { x: 150, y: 50 },
+    { x: 60, y: 110 }, { x: 120, y: 110 }, { x: 180, y: 110 },
+    { x: 30, y: 170 }, { x: 90, y: 170 }, { x: 150, y: 170 }
+  ];
+  let html = '<div class="diagram mammary-diagram">';
+  html += '<div class="mammary-bg"></div>';
+  /* Протоки (визуально) */
+  html += '<div class="duct-line" style="top:40px;left:95px;width:4px;height:200px;transform:rotate(0deg)"></div>';
+  /* Кластер альвеол — единая кликабельная зона */
+  html += `<div class="mammary-zone" data-zone="alveoli" onclick="clickZone('alveoli')"
+    style="top:30px;left:10px;width:210px;height:210px">`;
+  alveoli.forEach(a => {
+    html += `<div class="alveolus" style="top:${a.y}px;left:${a.x}px"></div>`;
+  });
+  html += lbl('Альвеолы');
+  html += '</div>';
+  /* Выноска: увеличенная альвеола с миоэпителием */
+  html += `<div class="mammary-zone" data-zone="myoepithelium" onclick="clickZone('myoepithelium')"
+    style="top:70px;left:235px;width:115px;height:130px">`;
+  html += '<div class="magnified-alveolus" style="top:20px;left:10px"></div>';
+  if (labels) {
+    html += '<div class="magnified-label" style="top:0;left:0;white-space:normal;width:110px">Миоэпителий (корзинчатые клетки — снаружи)</div>';
+    html += '<div class="magnified-label" style="bottom:0;right:0;white-space:normal;width:80px">Лактоциты (внутри)</div>';
+  }
+  html += lbl('');
+  html += '</div>';
+  /* Протоки — кликабельная зона */
+  html += `<div class="mammary-zone" data-zone="ducts" onclick="clickZone('ducts')"
+    style="top:240px;left:80px;width:120px;height:44px">`;
+  html += '<div class="duct-line" style="top:20px;left:0;width:100%;height:5px"></div>';
+  html += lbl('Протоки');
+  html += '</div>';
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   ОСНОВНОЙ РЕНДЕР
+   ============================================================ */
+function render() {
+  save();
+  const app = document.getElementById('app');
+  let html = '';
+
+  /* Верхняя панель — на всех экранах кроме welcome */
+  if (state.screen !== 'welcome') {
+    html += renderTopbar();
+  }
+
+  if (state.screen === 'welcome') html += renderWelcome();
+  else if (state.screen === 'case') html += renderCase();
+  else if (state.screen === 'conclusion') html += renderConclusion();
+  else if (state.screen === 'final') html += renderFinal();
+
+  app.innerHTML = html;
+}
+
+function renderTopbar() {
+  return `<div class="topbar">
+    <div class="brand"><span class="emoji">🔬</span> Цито-Детектив</div>
+    <div class="score-badge">Баллы: ${state.score} / 12</div>
+    <div class="mode-toggle">
+      <button class="${state.mode==='training'?'active':''}" onclick="setMode('training')">Тренировка</button>
+      <button class="${state.mode==='exam'?'active':''}" onclick="setMode('exam')">Экзамен</button>
+    </div>
+  </div>`;
+}
+
+function renderWelcome() {
+  const best = getBest();
+  const modeToggle = `<div class="mode-toggle" style="display:inline-flex;margin:8px 0">
+    <button class="${state.mode==='training'?'active':''}" onclick="setMode('training')">Тренировка</button>
+    <button class="${state.mode==='exam'?'active':''}" onclick="setMode('exam')">Экзамен</button>
+  </div>`;
+  return `<div class="screen">
+    <div class="welcome-card">
+      <div class="welcome-title">🔬 Цито-Детектив</div>
+      <div class="welcome-sub">Квест по дерматопатологии для ветеринаров<br>Тема: система органов кожного покрова</div>
+      <div class="rules">
+        <strong style="color:var(--accent)">Правила расследования:</strong>
+        <ul>
+          <li>4 дела, в каждом — 3 шага и итоговое заключение</li>
+          <li>Главное правило: <strong>сначала укажите структуру, затем выберите обоснование</strong></li>
+          <li>Балл засчитывается только при верной связке «ответ + обоснование»</li>
+          <li>В режиме «Тренировка» видны подписи, в «Экзамен» — скрыты</li>
+          <li>Ранги: Лаборант → Цитотехник → Диагност → Судмедэксперт</li>
+        </ul>
+      </div>
+      ${modeToggle}
+      <button class="btn" onclick="startGame()">Начать расследование</button>
+      ${best ? `<div class="best-result">Лучший результат: ${best.score}/12 — ${best.rankName}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderCase() {
+  const c = CASES[state.currentCase];
+  const q = c.questions[state.currentQuestion];
+  let html = `<div class="screen ${state.mode==='exam'?'exam-mode':''}">`;
+
+  /* Прогресс дел */
+  html += '<div class="case-progress">';
+  for (let i = 0; i < CASES.length; i++) {
+    let cls = 'case-pip';
+    if (i < state.currentCase) cls += state.weakCases.includes(i) ? ' weak' : ' done';
+    else if (i === state.currentCase) cls += ' current';
+    html += `<div class="${cls}"></div>`;
+  }
+  html += '</div>';
+
+  /* Карточка дела */
+  html += `<div class="card">
+    <div class="card-title">📂 ${c.title}</div>
+    <div class="case-header">${c.title}</div>
+    <div class="case-sub">${c.subtitle}</div>
+    <div class="clinical">${c.clinical}</div>
+  </div>`;
+
+  /* Прогресс шагов */
+  html += '<div class="step-progress">';
+  for (let i = 0; i < 3; i++) {
+    let cls = 'step-pip';
+    if (i < state.currentQuestion) cls += ' done';
+    else if (i === state.currentQuestion) cls += ' current';
+    html += `<div class="${cls}"></div>`;
+  }
+  html += '</div>';
+
+  /* Вопрос */
+  html += `<div class="card">
+    <div class="card-title">Шаг ${state.currentQuestion + 1} из 3</div>
+    <div class="question-prompt">${q.prompt}</div>`;
+
+  /* Фаза identify: схема или варианты */
+  if (state.phase === 'identify' || state.phase === 'justify' || state.phase === 'feedback') {
+    if (q.type === 'click') {
+      html += `<div class="diagram-wrap">
+        <div class="diagram-label">📋 Препарат: ${c.subtitle}</div>
+        ${renderDiagram(c.diagram)}
+      </div>`;
+    } else {
+      html += '<div class="options">';
+      q.options.forEach((opt, i) => {
+        let cls = 'option-btn';
+        if (state.phase !== 'identify' && state.structureFirstTry !== null) {
+          if (i === q.correctOption) cls += ' correct';
+          else if (i === state.pickedJustification && !state.structureFirstTry) cls += ' wrong';
+        }
+        html += `<button class="${cls}" onclick="chooseOption(${i})" ${state.phase!=='identify'?'disabled':''}>${opt.text}</button>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  /* Фаза justify: выбор обоснования */
+  if (state.phase === 'justify' || state.phase === 'feedback') {
+    html += `<div style="margin-top:14px"><span class="phase-tag">⚖️ Обоснование</span>`;
+    html += '<div class="options">';
+    q.justifications.forEach((j, i) => {
+      let cls = 'option-btn';
+      if (state.phase === 'feedback' && state.pickedJustification === i) {
+        cls += j.correct ? ' correct' : ' wrong';
+      }
+      if (state.phase === 'feedback' && j.correct && state.pickedJustification !== i) {
+        cls += ' correct';
+      }
+      html += `<button class="${cls}" onclick="chooseJustification(${i})" ${state.phase!=='justify'?'disabled':''}>${j.text}</button>`;
+    });
+    html += '</div></div>';
+  }
+
+  /* Feedback */
+  if (state.phase === 'feedback' && state.lastFeedback) {
+    const f = state.lastFeedback;
+    html += `<div class="feedback ${f.type}">
+      <div class="feedback-title ${f.type}">${f.title}</div>
+      <div class="feedback-text">${f.text}</div>
+    </div>`;
+    html += `<button class="btn" onclick="nextStep()">${state.currentQuestion < 2 ? 'Далее →' : 'К заключению по делу →'}</button>`;
+  }
+
+  html += '</div></div>';
+  return html;
+}
+
+function renderConclusion() {
+  const c = CASES[state.currentCase];
+  const conc = c.conclusion;
+  let html = `<div class="screen">`;
+
+  /* Прогресс дел */
+  html += '<div class="case-progress">';
+  for (let i = 0; i < CASES.length; i++) {
+    let cls = 'case-pip';
+    if (i < state.currentCase) cls += state.weakCases.includes(i) ? ' weak' : ' done';
+    else if (i === state.currentCase) cls += ' current';
+    html += `<div class="${cls}"></div>`;
+  }
+  html += '</div>';
+
+  html += `<div class="card">
+    <div class="card-title">📋 Заключение по делу</div>
+    <div class="case-header">${c.title}</div>
+    <div class="conclusion-prompt">${conc.prompt}</div>
+
+    <div class="section-label">Собранное заключение:</div>
+    <div class="assembled" id="assembled">`;
+
+  if (state.selectedFragments.length === 0) {
+    html += '<span class="placeholder">Выберите фрагменты ниже...</span>';
+  } else {
+    const frags = state.selectedFragments.map(i => conc.fragments[i].text);
+    html += frags.join(' ');
+  }
+  html += '</div>';
+
+  html += '<div class="fragments">';
+  conc.fragments.forEach((f, i) => {
+    let cls = 'fragment';
+    if (state.conclusionFeedback) {
+      if (f.correct) cls += ' correct';
+      else if (state.selectedFragments.includes(i)) cls += ' selected-wrong';
+    } else if (state.selectedFragments.includes(i)) {
+      cls += ' selected';
+    }
+    const onclick = state.conclusionFeedback ? '' : `onclick="toggleFragment(${i})"`;
+    html += `<span class="${cls}" ${onclick}>${f.text}</span>`;
+  });
+  html += '</div>';
+
+  if (state.conclusionFeedback) {
+    const f = state.conclusionFeedback;
+    html += `<div class="feedback ${f.type}">
+      <div class="feedback-title ${f.type}">${f.title}</div>
+      <div class="feedback-text">${f.text}</div>
+    </div>`;
+    html += `<button class="btn" onclick="nextCase()">${state.currentCase < CASES.length - 1 ? 'Следующее дело →' : 'Завершить расследование →'}</button>`;
+  } else {
+    html += `<button class="btn" onclick="submitConclusion()" ${state.selectedFragments.length !== 4 ? 'disabled style="opacity:0.5"' : ''}>Проверить заключение</button>`;
+  }
+
+  html += '</div></div>';
+  return html;
+}
+
+function renderFinal() {
+  const rank = getRank(state.score);
+  saveBest(state.score, rank.name);
+  const c = CASES;
+  let learnedHtml = '<ul class="learned-list">';
+  state.structuresLearned.forEach(s => { learnedHtml += `<li>${s}</li>`; });
+  learnedHtml += '</ul>';
+
+  let weakHtml = '';
+  if (state.weakCases.length > 0) {
+    weakHtml = '<div class="section-label">⚠️ Слабые места (дела с ошибками):</div><ul class="weak-list">';
+    state.weakCases.forEach(i => { weakHtml += `<li>${c[i].title} — ${c[i].subtitle}</li>`; });
+    weakHtml += '</ul>';
+  } else {
+    weakHtml = '<div class="feedback good" style="margin-top:14px"><div class="feedback-title good">Безупречно!</div><div class="feedback-text">Все дела закрыты без ошибок.</div></div>';
+  }
+
+  return `<div class="screen">
+    <div class="final-card">
+      <div class="final-title">⚖️ Дела закрыты</div>
+      <div class="final-rank">${rank.emoji} ${rank.name}</div>
+      <div class="final-score">${state.score}<small> / 12</small></div>
+    </div>
+    <div class="card">
+      <div class="section-label">📚 Изученные структуры:</div>
+      ${learnedHtml}
+      ${weakHtml}
+    </div>
+    <button class="btn gold" onclick="restart()">Начать заново</button>
+  </div>`;
+}
+
+/* ============================================================
+   ИГРОВЫЕ ДЕЙСТВИЯ
+   ============================================================ */
+
+function setMode(m) {
+  state.mode = m;
+  render();
+}
+
+function startGame() {
+  const keepMode = state ? state.mode : 'training';  /* сохраняем выбранный режим */
+  state = defaultState();
+  state.mode = keepMode;
+  state.screen = 'case';
+  state.currentCase = 0;
+  state.currentQuestion = 0;
+  state.phase = 'identify';
+  state.currentCaseResult = { questionResults: [], conclusionCorrect: null, isWeak: false };
+  render();
+}
+
+/* Клик по зоне на схеме */
+function clickZone(zoneId) {
+  if (state.phase !== 'identify') return;
+  const c = CASES[state.currentCase];
+  const q = c.questions[state.currentQuestion];
+  if (q.type !== 'click') return;
+
+  state.structureAttempts++;
+
+  if (zoneId === q.targetZone) {
+    /* Верно — структура найдена */
+    if (state.structureAttempts === 1) {
+      state.structureFirstTry = true;
+    } else {
+      state.structureFirstTry = false;
+    }
+    /* Подсветка зоны */
+    const el = document.querySelector(`[data-zone="${zoneId}"]`);
+    if (el) el.classList.add('correct-pick');
+    state.phase = 'justify';
+    state.lastFeedback = null;
+    setTimeout(() => render(), 400);
+  } else {
+    /* Неверно —.feedback и повтор */
+    const zoneName = DIAGRAM_ZONES[c.diagram][zoneId] || zoneId;
+    const el = document.querySelector(`[data-zone="${zoneId}"]`);
+    if (el) { el.classList.add('wrong-pick'); setTimeout(() => el.classList.remove('wrong-pick'), 600); }
+    state.lastFeedback = {
+      type: 'bad',
+      title: '❌ Не та структура',
+      text: `Это <span class="mono">${zoneName}</span>. Ищите: <span class="mono">${q.targetName}</span>. ${q.hint ? '<br>💡 ' + q.hint : ''}`
+    };
+    /* Показываем feedback временно, не меняя фазу */
+    render();
+  }
+}
+
+/* Выбор варианта (для choice-вопросов) */
+function chooseOption(index) {
+  if (state.phase !== 'identify') return;
+  const c = CASES[state.currentCase];
+  const q = c.questions[state.currentQuestion];
+  if (q.type !== 'choice') return;
+
+  state.structureAttempts++;
+  state.pickedJustification = index;
+
+  if (index === q.correctOption) {
+    state.structureFirstTry = state.structureAttempts === 1;
+    state.pickedJustification = null;
+    state.phase = 'justify';
+    render();
+  } else {
+    state.structureFirstTry = false;
+    state.lastFeedback = {
+      type: 'bad',
+      title: '❌ Неверно',
+      text: `${q.hint ? '💡 ' + q.hint : ''}`
+    };
+    render();
+  }
+}
+
+/* Выбор обоснования */
+function chooseJustification(index) {
+  if (state.phase !== 'justify') return;
+  const c = CASES[state.currentCase];
+  const q = c.questions[state.currentQuestion];
+  const j = q.justifications[index];
+
+  state.pickedJustification = index;
+  const justificationCorrect = j.correct;
+
+  /* Балл: только если структура с первой попытки И обоснование верно */
+  const earnedPoint = state.structureFirstTry && justificationCorrect;
+
+  if (earnedPoint) state.score++;
+
+  /* Отметка слабого места */
+  if (!state.structureFirstTry || !justificationCorrect) {
+    state.currentCaseResult.isWeak = true;
+  }
+
+  state.currentCaseResult.questionResults.push({
+    structureFirstTry: state.structureFirstTry,
+    justificationCorrect: justificationCorrect,
+    earnedPoint: earnedPoint
+  });
+
+  /* Добавляем структуру в список изученных */
+  if (q.structureLearned && !state.structuresLearned.includes(q.structureLearned)) {
+    state.structuresLearned.push(q.structureLearned);
+  }
+
+  /* Формируем feedback */
+  if (justificationCorrect && state.structureFirstTry) {
+    state.lastFeedback = {
+      type: 'good',
+      title: '✅ Верно! Связка засчитана',
+      text: q.correctExplain
+    };
+  } else if (justificationCorrect && !state.structureFirstTry) {
+    state.lastFeedback = {
+      type: 'info',
+      title: '🟡 Обоснование верное, но структуру нашли не с первой попытки',
+      text: `Балл не засчитан. ${q.correctExplain}`
+    };
+  } else {
+    state.lastFeedback = {
+      type: 'bad',
+      title: '❌ Структуру узнали верно, но обоснование ошибочно',
+      text: `${j.debunk}<br><br><strong style="color:var(--good)">Верное обоснование:</strong> ${q.justifications.find(x=>x.correct).text}<br>${q.correctExplain}`
+    };
+  }
+
+  state.phase = 'feedback';
+  render();
+}
+
+/* Переход к следующему шагу */
+function nextStep() {
+  if (state.currentQuestion < 2) {
+    state.currentQuestion++;
+    state.phase = 'identify';
+    state.structureFirstTry = null;
+    state.structureAttempts = 0;
+    state.pickedJustification = null;
+    state.lastFeedback = null;
+    render();
+  } else {
+    /* Переход к заключению */
+    state.screen = 'conclusion';
+    state.selectedFragments = [];
+    state.conclusionFeedback = null;
+    render();
+  }
+}
+
+/* Заключение: переключение фрагмента */
+function toggleFragment(index) {
+  if (state.conclusionFeedback) return;
+  const i = state.selectedFragments.indexOf(index);
+  if (i >= 0) {
+    state.selectedFragments.splice(i, 1);
+  } else {
+    if (state.selectedFragments.length >= 4) return;
+    state.selectedFragments.push(index);
+  }
+  render();
+}
+
+/* Проверка заключения */
+function submitConclusion() {
+  const c = CASES[state.currentCase];
+  const conc = c.conclusion;
+  const correctSet = conc.fragments.map((f, i) => f.correct ? i : -1).filter(i => i >= 0);
+  const selectedSet = state.selectedFragments.slice().sort((a,b) => a-b);
+  const isCorrect = correctSet.length === selectedSet.length &&
+    correctSet.every((v, i) => v === selectedSet[i]);
+
+  if (isCorrect) {
+    state.conclusionFeedback = {
+      type: 'good',
+      title: '✅ Заключение верное',
+      text: conc.finalText
+    };
+  } else {
+    state.conclusionFeedback = {
+      type: 'bad',
+      title: '❌ Заключение содержит ошибки',
+      text: `Верное заключение:<br><span class="mono">${conc.finalText}</span>`
+    };
+    state.currentCaseResult.isWeak = true;
+  }
+
+  state.currentCaseResult.conclusionCorrect = isCorrect;
+  if (state.currentCaseResult.isWeak && !state.weakCases.includes(state.currentCase)) {
+    state.weakCases.push(state.currentCase);
+  }
+  state.caseResults.push(state.currentCaseResult);
+  render();
+}
+
+/* Переход к следующему делу */
+function nextCase() {
+  if (state.currentCase < CASES.length - 1) {
+    state.currentCase++;
+    state.currentQuestion = 0;
+    state.phase = 'identify';
+    state.structureFirstTry = null;
+    state.structureAttempts = 0;
+    state.pickedJustification = null;
+    state.lastFeedback = null;
+    state.currentCaseResult = { questionResults: [], conclusionCorrect: null, isWeak: false };
+    state.selectedFragments = [];
+    state.conclusionFeedback = null;
+    state.screen = 'case';
+    render();
+  } else {
+    state.screen = 'final';
+    render();
+  }
+}
+
+function restart() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  render();
+}
+
+/* --- Старт --- */
+if (!load()) {
+  state = defaultState();
+}
+render();
+</script>
+</body>
+</html>

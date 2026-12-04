@@ -7,21 +7,21 @@
 
 <style>
 /* =================================================================
-   БИРЖА ПОНЯТИЙ — стили «биржевого терминала»
-   Только системные шрифты, никаких внешних ресурсов.
+   БИРЖА ПОНЯТИЙ (v2 — 10 раундов)
+   Стили «биржевого терминала». Только системные шрифты,
+   никаких внешних ресурсов.
    ================================================================= */
 
 /* ---------- Цветовые переменные и базовая настройка ---------- */
 :root {
   --bg:        #1a1a2e;   /* тёмный фон терминала */
   --panel:     #22223c;   /* фон карточек */
-  --panel-2:   #2a2a4a;   /* фон панелей потемнее */
   --border:    rgba(255,255,255,0.10);
   --text:      #e8e8f2;   /* основной текст */
   --text-dim:  #9aa0b8;   /* приглушённый текст */
   --green:     #2ecc71;   /* рост / покупка */
   --red:       #e74c60;   /* падение / продажа */
-  --yellow:    #ffd166;   /* новости / пояснения */
+  --yellow:    #ffd166;   /* новости / бонусы / пояснения */
   --accent:    #4cc9f0;   /* акцент интерфейса */
 }
 
@@ -42,6 +42,7 @@ body {
 .mono { font-family: 'Consolas', 'Cascadia Mono', 'Courier New', monospace; }
 .t-green { color: var(--green); }
 .t-red   { color: var(--red); }
+.t-yellow{ color: var(--yellow); }
 
 /* ---------- Заголовок «терминала» ---------- */
 .app-header {
@@ -74,7 +75,7 @@ body {
 .ticker-track {
   display: flex;
   width: max-content;
-  animation: ticker 45s linear infinite;
+  animation: ticker 55s linear infinite;
 }
 .ticker-track span {
   padding: 7px 0;
@@ -134,19 +135,20 @@ body {
   color: var(--accent);
 }
 
-/* ---------- Панель капитала и раунда ---------- */
+/* ---------- Панель капитала, раунда и прогресса ---------- */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  margin-bottom: 6px;
 }
 .capital-panel {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px;
+  gap: 6px 12px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -170,7 +172,7 @@ body {
 @keyframes flashUp   { 0%, 55% { color: var(--green); } 100% { color: var(--text); } }
 @keyframes flashDown { 0%, 55% { color: var(--red); }   100% { color: var(--text); } }
 
-/* индикатор изменения (+100 / −50) */
+/* индикатор изменения (+100 / +150 / −50) */
 .capital-delta {
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 1rem;
@@ -187,7 +189,36 @@ body {
   100% { opacity: 0; }
 }
 
-/* номер раунда + точки прогресса */
+/* ранг трейдера — обновляется с капиталом */
+.capital-rank {
+  margin-left: auto;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  border: 1px solid rgba(76,201,240,0.4);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+/* всплывающий бейдж «серия +50» */
+.bonus-pop {
+  display: none;
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--yellow);
+  background: var(--bg);
+  border: 1px solid rgba(255,209,102,0.55);
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+.bonus-pop.pop2 { display: inline-block; animation: pop 1.8s ease forwards; }
+
+/* номер раунда */
 .round-badge {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -197,15 +228,39 @@ body {
   color: var(--text-dim);
   white-space: nowrap;
 }
-.progress-dots { display: flex; gap: 6px; align-items: center; }
+
+/* индикатор текущей серии верных прогнозов */
+.streak-chip {
+  display: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.streak-chip.hot {
+  color: var(--yellow);
+  border-color: rgba(255,209,102,0.55);
+  box-shadow: 0 0 10px rgba(255,209,102,0.18);
+}
+
+/* прогресс: 10 сегментов вместо точек */
+.progress-dots {
+  display: flex;
+  gap: 3px;
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
 .progress-dots i {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.12);
-  display: inline-block;
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
 }
 .progress-dots i.done { background: var(--green); }
-.progress-dots i.now  { background: var(--accent); box-shadow: 0 0 8px rgba(76,201,240,0.6); }
+.progress-dots i.now  { background: var(--accent); box-shadow: 0 0 6px rgba(76,201,240,0.5); }
 
 /* ---------- Карточка «Клиническая новость» ---------- */
 .news-card {
@@ -232,9 +287,22 @@ body {
   border-radius: 50%;
   background: var(--yellow);
   animation: pulse 1.6s infinite;
+  flex: none;
 }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
+/* категория внешнего фактора (травма, питание, лекарства...) */
+.news-cat {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--yellow);
+  border: 1px solid rgba(255,209,102,0.45);
+  border-radius: 4px;
+  padding: 1px 8px;
+}
 .news-text {
   font-size: clamp(1.15rem, 3.6vw, 1.45rem);
   font-weight: 600;
@@ -338,7 +406,7 @@ body {
   color: #101020;
   transform: translateY(-2px);
 }
-.btn-sub { font-size: 0.66rem; font-weight: 400; opacity: 0.75; letter-spacing: 0.4px; }
+.btn-sub { font-size: 0.66rem; font-weight: 400; opacity: 0.95; letter-spacing: 0.4px; }
 .btn-buy:disabled, .btn-sell:disabled { opacity: 0.75; cursor: not-allowed; transform: none; }
 
 /* ---------- Блок результата ---------- */
@@ -357,6 +425,7 @@ body {
 .result-head { font-size: 1.05rem; line-height: 1.5; }
 .result-head .ok { color: var(--green); font-weight: 700; }
 .result-head .no { color: var(--red);   font-weight: 700; }
+.bonus-note { color: var(--yellow); font-size: 0.88rem; }
 
 /* «биржевое табло» — как на самом деле повели себя активы */
 .board { margin: 14px 0 12px; border-top: 1px dashed rgba(255,255,255,0.14); padding-top: 10px; }
@@ -498,6 +567,13 @@ body {
 
 /* журнал сделок */
 .history { margin: 16px 0 4px; text-align: left; }
+.h-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
 .h-row {
   display: flex;
   flex-wrap: wrap;
@@ -517,6 +593,13 @@ body {
 .h-bet  { color: var(--text-dim); }
 .h-res.ok { color: var(--green); font-weight: 700; }
 .h-res.no { color: var(--red);   font-weight: 700; }
+.h-bonus {
+  font-size: 0.7rem;
+  color: var(--yellow);
+  border: 1px solid rgba(255,209,102,0.45);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
 .h-delta { margin-left: auto; font-weight: 700; }
 
 /* ---------- Адаптивность под мобильные ---------- */
@@ -524,7 +607,7 @@ body {
   .screen { padding: 18px 10px 40px; }
   .assets-grid { grid-template-columns: 1fr; }      /* карточки в столбик */
   .capital-panel { flex-basis: 100%; }
-  .round-badge { flex: 1; text-align: center; }
+  .round-badge, .streak-chip { flex: 1; text-align: center; }
   .b-why { padding-left: 0; }
   .h-delta { margin-left: 0; flex-basis: 100%; text-align: right; }
   .news-card { padding: 14px 16px 16px; }
@@ -537,14 +620,14 @@ body {
 <!-- Заголовок «терминала» -->
 <header class="app-header">
   <div class="app-title">БИРЖА ПОНЯТИЙ<span class="cursor">▌</span></div>
-  <div class="app-sub">Опорно-двигательный аппарат · анатомия и физиология животных</div>
+  <div class="app-sub">Опорно-двигательный аппарат · анатомия и физиология животных · 10 раундов</div>
 </header>
 
 <!-- Декоративная бегущая строка с терминами (подсказок не содержит) -->
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track">
-    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆</span>
-    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆</span>
+    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ ВИТАМИН D ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆ ОСТЕОБЛАСТЫ ◆ ОСТЕОКЛАСТЫ ◆ ЗОНА РОСТА ◆ ЭПИФИЗ ◆ СИНОВИАЛЬНАЯ ЖИДКОСТЬ ◆</span>
+    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ ВИТАМИН D ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆ ОСТЕОБЛАСТЫ ◆ ОСТЕОКЛАСТЫ ◆ ЗОНА РОСТА ◆ ЭПИФИЗ ◆ СИНОВИАЛЬНАЯ ЖИДКОСТЬ ◆</span>
   </div>
 </div>
 
@@ -554,11 +637,13 @@ body {
     <h2>Правила биржи</h2>
     <ul class="rules">
       <li>Стартовый капитал — <b class="mono">1000</b> баллов.</li>
-      <li>Всего <b>3 раунда</b>. В каждом — клиническая новость из ветеринарной практики.</li>
+      <li>Всего <b>10 раундов</b>, каждый — клиническая новость из ветеринарной практики (травмы, нагрузки, рост, питание, лекарства, реабилитация).</li>
       <li>На бирже торгуются «активы» — анатомические структуры и патологии опорно-двигательного аппарата.</li>
       <li>Выберите один актив и нажмите <b class="t-green">Купить ▲</b> (ожидаете рост) или <b class="t-red">Продать ▼</b> (ожидаете падение) его «котировки».</li>
       <li>Верный прогноз: <b class="t-green">+100</b> баллов. Ошибка: <b class="t-red">−50</b> баллов.</li>
+      <li>Три верных прогноза подряд — <b class="t-yellow">бонус серии +50</b> баллов. Ошибка сбрасывает серию.</li>
       <li>После сделки вы увидите биржевое табло и научное объяснение.</li>
+      <li>Один и тот же актив в разных ситуациях может двигаться в разные стороны: умеренная нагрузка укрепляет связки, а перегрузка — разрушает.</li>
     </ul>
     <button class="btn-start" id="btn-start">Начать торги</button>
   </div>
@@ -567,20 +652,28 @@ body {
 <!-- ===== ЭКРАН: ИГРА ===== -->
 <section class="screen" id="screen-game">
 
-  <!-- Панель капитала + номер раунда + прогресс -->
+  <!-- Панель капитала + номер раунда + серия + прогресс -->
   <div class="topbar">
     <div class="capital-panel">
       <span class="capital-label">Капитал</span>
       <span class="capital-value mono" id="capital-value">1000</span>
       <span class="capital-delta mono" id="capital-delta"></span>
+      <span class="capital-rank" id="capital-rank">Трейдер</span>
+      <span class="bonus-pop" id="bonus-pop">серия +50</span>
     </div>
-    <div class="round-badge" id="round-badge">Раунд 1 из 3</div>
-    <div class="progress-dots" id="progress-dots"><i></i><i></i><i></i></div>
+    <div class="round-badge" id="round-badge">Раунд 1 из 10</div>
+    <div class="streak-chip" id="streak-chip">Серия: 0</div>
+    <div class="progress-dots" id="progress-dots">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
   </div>
 
   <!-- Клиническая новость -->
   <div class="news-card">
-    <div class="news-label"><span class="dot"></span>Клиническая новость</div>
+    <div class="news-label">
+      <span class="dot"></span>Клиническая новость
+      <span class="news-cat" id="news-cat"></span>
+    </div>
     <div class="news-text" id="news-text"></div>
   </div>
 
@@ -614,23 +707,41 @@ body {
     <div class="final-capital" id="final-capital"></div>
     <div class="final-sub" id="final-sub"></div>
     <div class="verdict" id="verdict"></div>
-    <div class="history" id="history"></div>
+    <div class="history">
+      <div class="h-title">Журнал сделок</div>
+      <div id="history-rows"></div>
+    </div>
     <button class="btn-start" id="btn-restart">Играть заново</button>
   </div>
 </section>
 
 <script>
 /* =================================================================
-   ИГРОВАЯ ЛОГИКА «БИРЖА ПОНЯТИЙ»
+   ИГРОВАЯ ЛОГИКА «БИРЖА ПОНЯТИЙ» — 10 раундов
    Vanilla JS, без внешних библиотек.
+
+   Механика:
+   — 10 раундов, в каждом 4 актива (2 растут, 2 падают; раунд 3 — 3+1);
+   — сделка = выбор актива + направление (Купить/Продать);
+   — верный прогноз +100, ошибка −50;
+   — каждые 3 верных прогноза подряд — бонус серии +50;
+   — итоговый вердикт по числу верных прогнозов (0–10).
    ================================================================= */
 
 /* ---------- ДАННЫЕ РАУНДОВ ----------
-   dir: 'up'   — актив «дорожает» (актуальность/риск растёт)
-   dir: 'down' — актив «дешевеет»
-   reason — короткое пояснение для биржевого табло            */
+   cat      — категория внешнего фактора (бейдж на карточке новости);
+   news     — клиническая новость;
+   assets   — торгуемые активы;
+   dir      — 'up' (дорожает) или 'down' (дешевеет);
+   reason   — короткое пояснение для биржевого табло;
+   explanation — научное объяснение (1–2 предложения).
+
+   Обратите внимание: часть активов повторяется в разных раундах
+   с ПРОТИВОПОЛОЖНЫМ направлением — это учит дозировке фактора
+   (умеренная нагрузка укрепляет, перегрузка разрушает).        */
 const ROUNDS = [
   {
+    cat: "травма",
     news: "Собака неудачно спрыгнула с высоты.",
     explanation: "При прыжке с высоты осевая нагрузка на суставы резко возрастает: повреждаются мениски и хрящ, растягиваются связки. Боль, в свою очередь, рефлекторно снижает мышечную силу и ограничивает подвижность сустава.",
     assets: [
@@ -641,23 +752,102 @@ const ROUNDS = [
     ]
   },
   {
+    cat: "обездвиживание",
     news: "Пожилому животному назначен строгий постельный режим.",
     explanation: "Без движения мышцы теряют массу (атрофия), а суставы могут «застывать» из-за отсутствия нагрузки — развивается контрактура. Костная ткань без механического стимула теряет кальций, а мышечный тонус ослабевает.",
     assets: [
-      { ticker: "ATRO", name: "Атрофия мышц",              dir: "up",   reason: "без нагрузки мышечные белки распадаются — объём мышц падает" },
-      { ticker: "CNTR", name: "Контрактура суставов",      dir: "up",   reason: "обездвиживание ведёт к фиброзу и тугоподвижности сустава" },
-      { ticker: "TONE", name: "Мышечный тонус",            dir: "down", reason: "к неработающей мышце поступает меньше нервных импульсов" },
+      { ticker: "ATRO", name: "Атрофия мышц",                dir: "up",   reason: "без нагрузки мышечные белки распадаются — объём мышц падает" },
+      { ticker: "CNTR", name: "Контрактура суставов",        dir: "up",   reason: "обездвиживание ведёт к фиброзу и тугоподвижности сустава" },
+      { ticker: "TONE", name: "Мышечный тонус",              dir: "down", reason: "к неработающей мышце поступает меньше нервных импульсов" },
       { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "без механической нагрузки кость теряет кальций (закон Вольфа)" }
     ]
   },
   {
+    cat: "физическая активность",
     news: "Собака участвует в соревнованиях по аджилити.",
     explanation: "Регулярные физические нагрузки укрепляют опорно-двигательный аппарат, повышают эластичность связок, улучшают координацию движений и тренированность мышц. Риск гиподинамии, наоборот, снижается.",
     assets: [
-      { ticker: "ELST", name: "Эластичность связок",    dir: "up",   reason: "регулярное растягивание и нагрузка укрепляют связки" },
-      { ticker: "COOR", name: "Координация движений",   dir: "up",   reason: "тренировки совершенствуют нервно-мышечные связи" },
-      { ticker: "FITT", name: "Тренированность мышц",   dir: "up",   reason: "упражнения увеличивают массу и силу мышц" },
-      { ticker: "HYPO", name: "Риск гиподинамии",       dir: "down", reason: "активные тренировки исключают гиподинамию" }
+      { ticker: "ELST", name: "Эластичность связок",  dir: "up",   reason: "регулярное растягивание и нагрузка укрепляют связки" },
+      { ticker: "COOR", name: "Координация движений", dir: "up",   reason: "тренировки совершенствуют нервно-мышечные связи" },
+      { ticker: "FITT", name: "Тренированность мышц", dir: "up",   reason: "упражнения увеличивают массу и силу мышц" },
+      { ticker: "HYPO", name: "Риск гиподинамии",     dir: "down", reason: "активные тренировки исключают гиподинамию" }
+    ]
+  },
+  {
+    cat: "рост",
+    news: "Щенок крупной породы растёт слишком быстро (избыточное кормление).",
+    explanation: "При избыточном кормлении скелет растёт быстрее, чем успевают крепнуть мышцы и связки. Незрелый хрящ перегружается и созревает с дефектами — риски дисплазии и остеохондроза возрастают.",
+    assets: [
+      { ticker: "DISP", name: "Риск дисплазии суставов", dir: "up",   reason: "избыточная масса перегружает незрелый сустав" },
+      { ticker: "OCDR", name: "Риск остеохондроза",      dir: "up",   reason: "слишком быстрый рост нарушает созревание хряща" },
+      { ticker: "STAB", name: "Стабильность суставов",   dir: "down", reason: "связочный аппарат отстаёт от роста костной массы" },
+      { ticker: "CHRD", name: "Качество хряща",          dir: "down", reason: "незрелый хрящ созревает с дефектами" }
+    ]
+  },
+  {
+    cat: "питание",
+    news: "В рационе животного не хватает кальция и витамина D.",
+    explanation: "Кальций и витамин D необходимы для минерализации костей. При их дефиците костный матрикс остаётся мягким: развивается остеомаляция (у молодняка — рахит), кости деформируются и ломаются легче.",
+    assets: [
+      { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "костный матрикс не накапливает кальций" },
+      { ticker: "BSTR", name: "Прочность костей",            dir: "down", reason: "мягкие кости хуже переносят нагрузку" },
+      { ticker: "DEFR", name: "Риск деформаций",             dir: "up",   reason: "рахит: кости конечностей гнутся под нагрузкой" },
+      { ticker: "FRCT", name: "Риск переломов",              dir: "up",   reason: "хрупкость неминерализованной кости растёт" }
+    ]
+  },
+  {
+    cat: "медикаменты",
+    news: "Животное длительно получает кортикостероиды (преднизолон).",
+    explanation: "Кортикостероиды подавляют остеобласты — «строителей» кости — и ускоряют распад белка в мышцах. Длительная терапия ведёт к остеопорозу и мышечной атрофии.",
+    assets: [
+      { ticker: "OSTE", name: "Риск остеопороза",     dir: "up",   reason: "стероиды подавляют остеобласты, резорбция кости растёт" },
+      { ticker: "ATRF", name: "Атрофия мышц",         dir: "up",   reason: "стероидная миопатия: распад белка в мышцах" },
+      { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "костная ткань теряет минералы под действием стероидов" },
+      { ticker: "MUSC", name: "Мышечная сила",        dir: "down", reason: "мышечная масса и функция снижаются" }
+    ]
+  },
+  {
+    cat: "перетренированность",
+    news: "Беговая борзая тренируется дважды в день без дней отдыха.",
+    explanation: "При избыточных тренировках микротравмы накапливаются в костях и сухожилиях быстрее, чем организм успевает их восстанавливать. Резервы восстановления истощаются — развиваются стресс-переломы, тендиниты и перерастяжение связок.",
+    assets: [
+      { ticker: "STRS", name: "Риск стресс-переломов",  dir: "up",   reason: "повторяющиеся микротравмы кости без восстановления" },
+      { ticker: "TNDT", name: "Риск тендинита",         dir: "up",   reason: "сухожилия воспаляются от хронической перегрузки" },
+      { ticker: "RGEN", name: "Восстановимость тканей", dir: "down", reason: "регенеративные резервы организма истощаются" },
+      { ticker: "ELST", name: "Эластичность связок",    dir: "down", reason: "микроразрывы и фиброз от перегрузки — сравните с раундом 3" }
+    ]
+  },
+  {
+    cat: "хроническая патология",
+    news: "Наступила холодная сырая погода, у собаки хронический артроз коленных суставов.",
+    explanation: "Холод вызывает спазм сосудов и ухудшает кровоснабжение и обмен веществ в поражённом артрозом суставе. Боль и скованность нарастают, объём движений и активность животного снижаются.",
+    assets: [
+      { ticker: "PAIN", name: "Боль в суставе",          dir: "up",   reason: "спазм сосудов и нарушение обмена усиливают боль" },
+      { ticker: "STIF", name: "Скованность сустава",     dir: "up",   reason: "после отдыха сустав «расхаживается» дольше" },
+      { ticker: "AMPL", name: "Подвижность сустава",     dir: "down", reason: "боль ограничивает активные движения" },
+      { ticker: "ACTV", name: "Физическая активность",   dir: "down", reason: "из-за боли животное меньше двигается" }
+    ]
+  },
+  {
+    cat: "лишний вес",
+    news: "Собака набрала лишний вес: +30% от нормы.",
+    explanation: "Каждый лишний килограмм многократно увеличивает нагрузку на суставы, а связочный аппарат работает на пределе. Выносливость и активность падают — формируется порочный круг «лишний вес — малоподвижность».",
+    assets: [
+      { ticker: "LOAD", name: "Нагрузка на суставы",      dir: "up",   reason: "лишняя масса давит на суставы при каждом движении" },
+      { ticker: "CRCL", name: "Риск разрыва связок",      dir: "up",   reason: "крестообразные связки работают на пределе прочности" },
+      { ticker: "ENDR", name: "Мышечная выносливость",    dir: "down", reason: "детренированность: мышцы утомляются быстрее" },
+      { ticker: "ACTV", name: "Физическая активность",    dir: "down", reason: "двигаться труднее — собака больше лежит" }
+    ]
+  },
+  {
+    cat: "реабилитация",
+    news: "Восстанавливающейся после травмы собаке назначен курс массажа и лечебной физкультуры.",
+    explanation: "Массаж и лечебная физкультура улучшают приток крови и отток лимфы, снимают мышечный спазм и предупреждают развитие контрактур. Питание тканей улучшается — регенерация идёт быстрее.",
+    assets: [
+      { ticker: "BLOOD", name: "Кровоснабжение тканей",  dir: "up",   reason: "приток крови и отток лимфы к мышцам улучшается" },
+      { ticker: "REGE",  name: "Скорость регенерации",   dir: "up",   reason: "лучшее питание тканей ускоряет восстановление" },
+      { ticker: "RCNT",  name: "Риск контрактуры",       dir: "down", reason: "массаж и ЛФК предотвращают фиброз сустава" },
+      { ticker: "SPSM",  name: "Мышечный спазм",         dir: "down", reason: "массаж расслабляет напряжённые мышцы" }
     ]
   }
 ];
@@ -665,11 +855,14 @@ const ROUNDS = [
 const START_CAPITAL = 1000;  // стартовый капитал
 const PROFIT = 100;          // награда за верный прогноз
 const LOSS   = -50;          // штраф за ошибку
+const STREAK_BONUS = 50;     // бонус за каждые 3 верных прогноза подряд
 
 /* ---------- СОСТОЯНИЕ ИГРЫ ---------- */
 let capital = START_CAPITAL;  // текущий капитал
 let roundIndex = 0;           // индекс текущего раунда
 let answered = false;         // сделана ли ставка в текущем раунде
+let streak = 0;               // текущая серия верных прогнозов
+let maxStreak = 0;            // лучшая серия за игру
 let history = [];             // журнал сделок
 let currentAssets = [];       // активы текущего раунда (в перемешанном порядке)
 
@@ -694,20 +887,42 @@ function showScreen(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// Ранг трейдера — растёт вместе с капиталом
+function traderRank(cap) {
+  if (cap >= 1750) return 'Легенда биржи';
+  if (cap >= 1450) return 'Акула рынка';
+  if (cap >= 1150) return 'Бык';
+  if (cap >= 800)  return 'Трейдер';
+  return 'Новичок';
+}
+
+// Обновление индикатора серии («Серия: 3 подряд»)
+function updateStreakChip() {
+  const c = $('streak-chip');
+  if (streak >= 2) {
+    c.style.display = 'inline-block';
+    c.textContent = 'Серия: ' + streak + ' подряд';
+    c.classList.toggle('hot', streak >= 3);
+  } else {
+    c.style.display = 'none';
+  }
+}
+
 /* ---------- ОТРИСОВКА РАУНДА ---------- */
 function renderRound() {
   answered = false;
   const round = ROUNDS[roundIndex];
 
-  // Номер раунда и точки прогресса
+  // Номер раунда и сегменты прогресса
   $('round-badge').textContent = `Раунд ${roundIndex + 1} из ${ROUNDS.length}`;
-  const dots = $('progress-dots').children;
-  for (let i = 0; i < dots.length; i++) {
-    dots[i].className = i < roundIndex ? 'done' : (i === roundIndex ? 'now' : '');
+  const segs = $('progress-dots').children;
+  for (let i = 0; i < segs.length; i++) {
+    segs[i].className = i < roundIndex ? 'done' : (i === roundIndex ? 'now' : '');
   }
 
-  // Новость
+  // Новость и категория фактора
   $('news-text').textContent = round.news;
+  $('news-cat').textContent = round.cat;
 
   // Карточки активов (каждый раунд — новый порядок)
   currentAssets = shuffle(round.assets);
@@ -748,22 +963,34 @@ function makeTrade(asset, bet, card) {
 
   // Верен ли прогноз: направление ставки совпало с реальным движением
   const correct = (bet === asset.dir);
-  const delta = correct ? PROFIT : LOSS;
+
+  // Расчёт выплаты с учётом бонуса серии
+  let delta, bonus = 0;
+  if (correct) {
+    streak++;
+    maxStreak = Math.max(maxStreak, streak);
+    if (streak % 3 === 0) bonus = STREAK_BONUS;   // каждая третья победа подряд
+    delta = PROFIT + bonus;
+  } else {
+    streak = 0;                                    // ошибка сбрасывает серию
+    delta = LOSS;
+  }
   capital += delta;
 
   // Запись в журнал сделок
-  history.push({ round: roundIndex + 1, asset: asset, bet: bet, correct: correct, delta: delta });
+  history.push({ round: roundIndex + 1, asset: asset, bet: bet, correct: correct, delta: delta, bonus: bonus });
 
   // Заблокировать все кнопки и пометить выбранную карточку
   document.querySelectorAll('#assets-grid button').forEach(b => b.disabled = true);
   document.querySelectorAll('.asset-card').forEach(c => c.classList.add('locked'));
   card.classList.add('chosen');
 
-  // Обновить капитал с анимацией
-  animateCapital(delta);
+  // Обновить капитал (с анимацией), серию и ранг
+  animateCapital(delta, bonus);
+  updateStreakChip();
 
   // Показать результат с табло и пояснением
-  renderResult(asset, bet, correct, delta);
+  renderResult(asset, bet, correct, delta, bonus);
 
   // Кнопка «Следующий раунд» / «К итогам»
   const isLast = (roundIndex === ROUNDS.length - 1);
@@ -775,7 +1002,7 @@ function makeTrade(asset, bet, card) {
 }
 
 /* ---------- АНИМАЦИЯ ИЗМЕНЕНИЯ КАПИТАЛА ---------- */
-function animateCapital(delta) {
+function animateCapital(delta, bonus) {
   const el = $('capital-value');
   const from = capital - delta;   // значение до сделки
   const to = capital;             // значение после сделки
@@ -787,6 +1014,7 @@ function animateCapital(delta) {
     const p = Math.min(1, (t - t0) / dur);
     el.textContent = Math.round(from + (to - from) * p);
     if (p < 1) requestAnimationFrame(step);
+    else el.textContent = to;
   }
   requestAnimationFrame(step);
 
@@ -795,16 +1023,28 @@ function animateCapital(delta) {
   void el.offsetWidth;            // перезапуск CSS-анимации
   el.classList.add(delta > 0 ? 'flash-up' : 'flash-down');
 
-  // Всплывающий индикатор «+100» / «−50»
+  // Всплывающий индикатор «+100» / «+150» / «−50»
   const d = $('capital-delta');
   d.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
   d.className = 'capital-delta mono ' + (delta > 0 ? 'up' : 'down');
   void d.offsetWidth;
   d.classList.add('pop');
+
+  // Бонус серии — отдельный жёлтый бейдж над панелью
+  const bp = $('bonus-pop');
+  bp.classList.remove('pop2');
+  if (bonus > 0) {
+    bp.textContent = 'серия +' + bonus;
+    void bp.offsetWidth;
+    bp.classList.add('pop2');
+  }
+
+  // Обновить ранг трейдера
+  $('capital-rank').textContent = traderRank(capital);
 }
 
 /* ---------- БЛОК РЕЗУЛЬТАТА ---------- */
-function renderResult(asset, bet, correct, delta) {
+function renderResult(asset, bet, correct, delta, bonus) {
   const block = $('result-block');
   block.classList.remove('show', 'win', 'lose');
   void block.offsetWidth;         // перезапуск анимации появления
@@ -813,10 +1053,13 @@ function renderResult(asset, bet, correct, delta) {
   const betText = bet === 'up' ? 'рост (Купить ▲)' : 'падение (Продать ▼)';
   const dirText = asset.dir === 'up' ? 'подорожал ▲' : 'подешевел ▼';
   const deltaText = (delta > 0 ? '+' : '−') + Math.abs(delta);
+  const bonusText = bonus > 0
+    ? ` <span class="bonus-note">+ бонус серии +${bonus} (серия ${streak} подряд)</span>`
+    : '';
 
   // Заголовок результата
   $('result-head').innerHTML = correct
-    ? `<span class="ok">✔ Прогноз верный!</span> «${asset.name}» в этой ситуации ${dirText}. <b class="mono t-green">${deltaText} баллов</b>`
+    ? `<span class="ok">✔ Прогноз верный!</span> «${asset.name}» в этой ситуации ${dirText}. <b class="mono t-green">${deltaText} баллов</b>${bonusText}`
     : `<span class="no">✘ Ошибка.</span> Вы поставили на ${betText} актива «${asset.name}», но он ${dirText}. <b class="mono t-red">${deltaText} баллов</b>`;
 
   // Биржевое табло: все активы раунда с реальным движением
@@ -849,50 +1092,49 @@ function nextRound() {
 }
 
 /* ---------- ИТОГОВЫЙ ЭКРАН ---------- */
+// Вердикт по числу верных прогнозов (0–10)
+function verdictFor(wins) {
+  if (wins === 10) return { text: 'Абсолютный чемпион биржи! Безошибочное прогнозирование: вы видите, как нагрузки, питание, возраст и лекарства меняют опорно-двигательный аппарат.', cls: 'v-gold' };
+  if (wins >= 8)  return { text: 'Гуру рынка! Вы уверенно предсказываете реакцию костей, суставов и мышц на любые внешние факторы.', cls: 'v-green' };
+  if (wins >= 6)  return { text: 'Бычий трейдер! Сильный результат — главные закономерности биомеханики вами поняты.', cls: 'v-green' };
+  if (wins >= 4)  return { text: 'Осторожный инвестор. Половина прогнозов сбылась — стоит повторить факторы риска для суставов и костей.', cls: 'v-yellow' };
+  if (wins >= 2)  return { text: 'Турбулентный рынок. Обратите внимание на влияние обездвиживания, перетренированности и питания.', cls: 'v-yellow' };
+  return { text: 'Медвежий рынок! Откройте учебник по анатомии — и возвращайтесь на биржу.', cls: 'v-red' };
+}
+
 function showFinal() {
   showScreen('screen-final');
 
   const wins = history.filter(h => h.correct).length;
 
-  // Итоговый капитал
+  // Итоговый капитал (цвет по динамике относительно старта)
   const capEl = $('final-capital');
   capEl.textContent = capital;
   capEl.className = 'final-capital mono ' +
     (capital > START_CAPITAL ? 'pos' : capital < START_CAPITAL ? 'neg' : 'zero');
 
-  $('final-sub').textContent = `Верных сделок: ${wins} из ${history.length}`;
+  // Статистика: верные сделки + лучшая серия
+  $('final-sub').textContent = `Верных сделок: ${wins} из ${history.length} · Лучшая серия: ${maxStreak} подряд`;
 
-  // Вердикт в зависимости от результата
-  let verdict, cls;
-  if (wins === 3) {
-    verdict = 'Гуру рынка! Безошибочный прогноз: вы понимаете, как нагрузки, травмы и режим меняют «котировки» опорно-двигательного аппарата.';
-    cls = 'v-gold';
-  } else if (wins === 2) {
-    verdict = 'Бычий трейдер! Уверенный результат — биомеханика аппарата почти покорена.';
-    cls = 'v-green';
-  } else if (wins === 1) {
-    verdict = 'Вы вышли в ноль. Повторите, как обездвиживание и травмы меняют работу мышц, связок и костей.';
-    cls = 'v-yellow';
-  } else {
-    verdict = 'Медведь победил! Самое время открыть учебник по анатомии и вернуться на биржу.';
-    cls = 'v-red';
-  }
-  const v = $('verdict');
-  v.textContent = verdict;
-  v.className = 'verdict ' + cls;
+  // Вердикт
+  const v = verdictFor(wins);
+  const vEl = $('verdict');
+  vEl.textContent = v.text;
+  vEl.className = 'verdict ' + v.cls;
 
   // Журнал сделок
-  const h = $('history');
+  const h = $('history-rows');
   h.innerHTML = '';
   history.forEach(item => {
     const row = document.createElement('div');
     row.className = 'h-row';
     const betText = item.bet === 'up' ? 'рост (Купить)' : 'падение (Продать)';
+    const bonusChip = item.bonus > 0 ? ` <span class="h-bonus">серия +${item.bonus}</span>` : '';
     row.innerHTML = `
       <span class="h-round">Раунд ${item.round}</span>
       <span class="h-name">«${item.asset.name}»</span>
       <span class="h-bet">${betText}</span>
-      <span class="h-res ${item.correct ? 'ok' : 'no'}">${item.correct ? 'верно' : 'ошибка'}</span>
+      <span class="h-res ${item.correct ? 'ok' : 'no'}">${item.correct ? 'верно' : 'ошибка'}</span>${bonusChip}
       <span class="h-delta mono ${item.correct ? 't-green' : 't-red'}">${item.delta > 0 ? '+' : '−'}${Math.abs(item.delta)}</span>`;
     h.appendChild(row);
   });
@@ -902,13 +1144,18 @@ function showFinal() {
 function startGame() {
   capital = START_CAPITAL;
   roundIndex = 0;
+  streak = 0;
+  maxStreak = 0;
   history = [];
 
-  // Сброс панели капитала
+  // Сброс панели капитала, серии и бонуса
   const el = $('capital-value');
   el.textContent = capital;
   el.className = 'capital-value mono';
   $('capital-delta').className = 'capital-delta mono';
+  $('capital-rank').textContent = traderRank(START_CAPITAL);
+  $('bonus-pop').classList.remove('pop2');
+  updateStreakChip();
 
   showScreen('screen-game');
   renderRound();

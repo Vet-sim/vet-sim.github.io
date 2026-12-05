@@ -1,1019 +1,864 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-      <!-- Yandex.Metrika counter -->
-    <script type="text/javascript">
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
-        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-    </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-    <!-- /Yandex.Metrika counter -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Конструктор «Своя игра» | ВетСим</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #FDF8F0;
-            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
-            color: #3E5C4A;
-            padding: 1.5rem;
-        }
-        .container {
-            max-width: 1300px;
-            margin: 0 auto;
-        }
-        h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            color: #1F4E6E;
-            text-align: center;
-            margin-bottom: 0.3rem;
-        }
-        .sub {
-            text-align: center;
-            color: #7C8F7C;
-            margin-bottom: 1.8rem;
-            font-size: 0.9rem;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор «Своя игра» · ВетСим</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        background: radial-gradient(circle at 50% 0%, #1a3e5c 0%, #0a1f33 60%, #04101d 100%);
+        font-family: "Trebuchet MS", system-ui, sans-serif;
+        color:#fff; padding:1rem; min-height:100vh;
+    }
+    .wrap { max-width:1200px; margin:0 auto; }
+    h1 {
+        text-align:center; margin-bottom:0.4rem; font-size:2rem; font-weight:900;
+        letter-spacing:3px;
+        background:linear-gradient(180deg, #ffd966 0%, #ffb347 50%, #e88b2b 100%);
+        -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+        text-shadow:0 0 30px rgba(255,200,80,0.4); text-transform:uppercase;
+    }
+    .subtitle { text-align:center; color:#8fa5b8; margin-bottom:1.5rem; font-size:0.9rem; letter-spacing:1px; }
 
-        /* ===== Поле автора ===== */
-        .author-block {
-            background: #F3F6EF;
-            border-radius: 24px;
-            padding: 1rem 1.2rem;
-            margin-bottom: 1rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            align-items: center;
-            border: 2px solid #E2EAD9;
-        }
-        .author-block label {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: #1F4E6E;
-            white-space: nowrap;
-        }
-        .author-input {
-            flex: 1;
-            min-width: 220px;
-            padding: 8px 16px;
-            border: 2px solid #D1DEC2;
-            border-radius: 30px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            background: #FFFEF7;
-            color: #3E5C4A;
-            transition: 0.2s;
-        }
-        .author-input:focus {
-            outline: none;
-            border-color: #2C7DA0;
-            box-shadow: 0 0 0 3px rgba(44,125,160,0.12);
-            background: white;
-        }
+    .panel {
+        background:linear-gradient(180deg, #1a3e5c 0%, #0a1f33 100%);
+        border-radius:1.2rem; padding:1.2rem 1.4rem; margin-bottom:1.2rem;
+        border:1px solid rgba(255,200,80,0.2);
+        box-shadow:0 6px 20px rgba(0,0,0,0.4);
+    }
+    .panel-title {
+        color:#ffd966; font-weight:900; font-size:1.05rem; margin-bottom:1rem;
+        letter-spacing:1px; text-transform:uppercase;
+        border-bottom:2px solid rgba(255,200,80,0.2); padding-bottom:0.5rem;
+    }
 
-        /* ===== Поле названия ===== */
-        .title-block {
-            background: #FEFCF9;
-            border-radius: 24px;
-            padding: 1rem 1.2rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            align-items: center;
-            border: 2px solid #E2EAD9;
-        }
-        .title-block label {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: #1F4E6E;
-            white-space: nowrap;
-        }
-        .title-input {
-            flex: 1;
-            min-width: 220px;
-            padding: 8px 16px;
-            border: 2px solid #D1DEC2;
-            border-radius: 30px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            background: #FFFDF8;
-            color: #3E5C4A;
-            transition: 0.2s;
-        }
-        .title-input:focus {
-            outline: none;
-            border-color: #2C7DA0;
-            box-shadow: 0 0 0 3px rgba(44,125,160,0.12);
-            background: white;
-        }
+    .field-row { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:0.6rem; }
+    .field-row label { color:#d5ddc9; font-weight:600; min-width:140px; font-size:0.95rem; }
+    .field-row input[type="text"], .field-row input[type="number"], .field-row select {
+        background:#04101d; border:2px solid #2c5fa0; color:#fff;
+        padding:0.6rem 0.8rem; border-radius:0.6rem; font-size:0.95rem;
+        font-family:inherit; flex:1; min-width:200px;
+    }
+    .field-row input:focus, .field-row select:focus {
+        outline:none; border-color:#ffb347;
+        box-shadow:0 0 0 3px rgba(255,200,80,0.2);
+    }
+    .field-row select { max-width:120px; }
 
-        /* вкладки */
-        .tabs {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-bottom: 2rem;
-        }
-        .tab-btn {
-            background: #EEF2E9;
-            border: none;
-            padding: 0.6rem 1.8rem;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .tab-btn.active {
-            background: #2C7DA0;
-            color: white;
-        }
-        .tab-pane {
-            display: none;
-            background: white;
-            border-radius: 28px;
-            padding: 1.5rem;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
-            border: 1px solid #E7EDE2;
-        }
-        .tab-pane.active {
-            display: block;
-        }
-        /* редактор тем и вопросов */
-        .theme-block {
-            background: #FEFCF9;
-            border: 1px solid #E2EAD9;
-            border-radius: 24px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .theme-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .theme-title {
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-        .q-row {
-            display: flex;
-            gap: 0.8rem;
-            align-items: center;
-            margin-bottom: 0.8rem;
-            flex-wrap: wrap;
-        }
-        .q-points {
-            width: 80px;
-            padding: 6px;
-            border-radius: 30px;
-            border: 1px solid #D1DEC2;
-            text-align: center;
-        }
-        .q-question {
-            flex: 2;
-            min-width: 180px;
-            padding: 6px 12px;
-            border-radius: 30px;
-            border: 1px solid #D1DEC2;
-        }
-        .q-answer {
-            flex: 2;
-            min-width: 180px;
-            padding: 6px 12px;
-            border-radius: 30px;
-            border: 1px solid #D1DEC2;
-        }
-        .btn-icon {
-            background: #EEF2E9;
-            border: none;
-            padding: 4px 12px;
-            border-radius: 30px;
-            cursor: pointer;
-        }
-        .btn-primary {
-            background: #2C7DA0;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-primary:hover { background: #236B8A; }
-        .btn-secondary {
-            background: #A3B18A;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 40px;
-            cursor: pointer;
-        }
-        .btn-secondary:hover { background: #8FA376; }
-        .flex-row {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            margin: 1rem 0;
-        }
-        .export-preview {
-            background: #F3F6EF;
-            border-radius: 28px;
-            padding: 1rem;
-        }
+    .theme-block {
+        background:rgba(4,16,29,0.5);
+        border:1px solid #2c5fa0;
+        border-radius:0.9rem; padding:1rem; margin-bottom:1rem;
+    }
+    .theme-header {
+        display:flex; gap:0.6rem; align-items:center; margin-bottom:0.8rem;
+    }
+    .theme-header input.theme-name {
+        flex:1; background:#04101d; border:2px solid #2c5fa0; color:#ffd966;
+        padding:0.6rem 0.8rem; border-radius:0.6rem; font-size:1rem;
+        font-weight:700; font-family:inherit;
+    }
+    .theme-header input.theme-name:focus {
+        outline:none; border-color:#ffb347;
+        box-shadow:0 0 0 3px rgba(255,200,80,0.2);
+    }
+    .theme-label {
+        color:#ffd966; font-weight:900; font-size:0.85rem;
+        letter-spacing:1px; text-transform:uppercase;
+    }
 
-        /* ===== Подпись внизу ===== */
-        .vetsim-credit {
-            margin-top: 2rem;
-            padding: 1rem 1.2rem;
-            background: linear-gradient(135deg, #F3F6EF, #FDF8F0);
-            border-radius: 24px;
-            border: 1px solid #E2EAD9;
-            text-align: center;
-            font-size: 0.82rem;
-            color: #3E5C4A;
-        }
-        .vetsim-credit-title {
-            font-weight: 700;
-            color: #6B8E5C;
-            font-size: 0.92rem;
-            margin-bottom: 0.5rem;
-        }
-        .vetsim-credit-row {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin: 0.15rem 0;
-        }
-        .vetsim-credit-label { color: #7C8F7C; font-weight: 600; }
-        .vetsim-credit-value { color: #1F4E6E; font-weight: 700; }
+    .questions-table {
+        display:grid; grid-template-columns:90px 1fr 1fr auto;
+        gap:0.5rem; margin-bottom:0.5rem;
+    }
+    .qth {
+        color:#8fa5b8; font-size:0.75rem; font-weight:700;
+        text-transform:uppercase; letter-spacing:1px; padding:0.2rem 0.4rem;
+    }
+    .qrow { display:contents; }
+    .qrow input {
+        background:#04101d; border:2px solid #2c5fa0; color:#fff;
+        padding:0.5rem 0.6rem; border-radius:0.4rem; font-size:0.9rem;
+        font-family:inherit;
+    }
+    .qrow input.q-points { text-align:center; color:#ffd966; font-weight:900; }
+    .qrow input:focus {
+        outline:none; border-color:#ffb347;
+        box-shadow:0 0 0 2px rgba(255,200,80,0.2);
+    }
+    .btn-remove {
+        background:#c0392b; color:#fff; border:none; padding:0.4rem 0.7rem;
+        border-radius:0.4rem; cursor:pointer; font-weight:900; font-size:0.85rem;
+    }
+    .btn-remove:hover { background:#9e2a1f; }
 
-        footer {
-            margin-top: 1.5rem;
-            text-align: center;
-            font-size: 0.7rem;
-            color: #A7B89A;
-        }
-        @media (max-width: 700px) {
-            .q-row { flex-direction: column; align-items: stretch; }
-            .q-points { width: 100%; }
-            .author-block, .title-block { flex-direction: column; align-items: stretch; }
-        }
-    </style>
+    .btn {
+        border:none; padding:0.6rem 1rem; border-radius:0.6rem; cursor:pointer;
+        font-weight:900; font-size:0.9rem; font-family:inherit; letter-spacing:0.5px;
+        transition:0.15s;
+    }
+    .btn-add-q { background:#2c5fa0; color:#fff; margin-top:0.4rem; }
+    .btn-add-q:hover { background:#1a4d8f; }
+    .btn-add-theme { background:#2c5fa0; color:#fff; }
+    .btn-add-theme:hover { background:#1a4d8f; }
+
+    .btn-export {
+        background:linear-gradient(135deg, #6bcf7f 0%, #3ea155 100%);
+        color:#0a3a1a; font-size:1.05rem; padding:0.9rem 1.6rem;
+        box-shadow:0 5px 0 #2a6b3a, 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .btn-export:hover { transform:translateY(-2px); }
+    .btn-preview {
+        background:linear-gradient(135deg, #6c9bd1 0%, #4a7fd1 100%);
+        color:#fff; font-size:1.05rem; padding:0.9rem 1.6rem;
+        box-shadow:0 5px 0 #2c5fa0, 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .btn-preview:hover { transform:translateY(-2px); }
+
+    .actions-bar {
+        display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap;
+        margin-top:1rem;
+    }
+
+    .empty-state {
+        text-align:center; color:#8fa5b8; padding:2rem;
+        border:2px dashed #2c5fa0; border-radius:0.9rem;
+        margin-bottom:1rem;
+    }
+
+    .toast {
+        position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%);
+        background:#0a3a1a; color:#fff; padding:0.8rem 1.4rem;
+        border-radius:0.6rem; border:2px solid #6bcf7f;
+        font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,0.5);
+        z-index:2000; opacity:0; transition:opacity 0.25s, transform 0.25s;
+        pointer-events:none;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(-6px); }
+    .toast.error { background:#4a0a0a; border-color:#e88b8b; }
+
+    .vetsim-credit {
+        margin-top:1.5rem; padding:1rem 1.2rem;
+        background:rgba(255,200,80,0.08);
+        border-radius:1rem; border:1px solid rgba(255,200,80,0.3);
+        text-align:center; font-size:0.85rem; color:#d5ddc9;
+    }
+    .vetsim-credit strong { color:#ffd966; }
+
+    footer { text-align:center; margin-top:1.2rem; font-size:0.75rem; color:#6b7f93; }
+
+    @media (max-width:700px) {
+        h1 { font-size:1.4rem; letter-spacing:1px; }
+        .questions-table { grid-template-columns:70px 1fr 1fr auto; }
+        .field-row label { min-width:0; width:100%; }
+    }
+</style>
 </head>
 <body>
-<div class="container">
-    <h1>🎮 Конструктор «Своя игра»</h1>
-    <div class="sub">Создайте викторину по типу Jeopardy! — темы, вопросы разной стоимости, ответы</div>
+<div class="wrap">
+    <h1>🎲 Конструктор «Своя игра»</h1>
+    <div class="subtitle">ВетСим · образовательная игра · CC BY-NC</div>
 
-    <!-- ===== Поле автора ===== -->
-    <div class="author-block">
-        <label for="authorInput">✍️ Автор игры (ФИО):</label>
-        <input type="text" id="authorInput" class="author-input"
-               placeholder="Например: Тераевич Алла Сергеевна">
-    </div>
-
-    <!-- ===== Поле названия ===== -->
-    <div class="title-block">
-        <label for="gameTitleInput">🏷️ Название игры:</label>
-        <input type="text" id="gameTitleInput" class="title-input"
-               value="Своя игра: ветеринарный практикум">
-    </div>
-
-    <div class="tabs">
-        <button class="tab-btn active" data-tab="editor">✏️ Редактор</button>
-        <button class="tab-btn" data-tab="export">🚀 Экспорт в игру</button>
-    </div>
-
-    <!-- Вкладка редактора -->
-    <div id="editorPane" class="tab-pane active">
-        <div class="flex-row">
-            <button id="addThemeBtn" class="btn-primary">➕ Добавить тему</button>
-            <button id="saveGameBtn" class="btn-secondary">💾 Сохранить проект (JSON)</button>
-            <button id="loadGameBtn" class="btn-secondary">📂 Загрузить проект</button>
+    <!-- ===== Панель метаданных ===== -->
+    <div class="panel">
+        <div class="panel-title">📋 Настройки игры</div>
+        <div class="field-row">
+            <label for="authorInput">Автор игры:</label>
+            <input type="text" id="authorInput" placeholder="например, Иванова М.П." autocomplete="off">
         </div>
+        <div class="field-row">
+            <label for="teamsCountInput">Число команд:</label>
+            <select id="teamsCountInput">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ===== Панель тем и вопросов ===== -->
+    <div class="panel">
+        <div class="panel-title">📚 Темы и вопросы</div>
         <div id="themesContainer"></div>
-        <p style="margin-top: 1rem; font-size: 0.8rem; color: #8BA47B;">Подсказка: для каждой темы можно добавить вопросы разной стоимости (например, 100, 200, 300...). Стоимость может быть любой.</p>
+        <button class="btn btn-add-theme" id="addThemeBtn">+ Добавить тему</button>
     </div>
 
-    <!-- Вкладка экспорта -->
-    <div id="exportPane" class="tab-pane">
-        <div class="export-preview">
-            <h3>📌 Как экспортировать готовую игру</h3>
-            <p>После того как вы создали темы и вопросы, нажмите кнопку ниже. Браузер скачает файл <strong>ready_game.html</strong>. Этот файл можно открыть на любом компьютере без интернета и использовать для игры со студентами.</p>
-            <p style="margin-top:0.6rem;"><strong>Оформление экспортированной игры — яркое, в стиле телевизионного шоу:</strong> насыщенный тёмно-бирюзовый фон, золотые и коралловые акценты, крупные ячейки со стоимостью.</p>
-            <button id="exportGameBtn" class="btn-primary" style="margin-top: 1rem;">⬇️ Экспортировать готовую игру</button>
+    <!-- ===== Действия ===== -->
+    <div class="panel">
+        <div class="panel-title">🚀 Экспорт</div>
+        <div class="actions-bar">
+            <button class="btn btn-preview" id="previewBtn">👁 Предпросмотр</button>
+            <button class="btn btn-export" id="exportBtn">💾 Экспортировать игру</button>
         </div>
     </div>
 
-    <!-- ===== Подпись ===== -->
     <div class="vetsim-credit">
-        <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
-        <div class="vetsim-credit-row">
-            <span class="vetsim-credit-label">Автор проекта:</span>
-            <span class="vetsim-credit-value">Тераевич Алла Сергеевна</span>
-        </div>
-        <div class="vetsim-credit-row">
-            <span class="vetsim-credit-label">Автор игры:</span>
-            <span class="vetsim-credit-value" id="authorPreview">не указан</span>
-        </div>
-    </div>
-
-    <footer>© ВетСим — интерактивное обучение. Своя игра: темы, вопросы, ответы.</footer>
-</div>
-
-<script>
-    let gameData = {
-        themes: []
-    };
-
-    const DEFAULT_TITLE = 'Своя игра: ветеринарный практикум';
-
-    // ===== Элементы автора и названия =====
-    const authorInput = document.getElementById('authorInput');
-    const authorPreview = document.getElementById('authorPreview');
-    const gameTitleInput = document.getElementById('gameTitleInput');
-
-    authorInput.addEventListener('input', () => {
-        authorPreview.textContent = authorInput.value.trim() || 'не указан';
-        saveAuthorLocal();
-    });
-
-    gameTitleInput.addEventListener('input', () => {
-        saveTitleLocal();
-    });
-
-    function saveAuthorLocal() {
-        try { localStorage.setItem('vetsim_jeopardy_author', authorInput.value); } catch (e) {}
-    }
-    function saveTitleLocal() {
-        try { localStorage.setItem('vetsim_jeopardy_title', gameTitleInput.value); } catch (e) {}
-    }
-    function loadAuthorLocal() {
-        try {
-            const a = localStorage.getItem('vetsim_jeopardy_author');
-            if (a) {
-                authorInput.value = a;
-                authorPreview.textContent = a.trim() || 'не указан';
-            }
-        } catch (e) {}
-    }
-    function loadTitleLocal() {
-        try {
-            const t = localStorage.getItem('vetsim_jeopardy_title');
-            if (t) {
-                gameTitleInput.value = t;
-            }
-        } catch (e) {}
-    }
-
-    const themesContainer = document.getElementById('themesContainer');
-
-    // Сохранение в JSON
-    function saveGameToJSON() {
-        const project = {
-            author: authorInput.value || '',
-            title: gameTitleInput.value || '',
-            themes: gameData.themes
-        };
-        const dataStr = JSON.stringify(project, null, 2);
-        const blob = new Blob([dataStr], {type: 'application/json'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'jeopardy_project.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        alert('✅ Проект сохранён');
-    }
-
-    // Загрузка из JSON
-    function loadGameFromJSON(file) {
-        const reader = new FileReader();
-        reader.onload = e => {
-            try {
-                const loaded = JSON.parse(e.target.result);
-                // Поддержка двух форматов
-                if (loaded.themes && Array.isArray(loaded.themes)) {
-                    gameData.themes = loaded.themes;
-                    if (loaded.author !== undefined) {
-                        authorInput.value = loaded.author;
-                        authorPreview.textContent = loaded.author || 'не указан';
-                    }
-                    if (loaded.title !== undefined) {
-                        gameTitleInput.value = loaded.title || DEFAULT_TITLE;
-                    }
-                } else if (Array.isArray(loaded)) {
-                    gameData.themes = loaded;
-                } else {
-                    alert("Неверный формат файла");
-                    return;
-                }
-                renderEditor();
-                alert('✅ Проект загружен');
-            } catch(err) { alert("Ошибка чтения файла"); }
-        };
-        reader.readAsText(file);
-    }
-
-    function renderEditor() {
-        themesContainer.innerHTML = '';
-        if (gameData.themes.length === 0) {
-            themesContainer.innerHTML = '<div style="background:#F3F6EF; border-radius:28px; padding:2rem; text-align:center;">➕ Нажмите «Добавить тему», чтобы начать</div>';
-            return;
-        }
-        gameData.themes.forEach((theme, tIdx) => {
-            const themeDiv = document.createElement('div');
-            themeDiv.className = 'theme-block';
-            themeDiv.innerHTML = `
-                <div class="theme-header">
-                    <input type="text" class="theme-name-input" data-theme="${tIdx}" value="${escapeHtml(theme.name)}" placeholder="Название темы" style="font-weight:700; font-size:1.1rem; border:none; background:transparent; border-bottom:1px solid #D1DEC2; padding:4px; width:70%;">
-                    <button class="btn-icon remove-theme" data-theme="${tIdx}">🗑️ Удалить тему</button>
-                </div>
-                <div id="questions-${tIdx}" style="margin-top: 1rem;"></div>
-                <button class="add-question-btn btn-icon" data-theme="${tIdx}">+ Добавить вопрос</button>
-            `;
-            themesContainer.appendChild(themeDiv);
-
-            const questionsContainer = document.getElementById(`questions-${tIdx}`);
-            if (questionsContainer) {
-                theme.questions.forEach((q, qIdx) => {
-                    const qDiv = document.createElement('div');
-                    qDiv.className = 'q-row';
-                    qDiv.innerHTML = `
-                        <input type="number" class="q-points" data-theme="${tIdx}" data-q="${qIdx}" value="${q.points}" placeholder="Стоимость" style="width:100px;">
-                        <input type="text" class="q-question" data-theme="${tIdx}" data-q="${qIdx}" value="${escapeHtml(q.question)}" placeholder="Вопрос">
-                        <input type="text" class="q-answer" data-theme="${tIdx}" data-q="${qIdx}" value="${escapeHtml(q.answer)}" placeholder="Ответ (правильный)">
-                        <button class="btn-icon remove-question" data-theme="${tIdx}" data-q="${qIdx}">✖</button>
-                    `;
-                    questionsContainer.appendChild(qDiv);
-                });
-            }
-
-            themeDiv.querySelector('.remove-theme').addEventListener('click', () => {
-                if (!confirm('Удалить тему «' + theme.name + '»?')) return;
-                gameData.themes.splice(tIdx, 1);
-                renderEditor();
-            });
-            themeDiv.querySelector('.theme-name-input').addEventListener('change', (e) => {
-                gameData.themes[tIdx].name = e.target.value;
-            });
-            themeDiv.querySelector('.add-question-btn').addEventListener('click', () => {
-                gameData.themes[tIdx].questions.push({ points: 100, question: "Новый вопрос", answer: "Ответ" });
-                renderEditor();
-            });
-        });
-        attachQuestionEvents();
-    }
-
-    function attachQuestionEvents() {
-        document.querySelectorAll('.q-points').forEach(inp => {
-            inp.removeEventListener('change', changePoints);
-            inp.addEventListener('change', changePoints);
-            function changePoints(e) {
-                let tIdx = parseInt(inp.getAttribute('data-theme'));
-                let qIdx = parseInt(inp.getAttribute('data-q'));
-                gameData.themes[tIdx].questions[qIdx].points = parseInt(inp.value);
-            }
-        });
-        document.querySelectorAll('.q-question').forEach(inp => {
-            inp.removeEventListener('change', changeQuestion);
-            inp.addEventListener('change', changeQuestion);
-            function changeQuestion(e) {
-                let tIdx = parseInt(inp.getAttribute('data-theme'));
-                let qIdx = parseInt(inp.getAttribute('data-q'));
-                gameData.themes[tIdx].questions[qIdx].question = inp.value;
-            }
-        });
-        document.querySelectorAll('.q-answer').forEach(inp => {
-            inp.removeEventListener('change', changeAnswer);
-            inp.addEventListener('change', changeAnswer);
-            function changeAnswer(e) {
-                let tIdx = parseInt(inp.getAttribute('data-theme'));
-                let qIdx = parseInt(inp.getAttribute('data-q'));
-                gameData.themes[tIdx].questions[qIdx].answer = inp.value;
-            }
-        });
-        document.querySelectorAll('.remove-question').forEach(btn => {
-            btn.removeEventListener('click', removeQ);
-            btn.addEventListener('click', removeQ);
-            function removeQ(e) {
-                let tIdx = parseInt(btn.getAttribute('data-theme'));
-                let qIdx = parseInt(btn.getAttribute('data-q'));
-                gameData.themes[tIdx].questions.splice(qIdx, 1);
-                renderEditor();
-            }
-        });
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
-    }
-
-    // ===== Экспорт с ярким оформлением =====
-    function exportGame() {
-        if (gameData.themes.length === 0) {
-            alert("Добавьте хотя бы одну тему с вопросами!");
-            return;
-        }
-
-        const authorName = authorInput.value.trim() || 'не указан';
-        const safeAuthorName = authorName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const gameTitle = gameTitleInput.value.trim() || DEFAULT_TITLE;
-        const safeGameTitle = gameTitle.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-        const gameDataStr = JSON.stringify(gameData);
-
-        const standaloneHTML = `<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>${safeGameTitle} | ВетСим</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        /* ===== ЯРКОЕ оформление в стиле телевизионной игры ===== */
-        body {
-            background: radial-gradient(circle at 50% 0%, #1a3e5c 0%, #0a1f33 60%, #04101d 100%);
-            font-family: 'Trebuchet MS', system-ui, 'Segoe UI', sans-serif;
-            color: #fff;
-            padding: 1rem;
-            min-height: 100vh;
-        }
-
-        .game-container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* Заголовок с золотым свечением */
-        h1 {
-            text-align: center;
-            margin-bottom: 1.5rem;
-            font-size: 2.4rem;
-            font-weight: 900;
-            letter-spacing: 4px;
-            background: linear-gradient(180deg, #ffd966 0%, #ffb347 50%, #e88b2b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 30px rgba(255, 200, 80, 0.5);
-            font-family: 'Trebuchet MS', sans-serif;
-            text-transform: uppercase;
-        }
-
-        /* Шапка со счётом */
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .score-board {
-            background: linear-gradient(135deg, #ffd966 0%, #ffb347 100%);
-            color: #0a1f33;
-            padding: 0.8rem 1.8rem;
-            border-radius: 2rem;
-            font-size: 1.4rem;
-            font-weight: 900;
-            box-shadow: 0 6px 0 #b06c1a, 0 8px 20px rgba(0,0,0,0.4);
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .score-board .score-value {
-            font-size: 1.8rem;
-            color: #b13e3e;
-        }
-
-        .reset-game {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            border: none;
-            padding: 0.8rem 1.6rem;
-            border-radius: 2rem;
-            font-weight: 900;
-            font-size: 1rem;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #7f1d1d, 0 8px 20px rgba(0,0,0,0.4);
-            transition: 0.15s;
-            font-family: inherit;
-            letter-spacing: 1px;
-        }
-        .reset-game:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 0 #7f1d1d, 0 10px 24px rgba(0,0,0,0.5);
-        }
-        .reset-game:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #7f1d1d;
-        }
-
-        /* Игровое поле */
-        .game-board {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .theme-col {
-            background: linear-gradient(180deg, #2c5fa0 0%, #1a3e6c 100%);
-            border-radius: 1.5rem;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.1);
-            border: 2px solid rgba(255, 200, 80, 0.3);
-        }
-
-        .theme-title {
-            background: linear-gradient(180deg, #1a3e5c 0%, #0a1f33 100%);
-            padding: 1.2rem 1rem;
-            text-align: center;
-            font-weight: 900;
-            font-size: 1.15rem;
-            color: #ffd966;
-            border-bottom: 3px solid #ffb347;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-        }
-
-        .question-cell {
-            background: linear-gradient(180deg, #1a4d8f 0%, #0f3565 100%);
-            margin: 0.6rem;
-            border-radius: 1rem;
-            text-align: center;
-            padding: 1.4rem 0.6rem;
-            cursor: pointer;
-            transition: 0.15s;
-            font-weight: 900;
-            font-size: 1.6rem;
-            color: #ffd966;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-            box-shadow: 0 5px 0 #0a2444, 0 8px 16px rgba(0,0,0,0.4);
-            border: 2px solid #4a7fd1;
-            letter-spacing: 1px;
-        }
-
-        .question-cell:hover:not(.used) {
-            background: linear-gradient(180deg, #2c6ec7 0%, #1a4d8f 100%);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 0 #0a2444, 0 12px 22px rgba(0,0,0,0.5);
-            color: #ffeeb0;
-        }
-
-        .question-cell:active:not(.used) {
-            transform: translateY(2px);
-            box-shadow: 0 2px 0 #0a2444;
-        }
-
-        .question-cell.used {
-            background: linear-gradient(180deg, #2a3542 0%, #1a2029 100%);
-            cursor: default;
-            color: #4a5568;
-            box-shadow: inset 0 3px 8px rgba(0,0,0,0.5);
-            border-color: #2a3542;
-            text-decoration: line-through;
-        }
-
-        /* Модальное окно */
-        .question-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(4, 16, 29, 0.9);
-            backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 1rem;
-        }
-
-        .modal-card {
-            background: linear-gradient(180deg, #fff9e6 0%, #ffe9a8 100%);
-            color: #0a1f33;
-            max-width: 700px;
-            width: 100%;
-            border-radius: 2rem;
-            padding: 2.5rem 2rem;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 -4px 0 rgba(255,180,80,0.4);
-            border: 4px solid #ffb347;
-        }
-
-        .modal-question {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            line-height: 1.5;
-            color: #0a1f33;
-        }
-
-        .modal-answer {
-            background: linear-gradient(180deg, #b8dba5 0%, #8dc272 100%);
-            color: #0a3a1a;
-            border-radius: 1.5rem;
-            padding: 1.2rem;
-            margin-top: 1.5rem;
-            display: none;
-            font-size: 1.15rem;
-            font-weight: 600;
-            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.1);
-            text-align: left;
-            border: 2px solid #6ba548;
-        }
-
-        .modal-answer strong {
-            display: block;
-            margin-bottom: 0.4rem;
-            color: #0a5f2a;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .modal-buttons {
-            display: flex;
-            gap: 0.8rem;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 1.5rem;
-        }
-
-        .modal-buttons button {
-            border: none;
-            padding: 0.8rem 1.4rem;
-            border-radius: 1.2rem;
-            color: white;
-            font-weight: 900;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: 0.15s;
-            font-family: inherit;
-            letter-spacing: 0.5px;
-            box-shadow: 0 5px 0 rgba(0,0,0,0.25), 0 8px 16px rgba(0,0,0,0.2);
-        }
-        .modal-buttons button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 0 rgba(0,0,0,0.25), 0 10px 20px rgba(0,0,0,0.3);
-        }
-        .modal-buttons button:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 rgba(0,0,0,0.25);
-        }
-
-        .show-answer-btn { background: linear-gradient(135deg, #6c9bd1 0%, #4a7fd1 100%); }
-        .correct-btn { background: linear-gradient(135deg, #6bcf7f 0%, #3ea155 100%); }
-        .wrong-btn { background: linear-gradient(135deg, #e88b8b 0%, #c0392b 100%); }
-        .close-btn { background: linear-gradient(135deg, #9ba3af 0%, #5c6873 100%); }
-
-        /* Блок подписи автора */
-        .vetsim-credit {
-            margin-top: 2rem;
-            padding: 1.2rem 1.5rem;
-            background: rgba(255, 200, 80, 0.08);
-            border-radius: 1.5rem;
-            border: 1px solid rgba(255, 200, 80, 0.3);
-            text-align: center;
-            font-size: 0.85rem;
-            color: #d5ddc9;
-        }
-        .vetsim-credit-title {
-            font-weight: 900;
-            color: #ffd966;
-            font-size: 1rem;
-            margin-bottom: 0.6rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .vetsim-credit-row {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin: 0.2rem 0;
-        }
-        .vetsim-credit-label { color: #8fa5b8; font-weight: 600; }
-        .vetsim-credit-value { color: #fff; font-weight: 700; }
-
-        footer {
-            text-align: center;
-            margin-top: 1.5rem;
-            font-size: 0.75rem;
-            color: #6b7f93;
-        }
-
-        @media (max-width: 700px) {
-            h1 { font-size: 1.6rem; letter-spacing: 2px; }
-            .game-board { grid-template-columns: 1fr; }
-            .theme-title { font-size: 1rem; }
-            .question-cell { font-size: 1.3rem; padding: 1rem 0.6rem; }
-            .modal-card { padding: 1.8rem 1.2rem; }
-            .modal-question { font-size: 1.15rem; }
-            .modal-buttons button { font-size: 0.85rem; padding: 0.6rem 1rem; }
-            .score-board { font-size: 1.1rem; padding: 0.6rem 1.2rem; }
-            .score-board .score-value { font-size: 1.4rem; }
-        }
-    </style>
-</head>
-<body>
-<div class="game-container">
-    <h1>🎲 ${safeGameTitle}</h1>
-
-    <div class="top-bar">
-        <div class="score-board">
-            💰 Счёт: <span class="score-value" id="score">0</span>
-        </div>
-        <button id="resetAllBtn" class="reset-game">🔄 Начать заново</button>
-    </div>
-
-    <div id="gameBoard" class="game-board"></div>
-
-    <!-- ===== Блок подписи автора ===== -->
-    <div class="vetsim-credit">
-        <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
-        <div class="vetsim-credit-row">
-            <span class="vetsim-credit-label">Автор проекта:</span>
-            <span class="vetsim-credit-value">Тераевич Алла Сергеевна</span>
-        </div>
-        <div class="vetsim-credit-row">
-            <span class="vetsim-credit-label">Автор игры:</span>
-            <span class="vetsim-credit-value">${safeAuthorName}</span>
-        </div>
+        <div><strong>Автор проекта:</strong> Тераевич Алла Сергеевна</div>
+        <div style="margin-top:0.3rem;">Конструктор «Своя игра» · создано для проекта «ВетСим»</div>
     </div>
 
     <footer>© ВетСим — образовательная игра · CC BY-NC</footer>
 </div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-    const gameData = ${gameDataStr};
-    let scores = 0;
-    let usedQuestions = [];
+"use strict";
 
-    function renderBoard() {
-        const board = document.getElementById('gameBoard');
-        board.innerHTML = '';
-        gameData.themes.forEach((theme, tIdx) => {
-            const col = document.createElement('div');
-            col.className = 'theme-col';
-            col.innerHTML = \`<div class="theme-title">\${escapeHtml(theme.name)}</div>\`;
-            theme.questions.forEach((q, qIdx) => {
-                const isUsed = usedQuestions.some(u => u.themeIdx === tIdx && u.qIdx === qIdx);
-                const cell = document.createElement('div');
-                cell.className = 'question-cell' + (isUsed ? ' used' : '');
-                cell.textContent = q.points;
-                if (!isUsed) {
-                    cell.addEventListener('click', () => openQuestion(tIdx, qIdx));
-                }
-                col.appendChild(cell);
-            });
-            board.appendChild(col);
-        });
+/* ============================================================
+ *  STATE
+ * ============================================================ */
+var state = {
+    author: '',
+    teamsCount: 3,
+    themes: []
+};
+
+var STORAGE_KEY = 'svoya-igra-constructor-v1';
+
+/* Загрузка из localStorage при старте */
+function loadState() {
+    try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.themes)) {
+            state.author = parsed.author || '';
+            state.teamsCount = (parsed.teamsCount >= 2 && parsed.teamsCount <= 5) ? parsed.teamsCount : 3;
+            state.themes = parsed.themes;
+            return true;
+        }
+    } catch (e) { /* ignore */ }
+    return false;
+}
+
+/* Сохранение в localStorage */
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* ignore quota errors */ }
+}
+
+/* Подготовка дефолтного состояния, если хранилище пусто */
+function defaultState() {
+    state.author = '';
+    state.teamsCount = 3;
+    state.themes = [
+        {
+            name: 'Анатомия',
+            questions: [
+                { points: 100, question: 'Первый черепно-мозговой нерв?', answer: 'Обонятельный' },
+                { points: 200, question: 'Сколько пар черепно-мозговых нервов?', answer: '12' }
+            ]
+        },
+        {
+            name: 'Фармакология',
+            questions: [
+                { points: 100, question: 'Препарат для экстренной анестезии?', answer: 'Пропофол' },
+                { points: 200, question: 'Что означает НПВС?', answer: 'Нестероидные противовоспалительные средства' }
+            ]
+        }
+    ];
+}
+
+/* ============================================================
+ *  RENDER
+ * ============================================================ */
+function renderThemes() {
+    var container = document.getElementById('themesContainer');
+    while (container.firstChild) container.removeChild(container.firstChild);
+
+    if (state.themes.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Пока нет ни одной темы. Нажмите «+ Добавить тему».';
+        container.appendChild(empty);
+        return;
     }
 
-    function openQuestion(themeIdx, qIdx) {
-        const q = gameData.themes[themeIdx].questions[qIdx];
-        const modal = document.createElement('div');
-        modal.className = 'question-modal';
-        modal.innerHTML = \`
-            <div class="modal-card">
-                <div class="modal-question">❓ \${escapeHtml(q.question)}</div>
-                <div class="modal-answer"><strong>📖 Правильный ответ:</strong>\${escapeHtml(q.answer)}</div>
-                <div class="modal-buttons">
-                    <button class="show-answer-btn">💡 Показать ответ</button>
-                    <button class="correct-btn">✅ Верно (+\${q.points})</button>
-                    <button class="wrong-btn">❌ Неверно (0)</button>
-                    <button class="close-btn">✖ Закрыть</button>
-                </div>
-            </div>
-        \`;
-        document.body.appendChild(modal);
+    state.themes.forEach(function (theme, tIdx) {
+        container.appendChild(buildThemeBlock(theme, tIdx));
+    });
+}
 
-        const showAnswerBtn = modal.querySelector('.show-answer-btn');
-        const answerDiv = modal.querySelector('.modal-answer');
-        showAnswerBtn.addEventListener('click', () => {
-            answerDiv.style.display = 'block';
-            showAnswerBtn.style.display = 'none';
+function buildThemeBlock(theme, tIdx) {
+    var block = document.createElement('div');
+    block.className = 'theme-block';
+
+    /* Шапка темы */
+    var header = document.createElement('div');
+    header.className = 'theme-header';
+
+    var label = document.createElement('span');
+    label.className = 'theme-label';
+    label.textContent = 'Тема ' + (tIdx + 1);
+
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'theme-name';
+    nameInput.value = theme.name || '';
+    nameInput.placeholder = 'Название темы';
+    nameInput.dataset.themeIdx = tIdx;
+    nameInput.addEventListener('input', function () {
+        theme.name = nameInput.value;
+        saveState();
+    });
+
+    var removeBtn = document.createElement('button');
+    removeBtn.className = 'btn-remove';
+    removeBtn.textContent = '✖ Удалить тему';
+    removeBtn.addEventListener('click', function () {
+        if (!confirm('Удалить тему «' + (theme.name || 'без названия') + '» вместе со всеми вопросами?')) return;
+        state.themes.splice(tIdx, 1);
+        saveState();
+        renderThemes();
+    });
+
+    header.appendChild(label);
+    header.appendChild(nameInput);
+    header.appendChild(removeBtn);
+    block.appendChild(header);
+
+    /* Заголовки колонок вопросов */
+    var table = document.createElement('div');
+    table.className = 'questions-table';
+
+    var th1 = document.createElement('div'); th1.className = 'qth'; th1.textContent = 'Баллы'; table.appendChild(th1);
+    var th2 = document.createElement('div'); th2.className = 'qth'; th2.textContent = 'Вопрос'; table.appendChild(th2);
+    var th3 = document.createElement('div'); th3.className = 'qth'; th3.textContent = 'Ответ'; table.appendChild(th3);
+    var th4 = document.createElement('div'); th4.className = 'qth'; th4.textContent = ''; table.appendChild(th4);
+
+    /* Строки вопросов */
+    theme.questions.forEach(function (q, qIdx) {
+        var pointsInput = document.createElement('input');
+        pointsInput.type = 'number';
+        pointsInput.className = 'q-points';
+        pointsInput.value = q.points;
+        pointsInput.min = '0';
+        pointsInput.step = '100';
+        pointsInput.dataset.themeIdx = tIdx;
+        pointsInput.dataset.questionIdx = qIdx;
+        pointsInput.addEventListener('input', function () {
+            q.points = parseInt(pointsInput.value, 10) || 0;
+            saveState();
         });
-        const correctBtn = modal.querySelector('.correct-btn');
-        const wrongBtn = modal.querySelector('.wrong-btn');
-        const closeBtn = modal.querySelector('.close-btn');
 
-        function closeModal(addScore) {
-            if (addScore !== undefined) {
-                scores += addScore;
-                document.getElementById('score').textContent = scores;
-                if (!usedQuestions.some(u => u.themeIdx === themeIdx && u.qIdx === qIdx)) {
-                    usedQuestions.push({ themeIdx, qIdx });
-                }
-                renderBoard();
+        var questionInput = document.createElement('input');
+        questionInput.type = 'text';
+        questionInput.value = q.question || '';
+        questionInput.placeholder = 'Текст вопроса';
+        questionInput.dataset.themeIdx = tIdx;
+        questionInput.dataset.questionIdx = qIdx;
+        questionInput.addEventListener('input', function () {
+            q.question = questionInput.value;
+            saveState();
+        });
+
+        var answerInput = document.createElement('input');
+        answerInput.type = 'text';
+        answerInput.value = q.answer || '';
+        answerInput.placeholder = 'Правильный ответ';
+        answerInput.dataset.themeIdx = tIdx;
+        answerInput.dataset.questionIdx = qIdx;
+        answerInput.addEventListener('input', function () {
+            q.answer = answerInput.value;
+            saveState();
+        });
+
+        var delBtn = document.createElement('button');
+        delBtn.className = 'btn-remove';
+        delBtn.textContent = '✖';
+        delBtn.title = 'Удалить вопрос';
+        delBtn.addEventListener('click', function () {
+            theme.questions.splice(qIdx, 1);
+            saveState();
+            renderThemes();
+        });
+
+        table.appendChild(pointsInput);
+        table.appendChild(questionInput);
+        table.appendChild(answerInput);
+        table.appendChild(delBtn);
+    });
+
+    block.appendChild(table);
+
+    /* Кнопка «Добавить вопрос» */
+    var addQBtn = document.createElement('button');
+    addQBtn.className = 'btn btn-add-q';
+    addQBtn.textContent = '+ Добавить вопрос';
+    addQBtn.addEventListener('click', function () {
+        var lastPoints = theme.questions.length > 0
+            ? theme.questions[theme.questions.length - 1].points
+            : 100;
+        var nextPoints = (lastPoints || 100) + 100;
+        theme.questions.push({ points: nextPoints, question: '', answer: '' });
+        saveState();
+        renderThemes();
+        /* фокус на последний добавленный вопрос */
+        var inputs = block.querySelectorAll('.qrow-placeholder-last');
+    });
+    block.appendChild(addQBtn);
+
+    return block;
+}
+
+/* ============================================================
+ *  GET GAME DATA — используется exportGame()
+ * ============================================================ */
+function getGameData() {
+    /* Возвращаем глубокую копию, чтобы exportGame не мог случайно
+     * мутировать state. Пустые вопросы/темы фильтруем. */
+    var themes = [];
+    state.themes.forEach(function (theme) {
+        var qs = [];
+        (theme.questions || []).forEach(function (q) {
+            if (String(q.question || '').trim() !== '' || String(q.answer || '').trim() !== '') {
+                qs.push({
+                    points: parseInt(q.points, 10) || 0,
+                    question: String(q.question || ''),
+                    answer: String(q.answer || '')
+                });
             }
-            modal.remove();
-        }
-
-        correctBtn.addEventListener('click', () => closeModal(q.points));
-        wrongBtn.addEventListener('click', () => closeModal(0));
-        closeBtn.addEventListener('click', () => closeModal());
-    }
-
-    function resetGame() {
-        if (!confirm('Начать игру заново? Счёт и все ответы сбросятся.')) return;
-        scores = 0;
-        usedQuestions = [];
-        document.getElementById('score').textContent = scores;
-        renderBoard();
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]);
-    }
-
-    document.getElementById('resetAllBtn').addEventListener('click', resetGame);
-    renderBoard();
-<\/script>
-</body>
-</html>`;
-
-        const blob = new Blob([standaloneHTML], {type: 'text/html;charset=utf-8'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'ready_game.html';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        alert("✅ Игра экспортирована!\n\nФайл: ready_game.html");
-    }
-
-    // Инициализация демо
-    function initDemo() {
-        if (gameData.themes.length === 0) {
-            gameData.themes = [
-                { name: "Анатомия", questions: [
-                    { points: 100, question: "Как называется первый черепно-мозговой нерв?", answer: "Обонятельный" },
-                    { points: 200, question: "Сколько пар черепно-мозговых нервов у собаки?", answer: "12" },
-                    { points: 300, question: "Какой нерв иннервирует жевательные мышцы?", answer: "Тройничный (V пара)" }
-                ]},
-                { name: "Фармакология", questions: [
-                    { points: 100, question: "Какое лекарство используется для экстренной анестезии?", answer: "Пропофол" },
-                    { points: 200, question: "Что означает аббревиатура НПВС?", answer: "Нестероидные противовоспалительные средства" }
-                ]}
-            ];
-            renderEditor();
-        }
-    }
-
-    // Обработчики кнопок
-    document.getElementById('addThemeBtn').addEventListener('click', () => {
-        gameData.themes.push({ name: "Новая тема", questions: [] });
-        renderEditor();
-    });
-    document.getElementById('saveGameBtn').addEventListener('click', saveGameToJSON);
-    document.getElementById('loadGameBtn').addEventListener('click', () => {
-        const inp = document.createElement('input'); inp.type='file'; inp.accept='.json';
-        inp.onchange = e => loadGameFromJSON(inp.files[0]);
-        inp.click();
-    });
-    document.getElementById('exportGameBtn').addEventListener('click', exportGame);
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
-            document.getElementById(btn.dataset.tab + 'Pane').classList.add('active');
         });
+        if (String(theme.name || '').trim() !== '' || qs.length > 0) {
+            themes.push({ name: String(theme.name || 'Без названия'), questions: qs });
+        }
+    });
+    return { themes: themes };
+}
+
+/* ============================================================
+ *  EXPORT GAME
+ * ============================================================ */
+function exportGame() {
+    'use strict';
+
+    var teamsCountInput = document.getElementById('teamsCountInput');
+    var teamsCount = parseInt(teamsCountInput && teamsCountInput.value, 10) || 2;
+    if (teamsCount < 2) teamsCount = 2;
+    if (teamsCount > 5) teamsCount = 5;
+
+    var authorInput = document.getElementById('authorInput');
+    var authorName = (authorInput && authorInput.value && authorInput.value.trim())
+        ? authorInput.value.trim()
+        : 'не указан';
+
+    var teamNamesArr = [];
+    for (var i = 0; i < teamsCount; i++) {
+        teamNamesArr.push('Команда ' + (i + 1));
+    }
+
+    var gameData = getGameData();
+
+    function escForScript(s) {
+        return String(s)
+            .replace(/\u2028/g, '\\u2028')
+            .replace(/\u2029/g, '\\u2029')
+            .replace(/<\//g, '<\\/')
+            .replace(/<!--/g, '<\\!--');
+    }
+    var gameDataJson  = escForScript(JSON.stringify(gameData));
+    var teamNamesJson = escForScript(JSON.stringify(teamNamesArr));
+    var authorJson    = escForScript(JSON.stringify(authorName));
+
+    var s = '';
+    s += '"use strict";\n';
+    s += 'var GAME_DATA = ' + gameDataJson + ';\n';
+    s += 'var TEAM_NAMES = ' + teamNamesJson + ';\n';
+    s += 'var AUTHOR_NAME = ' + authorJson + ';\n';
+    s += 'var TEAMS_COUNT = ' + teamsCount + ';\n';
+    s += 'var teamScores = [];\n';
+    s += 'for (var i = 0; i < TEAMS_COUNT; i++) teamScores.push(0);\n';
+    s += 'var usedQuestions = [];\n';
+    s += '\n';
+    s += 'function clearEl(el) { while (el.firstChild) el.removeChild(el.firstChild); }\n';
+    s += '\n';
+    s += 'function renderBoard() {\n';
+    s += '    var board = document.getElementById("gameBoard");\n';
+    s += '    clearEl(board);\n';
+    s += '    GAME_DATA.themes.forEach(function (theme, tIdx) {\n';
+    s += '        var col = document.createElement("div");\n';
+    s += '        col.className = "theme-col";\n';
+    s += '        var title = document.createElement("div");\n';
+    s += '        title.className = "theme-title";\n';
+    s += '        title.textContent = theme.name;\n';
+    s += '        col.appendChild(title);\n';
+    s += '        theme.questions.forEach(function (q, qIdx) {\n';
+    s += '            var isUsed = usedQuestions.some(function (u) { return u.themeIdx === tIdx && u.qIdx === qIdx; });\n';
+    s += '            var cell = document.createElement("div");\n';
+    s += '            cell.className = "question-cell" + (isUsed ? " used" : "");\n';
+    s += '            cell.textContent = q.points;\n';
+    s += '            if (!isUsed) cell.addEventListener("click", function () { openQuestion(tIdx, qIdx); });\n';
+    s += '            col.appendChild(cell);\n';
+    s += '        });\n';
+    s += '        board.appendChild(col);\n';
+    s += '    });\n';
+    s += '}\n';
+    s += '\n';
+    s += 'function renderTeams() {\n';
+    s += '    var panel = document.getElementById("teamsPanel");\n';
+    s += '    clearEl(panel);\n';
+    s += '    TEAM_NAMES.forEach(function (name, i) {\n';
+    s += '        var card = document.createElement("div");\n';
+    s += '        card.className = "team-card";\n';
+    s += '        var nameEl = document.createElement("div");\n';
+    s += '        nameEl.className = "team-name";\n';
+    s += '        nameEl.textContent = name;\n';
+    s += '        var scoreEl = document.createElement("div");\n';
+    s += '        scoreEl.className = "team-score";\n';
+    s += '        scoreEl.id = "teamScore" + i;\n';
+    s += '        scoreEl.textContent = teamScores[i];\n';
+    s += '        var controls = document.createElement("div");\n';
+    s += '        controls.className = "team-controls";\n';
+    s += '        var plusBtn = document.createElement("button");\n';
+    s += '        plusBtn.className = "btn-plus";\n';
+    s += '        plusBtn.textContent = "+100";\n';
+    s += '        plusBtn.addEventListener("click", function () { changeTeamScore(i, 100); });\n';
+    s += '        var minusBtn = document.createElement("button");\n';
+    s += '        minusBtn.className = "btn-minus";\n';
+    s += '        minusBtn.textContent = "\u2212100";\n';
+    s += '        minusBtn.addEventListener("click", function () { changeTeamScore(i, -100); });\n';
+    s += '        controls.appendChild(plusBtn);\n';
+    s += '        controls.appendChild(minusBtn);\n';
+    s += '        card.appendChild(nameEl);\n';
+    s += '        card.appendChild(scoreEl);\n';
+    s += '        card.appendChild(controls);\n';
+    s += '        panel.appendChild(card);\n';
+    s += '    });\n';
+    s += '}\n';
+    s += '\n';
+    s += 'function changeTeamScore(idx, delta) {\n';
+    s += '    teamScores[idx] += delta;\n';
+    s += '    var el = document.getElementById("teamScore" + idx);\n';
+    s += '    if (el) el.textContent = teamScores[idx];\n';
+    s += '}\n';
+    s += '\n';
+    s += 'function openQuestion(themeIdx, qIdx) {\n';
+    s += '    var q = GAME_DATA.themes[themeIdx].questions[qIdx];\n';
+    s += '    var modal = document.createElement("div");\n';
+    s += '    modal.className = "question-modal";\n';
+    s += '    var card = document.createElement("div");\n';
+    s += '    card.className = "modal-card";\n';
+    s += '    var qEl = document.createElement("div");\n';
+    s += '    qEl.className = "modal-question";\n';
+    s += '    qEl.textContent = "\u2753 " + q.question;\n';
+    s += '    var ansEl = document.createElement("div");\n';
+    s += '    ansEl.className = "modal-answer";\n';
+    s += '    var ansLabel = document.createElement("strong");\n';
+    s += '    ansLabel.textContent = "\uD83D\uDCD6 Правильный ответ:";\n';
+    s += '    ansEl.appendChild(ansLabel);\n';
+    s += '    ansEl.appendChild(document.createTextNode(q.answer));\n';
+    s += '    var teamBlock = document.createElement("div");\n';
+    s += '    teamBlock.className = "team-select-block";\n';
+    s += '    var teamTitle = document.createElement("div");\n';
+    s += '    teamTitle.className = "team-select-title";\n';
+    s += '    teamTitle.textContent = "\uD83D\uDC65 Какая команда отвечает?";\n';
+    s += '    var teamButtons = document.createElement("div");\n';
+    s += '    teamButtons.className = "team-buttons";\n';
+    s += '    var selectedTeam = null;\n';
+    s += '    TEAM_NAMES.forEach(function (name, i) {\n';
+    s += '        var btn = document.createElement("button");\n';
+    s += '        btn.className = "team-btn";\n';
+    s += '        btn.textContent = name;\n';
+    s += '        btn.addEventListener("click", function () {\n';
+    s += '            var all = teamButtons.querySelectorAll(".team-btn");\n';
+    s += '            for (var k = 0; k < all.length; k++) all[k].classList.remove("selected");\n';
+    s += '            btn.classList.add("selected");\n';
+    s += '            selectedTeam = i;\n';
+    s += '        });\n';
+    s += '        teamButtons.appendChild(btn);\n';
+    s += '    });\n';
+    s += '    var actionButtons = document.createElement("div");\n';
+    s += '    actionButtons.className = "action-buttons";\n';
+    s += '    var showAnswerBtn = document.createElement("button");\n';
+    s += '    showAnswerBtn.className = "btn-show-answer";\n';
+    s += '    showAnswerBtn.textContent = "\uD83D\uDCA1 Показать ответ";\n';
+    s += '    showAnswerBtn.addEventListener("click", function () {\n';
+    s += '        ansEl.style.display = "block";\n';
+    s += '        showAnswerBtn.style.display = "none";\n';
+    s += '    });\n';
+    s += '    var correctBtn = document.createElement("button");\n';
+    s += '    correctBtn.className = "btn-correct";\n';
+    s += '    correctBtn.textContent = "\u2705 Верно (+" + q.points + ")";\n';
+    s += '    correctBtn.addEventListener("click", function () {\n';
+    s += '        if (selectedTeam === null) { alert("Сначала выберите команду!"); return; }\n';
+    s += '        teamScores[selectedTeam] += q.points;\n';
+    s += '        var el = document.getElementById("teamScore" + selectedTeam);\n';
+    s += '        if (el) el.textContent = teamScores[selectedTeam];\n';
+    s += '        var already = usedQuestions.some(function (u) { return u.themeIdx === themeIdx && u.qIdx === qIdx; });\n';
+    s += '        if (!already) usedQuestions.push({ themeIdx: themeIdx, qIdx: qIdx });\n';
+    s += '        renderBoard();\n';
+    s += '        modal.remove();\n';
+    s += '    });\n';
+    s += '    var wrongBtn = document.createElement("button");\n';
+    s += '    wrongBtn.className = "btn-wrong";\n';
+    s += '    wrongBtn.textContent = "\u274C Неверно (0)";\n';
+    s += '    wrongBtn.addEventListener("click", function () {\n';
+    s += '        var already = usedQuestions.some(function (u) { return u.themeIdx === themeIdx && u.qIdx === qIdx; });\n';
+    s += '        if (!already) usedQuestions.push({ themeIdx: themeIdx, qIdx: qIdx });\n';
+    s += '        renderBoard();\n';
+    s += '        modal.remove();\n';
+    s += '    });\n';
+    s += '    var closeBtn = document.createElement("button");\n';
+    s += '    closeBtn.className = "btn-close";\n';
+    s += '    closeBtn.textContent = "\u2716 Закрыть";\n';
+    s += '    closeBtn.addEventListener("click", function () { modal.remove(); });\n';
+    s += '    actionButtons.appendChild(showAnswerBtn);\n';
+    s += '    actionButtons.appendChild(correctBtn);\n';
+    s += '    actionButtons.appendChild(wrongBtn);\n';
+    s += '    actionButtons.appendChild(closeBtn);\n';
+    s += '    teamBlock.appendChild(teamTitle);\n';
+    s += '    teamBlock.appendChild(teamButtons);\n';
+    s += '    teamBlock.appendChild(actionButtons);\n';
+    s += '    card.appendChild(qEl);\n';
+    s += '    card.appendChild(ansEl);\n';
+    s += '    card.appendChild(teamBlock);\n';
+    s += '    modal.appendChild(card);\n';
+    s += '    document.body.appendChild(modal);\n';
+    s += '}\n';
+    s += '\n';
+    s += 'function resetGame() {\n';
+    s += '    if (!confirm("Начать игру заново? Счёт всех команд и все ответы сбросятся.")) return;\n';
+    s += '    for (var i = 0; i < TEAMS_COUNT; i++) teamScores[i] = 0;\n';
+    s += '    usedQuestions = [];\n';
+    s += '    renderBoard();\n';
+    s += '    renderTeams();\n';
+    s += '}\n';
+    s += '\n';
+    s += 'document.getElementById("resetAllBtn").addEventListener("click", resetGame);\n';
+    s += 'document.getElementById("authorPreview").textContent = AUTHOR_NAME;\n';
+    s += 'renderBoard();\n';
+    s += 'renderTeams();\n';
+
+    var css = '';
+    css += '* { margin:0; padding:0; box-sizing:border-box; }\n';
+    css += 'body { background: radial-gradient(circle at 50% 0%, #1a3e5c 0%, #0a1f33 60%, #04101d 100%); ';
+    css += 'font-family: "Trebuchet MS", system-ui, sans-serif; color:#fff; padding:1rem; min-height:100vh; }\n';
+    css += '.game-container { max-width:1400px; margin:0 auto; }\n';
+    css += 'h1 { text-align:center; margin-bottom:1.5rem; font-size:2.4rem; font-weight:900; ';
+    css += 'letter-spacing:4px; background:linear-gradient(180deg, #ffd966 0%, #ffb347 50%, #e88b2b 100%); ';
+    css += '-webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; ';
+    css += 'text-shadow:0 0 30px rgba(255,200,80,0.5); text-transform:uppercase; }\n';
+    css += '.game-board { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); ';
+    css += 'gap:1rem; margin-bottom:2rem; }\n';
+    css += '.theme-col { background:linear-gradient(180deg, #2c5fa0 0%, #1a3e6c 100%); border-radius:1.5rem; ';
+    css += 'overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.5); border:2px solid rgba(255,200,80,0.3); }\n';
+    css += '.theme-title { background:linear-gradient(180deg, #1a3e5c 0%, #0a1f33 100%); padding:1.2rem 1rem; ';
+    css += 'text-align:center; font-weight:900; font-size:1.15rem; color:#ffd966; ';
+    css += 'border-bottom:3px solid #ffb347; text-transform:uppercase; letter-spacing:1px; }\n';
+    css += '.question-cell { background:linear-gradient(180deg, #1a4d8f 0%, #0f3565 100%); margin:0.6rem; ';
+    css += 'border-radius:1rem; text-align:center; padding:1.4rem 0.6rem; cursor:pointer; ';
+    css += 'transition:0.15s; font-weight:900; font-size:1.6rem; color:#ffd966; ';
+    css += 'box-shadow:0 5px 0 #0a2444, 0 8px 16px rgba(0,0,0,0.4); border:2px solid #4a7fd1; ';
+    css += 'letter-spacing:1px; }\n';
+    css += '.question-cell:hover:not(.used) { background:linear-gradient(180deg, #2c6ec7 0%, #1a4d8f 100%); ';
+    css += 'transform:translateY(-3px); color:#ffeeb0; }\n';
+    css += '.question-cell.used { background:linear-gradient(180deg, #2a3542 0%, #1a2029 100%); ';
+    css += 'cursor:default; color:#4a5568; box-shadow:inset 0 3px 8px rgba(0,0,0,0.5); ';
+    css += 'border-color:#2a3542; text-decoration:line-through; }\n';
+    css += '.teams-panel { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; margin:1.5rem 0; }\n';
+    css += '.team-card { background:linear-gradient(180deg, #1a3e5c 0%, #0a1f33 100%); border-radius:1.2rem; ';
+    css += 'padding:0.8rem 1.2rem; min-width:180px; text-align:center; border:2px solid #ffb347; ';
+    css += 'box-shadow:0 4px 0 #04101d, 0 6px 20px rgba(0,0,0,0.4); }\n';
+    css += '.team-name { font-size:1.05rem; font-weight:900; color:#ffd966; margin-bottom:0.3rem; ';
+    css += 'letter-spacing:1px; text-transform:uppercase; }\n';
+    css += '.team-score { font-size:2rem; font-weight:900; color:#fff; ';
+    css += 'text-shadow:0 2px 6px rgba(255,200,80,0.5); margin-bottom:0.3rem; }\n';
+    css += '.team-controls { display:flex; gap:0.4rem; justify-content:center; margin-top:0.4rem; }\n';
+    css += '.team-controls button { border:none; padding:0.3rem 0.7rem; border-radius:0.6rem; ';
+    css += 'cursor:pointer; font-weight:900; font-size:0.85rem; }\n';
+    css += '.btn-plus { background:#6bcf7f; color:#0a3a1a; }\n';
+    css += '.btn-minus { background:#e88b8b; color:#4a0a0a; }\n';
+    css += '.btn-plus:hover { background:#56b86a; }\n';
+    css += '.btn-minus:hover { background:#d47575; }\n';
+    css += '.reset-game { background:linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color:white; ';
+    css += 'border:none; padding:0.7rem 1.4rem; border-radius:2rem; font-weight:900; ';
+    css += 'font-size:0.95rem; cursor:pointer; box-shadow:0 5px 0 #7f1d1d, 0 6px 16px rgba(0,0,0,0.4); ';
+    css += 'display:block; margin:1rem auto; letter-spacing:1px; }\n';
+    css += '.reset-game:hover { transform:translateY(-2px); }\n';
+    css += '.question-modal { position:fixed; top:0; left:0; width:100%; height:100%; ';
+    css += 'background:rgba(4,16,29,0.9); backdrop-filter:blur(8px); ';
+    css += 'display:flex; align-items:center; justify-content:center; z-index:1000; padding:1rem; }\n';
+    css += '.modal-card { background:linear-gradient(180deg, #fff9e6 0%, #ffe9a8 100%); color:#0a1f33; ';
+    css += 'max-width:720px; width:100%; border-radius:2rem; padding:2.5rem 2rem; text-align:center; ';
+    css += 'box-shadow:0 20px 60px rgba(0,0,0,0.7); border:4px solid #ffb347; ';
+    css += 'max-height:95vh; overflow-y:auto; }\n';
+    css += '.modal-question { font-size:1.5rem; font-weight:700; margin-bottom:1.5rem; line-height:1.5; }\n';
+    css += '.modal-answer { background:linear-gradient(180deg, #b8dba5 0%, #8dc272 100%); color:#0a3a1a; ';
+    css += 'border-radius:1.5rem; padding:1.2rem; margin-top:1.5rem; display:none; ';
+    css += 'font-size:1.15rem; font-weight:600; text-align:left; border:2px solid #6ba548; }\n';
+    css += '.modal-answer strong { display:block; margin-bottom:0.4rem; color:#0a5f2a; ';
+    css += 'font-size:0.9rem; text-transform:uppercase; letter-spacing:1px; }\n';
+    css += '.team-select-block { margin-top:1.5rem; padding-top:1.5rem; border-top:2px dashed #d4a96a; }\n';
+    css += '.team-select-title { font-weight:900; margin-bottom:0.8rem; font-size:1rem; color:#0a1f33; ';
+    css += 'text-transform:uppercase; letter-spacing:1px; }\n';
+    css += '.team-buttons { display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-bottom:1rem; }\n';
+    css += '.team-btn { background:#f0e5c5; border:2px solid #d4a96a; color:#0a1f33; padding:0.7rem 1.2rem; ';
+    css += 'border-radius:1rem; font-weight:900; cursor:pointer; font-size:0.95rem; transition:0.15s; }\n';
+    css += '.team-btn:hover { background:#ffe9a8; }\n';
+    css += '.team-btn.selected { background:#2c6ec7; color:#fff; border-color:#1a4d8f; }\n';
+    css += '.action-buttons { display:flex; gap:0.8rem; justify-content:center; flex-wrap:wrap; margin-top:1rem; }\n';
+    css += '.action-buttons button { border:none; padding:0.8rem 1.6rem; border-radius:1.2rem; color:white; ';
+    css += 'font-weight:900; font-size:0.95rem; cursor:pointer; letter-spacing:0.5px; ';
+    css += 'box-shadow:0 5px 0 rgba(0,0,0,0.25); }\n';
+    css += '.action-buttons button:hover { transform:translateY(-2px); }\n';
+    css += '.btn-correct { background:linear-gradient(135deg, #6bcf7f 0%, #3ea155 100%); }\n';
+    css += '.btn-wrong { background:linear-gradient(135deg, #e88b8b 0%, #c0392b 100%); }\n';
+    css += '.btn-close { background:linear-gradient(135deg, #9ba3af 0%, #5c6873 100%); }\n';
+    css += '.btn-show-answer { background:linear-gradient(135deg, #6c9bd1 0%, #4a7fd1 100%); }\n';
+    css += '.vetsim-credit { margin-top:2rem; padding:1.2rem 1.5rem; background:rgba(255,200,80,0.08); ';
+    css += 'border-radius:1.5rem; border:1px solid rgba(255,200,80,0.3); ';
+    css += 'text-align:center; font-size:0.85rem; color:#d5ddc9; }\n';
+    css += '.vetsim-credit-title { font-weight:900; color:#ffd966; font-size:1rem; margin-bottom:0.6rem; ';
+    css += 'letter-spacing:1px; text-transform:uppercase; }\n';
+    css += '.vetsim-credit-row { display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin:0.2rem 0; }\n';
+    css += '.vetsim-credit-label { color:#8fa5b8; font-weight:600; }\n';
+    css += '.vetsim-credit-value { color:#fff; font-weight:700; }\n';
+    css += 'footer { text-align:center; margin-top:1.5rem; font-size:0.75rem; color:#6b7f93; }\n';
+    css += '@media (max-width:700px) { h1 { font-size:1.6rem; letter-spacing:2px; } ';
+    css += '.game-board { grid-template-columns:1fr; } ';
+    css += '.modal-card { padding:1.5rem 1rem; } ';
+    css += '.modal-question { font-size:1.15rem; } ';
+    css += '.team-card { min-width:140px; } ';
+    css += '.team-score { font-size:1.6rem; } }\n';
+
+    var html = '';
+    html += '<!DOCTYPE html>\n';
+    html += '<html lang="ru">\n<head>\n';
+    html += '<meta charset="UTF-8">\n';
+    html += '<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">\n';
+    html += '<title>Своя игра \u00B7 ВетСим</title>\n';
+    html += '<style>\n' + css + '</style>\n';
+    html += '</head>\n<body>\n';
+    html += '<div class="game-container">\n';
+    html += '    <h1>\uD83C\uDFA5 Своя игра: ветеринарный практикум</h1>\n';
+    html += '    <div id="gameBoard" class="game-board"></div>\n';
+    html += '    <div id="teamsPanel" class="teams-panel"></div>\n';
+    html += '    <button id="resetAllBtn" class="reset-game">\uD83D\uDD04 Начать заново</button>\n';
+    html += '    <div class="vetsim-credit">\n';
+    html += '        <div class="vetsim-credit-title">\uD83C\uDF93 Создано с помощью конструкторов проекта «ВетСим»</div>\n';
+    html += '        <div class="vetsim-credit-row"><span class="vetsim-credit-label">Автор проекта:</span><span class="vetsim-credit-value">Тераевич Алла Сергеевна</span></div>\n';
+    html += '        <div class="vetsim-credit-row"><span class="vetsim-credit-label">Автор игры:</span><span class="vetsim-credit-value" id="authorPreview">не указан</span></div>\n';
+    html += '    </div>\n';
+    html += '    <footer>\u00A9 ВетСим \u2014 образовательная игра \u00B7 CC BY-NC</footer>\n';
+    html += '</div>\n';
+    /* ВНИМАНИЕ: start tag разбит как '<scr' + 'ipt>' чтобы HTML-парсер
+     * КОНСТРУКТОРА не воспринял его как вложенный start-tag. End tag
+     * записан как '<\/script>' (одиночный backslash) — безвредно для
+     * HTML-парсера и требуется пользователем. В выводе получается
+     * корректная пара открывающий/закрывающий тег. */
+    html += '<scr' + 'ipt>\n' + s + '<\/script>\n';
+    html += '</body>\n</html>\n';
+
+    return html;
+}
+
+/* ============================================================
+ *  ACTIONS: скачать файл / открыть превью
+ * ============================================================ */
+function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+}
+
+function doExport() {
+    var data = getGameData();
+    var themesCount = data.themes.length;
+    var totalQ = 0;
+    data.themes.forEach(function (t) { totalQ += t.questions.length; });
+    if (themesCount === 0 || totalQ === 0) {
+        showToast('Добавьте хотя бы одну тему с вопросами перед экспортом.', true);
+        return;
+    }
+    var html = exportGame();
+    downloadFile('svoya-igra.html', html, 'text/html;charset=utf-8');
+    showToast('Игра экспортирована: ' + themesCount + ' тем, ' + totalQ + ' вопросов.');
+}
+
+function doPreview() {
+    var data = getGameData();
+    var themesCount = data.themes.length;
+    var totalQ = 0;
+    data.themes.forEach(function (t) { totalQ += t.questions.length; });
+    if (themesCount === 0 || totalQ === 0) {
+        showToast('Добавьте хотя бы одну тему с вопросами перед предпросмотром.', true);
+        return;
+    }
+    var html = exportGame();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+
+/* ============================================================
+ *  TOAST
+ * ============================================================ */
+var toastTimer = null;
+function showToast(msg, isError) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isError ? ' error' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        t.className = 'toast' + (isError ? ' error' : '');
+    }, 3000);
+}
+
+/* ============================================================
+ *  INIT
+ * ============================================================ */
+function init() {
+    if (!loadState()) defaultState();
+
+    var authorInput = document.getElementById('authorInput');
+    authorInput.value = state.author || '';
+    authorInput.addEventListener('input', function () {
+        state.author = authorInput.value;
+        saveState();
     });
 
-    loadAuthorLocal();
-    loadTitleLocal();
-    initDemo();
+    var teamsInput = document.getElementById('teamsCountInput');
+    teamsInput.value = String(state.teamsCount);
+    teamsInput.addEventListener('change', function () {
+        var v = parseInt(teamsInput.value, 10) || 2;
+        if (v < 2) v = 2;
+        if (v > 5) v = 5;
+        state.teamsCount = v;
+        teamsInput.value = String(v);
+        saveState();
+    });
+
+    document.getElementById('addThemeBtn').addEventListener('click', function () {
+        state.themes.push({
+            name: 'Новая тема',
+            questions: [ { points: 100, question: '', answer: '' } ]
+        });
+        saveState();
+        renderThemes();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', doExport);
+    document.getElementById('previewBtn').addEventListener('click', doPreview);
+
+    renderThemes();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
 </script>
 </body>
 </html>

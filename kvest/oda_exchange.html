@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-      <!-- Yandex.Metrika counter -->
+  <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
         (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -14,1177 +14,861 @@
     <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<title>Биржа понятий · ВетСим</title>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Опорно-двигательный аппарат</title>
-
+<title>Биржа понятий — торговый терминал ветеринара ОДА</title>
 <style>
-/* =================================================================
-   БИРЖА ПОНЯТИЙ (v2 — 10 раундов)
-   Стили «биржевого терминала». Только системные шрифты,
-   никаких внешних ресурсов.
-   ================================================================= */
+/* ============================================================
+   БИРЖА ПОНЯТИЙ v2 — торговый терминал по ОДА
+   Новая механика: 4 ставки на раунд × 10 раундов = 40 прогнозов.
+   Ловушки в каждом раунде — парадоксальные направления.
+   ============================================================ */
 
-/* ---------- Цветовые переменные и базовая настройка ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
 :root {
-  --bg:        #1a1a2e;   /* тёмный фон терминала */
-  --panel:     #22223c;   /* фон карточек */
-  --border:    rgba(255,255,255,0.10);
-  --text:      #e8e8f2;   /* основной текст */
-  --text-dim:  #9aa0b8;   /* приглушённый текст */
-  --green:     #2ecc71;   /* рост / покупка */
-  --red:       #e74c60;   /* падение / продажа */
-  --yellow:    #ffd166;   /* новости / бонусы / пояснения */
-  --accent:    #4cc9f0;   /* акцент интерфейса */
+  --bg: #0f0f1e;
+  --bg-2: #1a1a2e;
+  --card: #16213e;
+  --card-2: #1c2a4a;
+  --border: #2a3a5a;
+  --text: #e8e8f0;
+  --text-dim: #8a8aa0;
+  --green: #00d68f;
+  --green-bg: rgba(0, 214, 143, 0.12);
+  --red: #ff5252;
+  --red-bg: rgba(255, 82, 82, 0.12);
+  --gold: #ffc107;
+  --accent: #64b5f6;
+  --mono: 'Courier New', 'Consolas', 'Menlo', monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: var(--text);
-  background-color: var(--bg);
-  /* лёгкая «терминальная» сетка на фоне */
+  font-family: var(--sans);
+  background: var(--bg);
   background-image:
-    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
-  background-size: 32px 32px;
-  min-height: 100vh;
-}
-
-.mono { font-family: 'Consolas', 'Cascadia Mono', 'Courier New', monospace; }
-.t-green { color: var(--green); }
-.t-red   { color: var(--red); }
-.t-yellow{ color: var(--yellow); }
-
-/* ---------- Заголовок «терминала» ---------- */
-.app-header {
-  text-align: center;
-  padding: 18px 16px 14px;
-  border-bottom: 1px solid var(--border);
-}
-.app-title {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: clamp(1.2rem, 4.5vw, 2rem);
-  font-weight: 700;
-  letter-spacing: 4px;
-}
-/* мигающий курсор, как в терминале */
-.cursor { animation: blink 1.1s steps(1) infinite; color: var(--accent); }
-@keyframes blink { 50% { opacity: 0; } }
-.app-sub {
-  margin-top: 4px;
-  font-size: clamp(0.75rem, 2.5vw, 0.9rem);
-  color: var(--text-dim);
-  letter-spacing: 1px;
-}
-
-/* ---------- Бегущая строка с терминами (декор) ---------- */
-.ticker {
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background: rgba(0,0,0,0.28);
-}
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker 55s linear infinite;
-}
-.ticker-track span {
-  padding: 7px 0;
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-/* ---------- Экраны ---------- */
-.screen {
-  display: none;
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 26px 16px 48px;
-}
-.screen.active { display: block; animation: fadeUp 0.35s ease; }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ---------- Экран правил ---------- */
-.intro-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 26px 24px 30px;
-  max-width: 640px;
-  margin: 0 auto;
-}
-.intro-card h2 {
-  font-size: 1.4rem;
-  margin-bottom: 16px;
-  color: var(--accent);
-  letter-spacing: 1px;
-}
-.rules { list-style: none; }
-.rules li {
-  padding: 7px 0 7px 26px;
-  position: relative;
-  line-height: 1.5;
-  font-size: 0.98rem;
+    linear-gradient(rgba(100, 181, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 181, 246, 0.03) 1px, transparent 1px);
+  background-size: 30px 30px;
   color: var(--text);
-  border-bottom: 1px dashed rgba(255,255,255,0.07);
-}
-.rules li:last-child { border-bottom: none; }
-.rules li::before {
-  content: '▸';
-  position: absolute;
-  left: 6px;
-  color: var(--accent);
+  min-height: 100vh;
+  padding: 12px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Панель капитала, раунда и прогресса ---------- */
+#app { max-width: 760px; margin: 0 auto; }
+
+.screen { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === Верхняя панель === */
 .topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
 }
-.capital-panel {
-  position: relative;
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 18px;
+.top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.brand { font-weight: 800; font-size: 1rem; color: var(--accent); letter-spacing: 0.5px; font-family: var(--mono); }
+.brand .live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); margin-right: 6px; animation: pulse 1.4s infinite;
 }
-.capital-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.capital-block { text-align: center; flex: 1; min-width: 140px; }
+.capital-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
 .capital-value {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 1.55rem;
-  font-weight: 700;
-  transition: color 0.3s;
+  font-size: 1.6rem; font-weight: 800; color: var(--gold);
+  font-family: var(--mono); transition: color .3s;
 }
-/* вспышка цвета при изменении капитала */
-.capital-value.flash-up   { animation: flashUp 1.2s ease; }
-.capital-value.flash-down { animation: flashDown 1.2s ease; }
-@keyframes flashUp   { 0%, 55% { color: var(--green); } 100% { color: var(--text); } }
-@keyframes flashDown { 0%, 55% { color: var(--red); }   100% { color: var(--text); } }
+.capital-value.flash-up { animation: flashUp .5s ease; }
+.capital-value.flash-down { animation: flashDown .5s ease; }
+@keyframes flashUp { 0%, 100% { color: var(--gold); } 50% { color: var(--green); transform: scale(1.08); } }
+@keyframes flashDown { 0%, 100% { color: var(--gold); } 50% { color: var(--red); transform: scale(1.08); } }
 
-/* индикатор изменения (+100 / +150 / −50) */
-.capital-delta {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 1rem;
-  font-weight: 700;
-  opacity: 0;
-}
-.capital-delta.up   { color: var(--green); }
-.capital-delta.down { color: var(--red); }
-.capital-delta.pop  { animation: pop 1.8s ease forwards; }
-@keyframes pop {
-  0%   { opacity: 0; transform: translateY(6px); }
-  15%  { opacity: 1; transform: translateY(0); }
-  70%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* ранг трейдера — обновляется с капиталом */
-.capital-rank {
-  margin-left: auto;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--accent);
-  border: 1px solid rgba(76,201,240,0.4);
-  border-radius: 4px;
-  padding: 2px 8px;
-}
-
-/* всплывающий бейдж «серия +50» */
-.bonus-pop {
-  display: none;
-  position: absolute;
-  top: -12px;
-  right: 12px;
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--yellow);
-  background: var(--bg);
-  border: 1px solid rgba(255,209,102,0.55);
-  border-radius: 4px;
-  padding: 1px 8px;
-}
-.bonus-pop.pop2 { display: inline-block; animation: pop 1.8s ease forwards; }
-
-/* номер раунда */
 .round-badge {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 0.9rem;
-  color: var(--text-dim);
-  white-space: nowrap;
+  background: var(--card-2); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 999px; font-family: var(--mono);
+  font-size: 0.82rem; color: var(--accent);
 }
 
-/* индикатор текущей серии верных прогнозов */
-.streak-chip {
-  display: none;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 0.85rem;
-  color: var(--text-dim);
-  white-space: nowrap;
+/* Прогресс-точки раундов */
+.round-progress { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.r-pip {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--border); transition: all .2s; position: relative;
 }
-.streak-chip.hot {
-  color: var(--yellow);
-  border-color: rgba(255,209,102,0.55);
-  box-shadow: 0 0 10px rgba(255,209,102,0.18);
-}
+.r-pip.done { background: var(--accent); }
+.r-pip.current { background: var(--gold); transform: scale(1.3); box-shadow: 0 0 8px var(--gold); }
+.r-pip.profit { background: var(--green); }
+.r-pip.loss { background: var(--red); }
 
-/* прогресс: 10 сегментов вместо точек */
-.progress-dots {
-  display: flex;
-  gap: 3px;
-  flex-basis: 100%;
-  margin: 4px 0 0;
+/* === Бегущая строка тикеров === */
+.ticker {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+  font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim);
+  white-space: nowrap; position: relative;
 }
-.progress-dots i {
-  flex: 1;
-  height: 8px;
-  border-radius: 2px;
-  background: rgba(255,255,255,0.08);
-}
-.progress-dots i.done { background: var(--green); }
-.progress-dots i.now  { background: var(--accent); box-shadow: 0 0 6px rgba(76,201,240,0.5); }
+.ticker-track { display: inline-block; padding: 8px 0; animation: scroll 28s linear infinite; }
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item { margin: 0 16px; }
+.ticker-item .up { color: var(--green); }
+.ticker-item .down { color: var(--red); }
+.ticker-item .sym { color: var(--accent); font-weight: 700; }
 
-/* ---------- Карточка «Клиническая новость» ---------- */
+/* === Карточка новости === */
 .news-card {
-  border: 2px solid var(--yellow);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,209,102,0.09), rgba(255,209,102,0.02));
-  padding: 16px 20px 18px;
-  margin: 16px 0;
+  background: linear-gradient(135deg, var(--card), var(--card-2));
+  border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 16px 18px; margin-bottom: 14px;
 }
-.news-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--yellow);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  margin-bottom: 8px;
+.news-tag {
+  font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--accent); margin-bottom: 6px;
 }
-/* «живая» пульсирующая точка, как в прямой трансляции */
-.news-label .dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--yellow);
-  animation: pulse 1.6s infinite;
-  flex: none;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.news-title { font-size: 1.1rem; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+.news-text { font-size: 0.93rem; color: var(--text-dim); font-style: italic; }
 
-/* категория внешнего фактора (травма, питание, лекарства...) */
-.news-cat {
-  margin-left: auto;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--yellow);
-  border: 1px solid rgba(255,209,102,0.45);
-  border-radius: 4px;
-  padding: 1px 8px;
+/* === Подсказка-инструкция === */
+.action-hint {
+  text-align: center; font-family: var(--mono); font-size: 0.82rem;
+  color: var(--text-dim); margin: 10px 0; padding: 8px;
+  background: var(--bg-2); border-radius: 8px;
 }
-.news-text {
-  font-size: clamp(1.15rem, 3.6vw, 1.45rem);
-  font-weight: 600;
-  line-height: 1.4;
-}
+.action-hint b { color: var(--accent); }
 
-/* ---------- Подсказка-инструкция ---------- */
-.prompt {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  margin: 4px 2px 12px;
-  line-height: 1.5;
-}
+/* === Карточки активов === */
+.assets-grid { display: grid; gap: 12px; margin-bottom: 14px; }
 
-/* ---------- Сетка активов ---------- */
-.assets-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin: 14px 0 6px;
-}
 .asset-card {
-  position: relative;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 16px 14px;
-  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 12px; padding: 14px; transition: all .2s;
+  position: relative; overflow: hidden;
 }
-.asset-card:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-3px); }
+.asset-card.locked { opacity: 0.85; border-color: var(--text-dim); }
+.asset-card.revealed-up { border-color: var(--green); background: linear-gradient(135deg, var(--card), var(--green-bg)); }
+.asset-card.revealed-down { border-color: var(--red); background: linear-gradient(135deg, var(--card), var(--red-bg)); }
 
-/* тикер-код актива, как на бирже */
+.asset-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
 .asset-ticker {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 3px;
-  color: var(--accent);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
+  color: var(--accent); background: var(--bg-2); padding: 3px 8px;
+  border-radius: 4px; letter-spacing: 1px;
 }
-.asset-name {
-  font-size: 1.12rem;
-  font-weight: 700;
-  margin: 5px 0 12px;
-  line-height: 1.3;
+.asset-name { font-size: 0.98rem; font-weight: 600; flex: 1; margin-left: 10px; line-height: 1.3; }
+
+/* Кнопки Buy/Sell */
+.asset-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.trade-btn {
+  border: none; padding: 14px 8px; border-radius: 8px; font-size: 0.9rem;
+  font-weight: 700; cursor: pointer; font-family: var(--sans); transition: all .12s;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 46px;
+}
+.trade-btn.buy { background: var(--green); color: var(--bg); }
+.trade-btn.sell { background: var(--red); color: #fff; }
+.trade-btn:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+.trade-btn:active:not(:disabled) { transform: translateY(0); }
+.trade-btn:disabled { cursor: default; opacity: 0.5; }
+.trade-btn.selected-buy { background: var(--green); color: var(--bg); box-shadow: 0 0 0 3px rgba(0, 214, 143, 0.4); opacity: 1; }
+.trade-btn.selected-sell { background: var(--red); color: #fff; box-shadow: 0 0 0 3px rgba(255, 82, 82, 0.4); opacity: 1; }
+
+/* Статус позиции */
+.position-status {
+  font-family: var(--mono); font-size: 0.8rem; text-align: center;
+  padding: 8px; border-radius: 6px; margin-top: 8px; display: none;
+}
+.position-status.show { display: block; }
+.position-status.pending { background: var(--bg-2); color: var(--text-dim); }
+.position-status.win { background: var(--green-bg); color: var(--green); font-weight: 700; }
+.position-status.lose { background: var(--red-bg); color: var(--red); font-weight: 700; }
+
+/* Pop-индикатор ± */
+.pop {
+  position: absolute; top: 10px; right: 14px;
+  font-family: var(--mono); font-weight: 800; font-size: 1.1rem;
+  animation: popAnim 1.2s ease forwards; pointer-events: none;
+}
+@keyframes popAnim {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  20% { opacity: 1; transform: translateY(-8px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-30px) scale(1); }
+}
+.pop.up { color: var(--green); }
+.pop.down { color: var(--red); }
+
+/* Раскрытие результата */
+.asset-reveal {
+  display: none; margin-top: 10px; padding: 10px 12px;
+  background: var(--bg-2); border-radius: 8px; font-size: 0.86rem;
+  animation: slideIn .25s ease;
+}
+.asset-reveal.show { display: block; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+.reveal-dir { font-weight: 700; margin-bottom: 4px; }
+.reveal-dir.up { color: var(--green); }
+.reveal-dir.down { color: var(--red); }
+.reveal-reason { color: var(--text-dim); font-size: 0.82rem; line-height: 1.4; }
+.reveal-trap-tag {
+  display: inline-block; background: var(--red-bg); color: var(--red);
+  font-family: var(--mono); font-size: 0.7rem; padding: 2px 6px;
+  border-radius: 4px; margin-top: 6px; font-weight: 700;
 }
 
-/* плашка «ваш выбор» на выбранной карточке */
-.asset-card.chosen::before {
-  content: 'ваш выбор';
-  position: absolute;
-  top: -10px;
-  right: 12px;
-  font-size: 0.62rem;
-  letter-spacing: 1px;
-  color: var(--accent);
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  padding: 1px 8px;
+/* === Кнопки управления === */
+.action-bar { margin-top: 14px; }
+.btn {
+  width: 100%; border: none; padding: 16px; border-radius: 12px;
+  font-size: 1.05rem; font-weight: 800; cursor: pointer; font-family: var(--sans);
+  transition: transform .12s, filter .12s, opacity .12s;
 }
-.asset-card.chosen {
-  border-color: rgba(255,255,255,0.5);
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 10px 26px rgba(0,0,0,0.45);
-}
-.asset-card.locked .asset-buttons { opacity: 0.55; }
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--gold); color: var(--bg); }
+.btn.green { background: var(--green); color: var(--bg); }
+.btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
 
-/* кнопки «Купить» / «Продать» */
-.asset-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+/* === Итог раунда === */
+.round-summary {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; margin-top: 12px;
 }
-.btn-buy, .btn-sell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 9px 6px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: 700;
-  transition: background 0.2s, color 0.2s, transform 0.15s;
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.88rem;
 }
-.btn-buy {
-  background: rgba(46,204,113,0.12);
-  color: var(--green);
-  border: 1.5px solid var(--green);
+.summary-row:last-child { border-bottom: none; font-weight: 700; }
+.summary-row .sym { color: var(--accent); }
+.summary-row .delta-up { color: var(--green); }
+.summary-row .delta-down { color: var(--red); }
+.summary-total {
+  margin-top: 10px; padding: 10px; border-radius: 8px;
+  text-align: center; font-family: var(--mono); font-weight: 800; font-size: 1.1rem;
 }
-.btn-buy:hover:not(:disabled) {
-  background: var(--green);
-  color: #101020;
-  transform: translateY(-2px);
-}
-.btn-sell {
-  background: rgba(231,76,96,0.12);
-  color: var(--red);
-  border: 1.5px solid var(--red);
-}
-.btn-sell:hover:not(:disabled) {
-  background: var(--red);
-  color: #101020;
-  transform: translateY(-2px);
-}
-.btn-sub { font-size: 0.66rem; font-weight: 400; opacity: 0.95; letter-spacing: 0.4px; }
-.btn-buy:disabled, .btn-sell:disabled { opacity: 0.75; cursor: not-allowed; transform: none; }
+.summary-total.win { background: var(--green-bg); color: var(--green); }
+.summary-total.lose { background: var(--red-bg); color: var(--red); }
+.summary-total.draw { background: var(--bg-2); color: var(--text-dim); }
 
-/* ---------- Блок результата ---------- */
-.result {
-  display: none;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  padding: 16px 18px 18px;
-  margin-top: 10px;
+/* === Welcome === */
+.welcome-card {
+  background: linear-gradient(135deg, var(--card), var(--card-2));
+  border: 1px solid var(--accent); border-radius: 16px; padding: 28px 20px;
+  text-align: center; margin-bottom: 12px;
 }
-.result.show { display: block; animation: fadeUp 0.35s ease; }
-.result.win  { border-color: rgba(46,204,113,0.6);  background: linear-gradient(180deg, rgba(46,204,113,0.10), rgba(46,204,113,0.03)); }
-.result.lose { border-color: rgba(231,76,96,0.6); background: linear-gradient(180deg, rgba(231,76,96,0.10), rgba(231,76,96,0.03)); }
+.welcome-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; color: var(--accent); font-family: var(--mono); }
+.welcome-sub { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 16px; }
+.rules { text-align: left; background: var(--bg-2); border-radius: 10px; padding: 14px; margin: 12px 0; font-size: 0.88rem; }
+.rules li { margin: 6px 0; list-style: none; padding-left: 22px; position: relative; }
+.rules li::before { content: '▸'; position: absolute; left: 4px; color: var(--accent); }
+.rules strong { color: var(--gold); }
+.best-result { font-family: var(--mono); font-size: 0.85rem; color: var(--gold); margin-top: 12px; }
 
-.result-head { font-size: 1.05rem; line-height: 1.5; }
-.result-head .ok { color: var(--green); font-weight: 700; }
-.result-head .no { color: var(--red);   font-weight: 700; }
-.bonus-note { color: var(--yellow); font-size: 0.88rem; }
-
-/* «биржевое табло» — как на самом деле повели себя активы */
-.board { margin: 14px 0 12px; border-top: 1px dashed rgba(255,255,255,0.14); padding-top: 10px; }
-.board-title {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-  margin-bottom: 4px;
-}
-.board-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  padding: 7px 6px;
-  border-radius: 6px;
-  border-bottom: 1px dashed rgba(255,255,255,0.06);
-}
-.board-row.chosen { background: rgba(255,255,255,0.05); }
-.b-arrow { width: 20px; text-align: center; font-size: 0.9rem; }
-.b-arrow.up   { color: var(--green); }
-.b-arrow.down { color: var(--red); }
-.b-tick {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 2px;
-  color: var(--accent);
-}
-.b-name { font-weight: 700; font-size: 0.95rem; }
-.b-badge {
-  font-size: 0.62rem;
-  font-weight: 400;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  padding: 1px 6px;
-  margin-left: 6px;
-  vertical-align: 2px;
-}
-.b-why {
-  flex-basis: 100%;
-  padding-left: 30px;
-  color: var(--text-dim);
-  font-size: 0.83rem;
-  line-height: 1.45;
-}
-
-/* научное пояснение */
-.expl {
-  border-left: 3px solid var(--yellow);
-  background: rgba(255,209,102,0.07);
-  padding: 10px 14px;
-  border-radius: 0 8px 8px 0;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-.expl-label {
-  color: var(--yellow);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-bottom: 4px;
-}
-
-/* ---------- Кнопка «Следующий раунд» ---------- */
-.actions { text-align: center; margin-top: 18px; }
-.btn-next {
-  background: var(--accent);
-  color: #101020;
-  border: none;
-  border-radius: 10px;
-  padding: 13px 34px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
-  letter-spacing: 0.5px;
-  box-shadow: 0 6px 20px rgba(76,201,240,0.35);
-  transition: transform 0.15s, box-shadow 0.2s;
-}
-.btn-next:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(76,201,240,0.5); }
-
-/* ---------- Кнопка старта / рестарта ---------- */
-.btn-start {
-  display: block;
-  margin: 22px auto 0;
-  background: var(--accent);
-  color: #101020;
-  border: none;
-  border-radius: 10px;
-  padding: 14px 40px;
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-  letter-spacing: 0.5px;
-  box-shadow: 0 6px 20px rgba(76,201,240,0.35);
-  transition: transform 0.15s, box-shadow 0.2s;
-}
-.btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(76,201,240,0.5); }
-
-/* ---------- Итоговый экран ---------- */
+/* === Финал === */
 .final-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 30px 22px 34px;
-  max-width: 640px;
-  margin: 0 auto;
-  text-align: center;
+  background: linear-gradient(135deg, var(--card), var(--card-2));
+  border: 1px solid var(--gold); border-radius: 16px; padding: 28px 20px;
+  text-align: center; margin-bottom: 12px;
 }
-.final-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  color: var(--text-dim);
+.final-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+.final-verdict {
+  font-size: 1.25rem; font-weight: 700; color: var(--gold);
+  margin: 8px 0; font-family: var(--mono);
 }
-.final-capital {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: clamp(2.6rem, 10vw, 3.6rem);
-  font-weight: 700;
-  margin: 8px 0 2px;
+.final-cap {
+  font-size: 2.6rem; font-weight: 800; color: var(--gold);
+  font-family: var(--mono); margin: 10px 0;
 }
-.final-capital.pos { color: var(--green); }
-.final-capital.neg { color: var(--red); }
-.final-capital.zero { color: var(--yellow); }
-.final-sub { color: var(--text-dim); font-size: 0.95rem; }
-.verdict {
-  margin: 14px auto 6px;
-  max-width: 480px;
-  font-size: 1rem;
-  line-height: 1.5;
-  font-weight: 600;
+.final-cap small { font-size: 1rem; color: var(--text-dim); }
+.final-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 14px 0; font-family: var(--mono); font-size: 0.85rem;
 }
-.verdict.v-gold   { color: var(--yellow); }
-.verdict.v-green  { color: var(--green); }
-.verdict.v-yellow { color: var(--yellow); }
-.verdict.v-red    { color: var(--red); }
+.final-stat {
+  background: var(--bg-2); padding: 10px 6px; border-radius: 8px; text-align: center;
+}
+.final-stat .val { font-size: 1.3rem; font-weight: 800; display: block; }
+.final-stat.green .val { color: var(--green); }
+.final-stat.red .val { color: var(--red); }
+.final-stat.gold .val { color: var(--gold); }
+.final-stat .lbl { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; }
 
-/* журнал сделок */
-.history { margin: 16px 0 4px; text-align: left; }
-.h-title {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-  margin-bottom: 6px;
+/* Журнал сделок */
+.journal-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
 }
-.h-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 9px 12px;
-  border-bottom: 1px dashed rgba(255,255,255,0.08);
-  font-size: 0.9rem;
+.journal-title {
+  font-family: var(--mono); font-size: 0.82rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; font-weight: 700;
 }
-.h-round {
-  font-family: 'Consolas', 'Courier New', monospace;
-  color: var(--text-dim);
-  font-size: 0.78rem;
-  min-width: 78px;
+.journal-row {
+  display: grid; grid-template-columns: 28px 1fr 60px 70px; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.8rem; align-items: center;
 }
-.h-name { font-weight: 700; }
-.h-bet  { color: var(--text-dim); }
-.h-res.ok { color: var(--green); font-weight: 700; }
-.h-res.no { color: var(--red);   font-weight: 700; }
-.h-bonus {
-  font-size: 0.7rem;
-  color: var(--yellow);
-  border: 1px solid rgba(255,209,102,0.45);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.h-delta { margin-left: auto; font-weight: 700; }
+.journal-row:last-child { border-bottom: none; }
+.jr-round { color: var(--text-dim); }
+.jr-ticker { color: var(--accent); font-weight: 700; margin-right: 6px; }
+.jr-pred { text-align: center; font-weight: 700; }
+.jr-pred.up { color: var(--green); }
+.jr-pred.down { color: var(--red); }
+.jr-delta { text-align: right; font-weight: 700; }
+.jr-delta.up { color: var(--green); }
+.jr-delta.down { color: var(--red); }
 
-/* ---------- Адаптивность под мобильные ---------- */
-@media (max-width: 640px) {
-  .screen { padding: 18px 10px 40px; }
-  .assets-grid { grid-template-columns: 1fr; }      /* карточки в столбик */
-  .capital-panel { flex-basis: 100%; }
-  .round-badge, .streak-chip { flex: 1; text-align: center; }
-  .b-why { padding-left: 0; }
-  .h-delta { margin-left: 0; flex-basis: 100%; text-align: right; }
-  .news-card { padding: 14px 16px 16px; }
-  .intro-card, .final-card { padding: 20px 16px 24px; }
+/* === Адаптив === */
+@media (max-width: 480px) {
+  .asset-name { font-size: 0.88rem; }
+  .trade-btn { padding: 14px 6px; font-size: 0.86rem; }
+  .capital-value { font-size: 1.3rem; }
+  .news-title { font-size: 1rem; }
+  .welcome-title { font-size: 1.4rem; }
+  .final-cap { font-size: 2rem; }
+  .journal-row { grid-template-columns: 24px 1fr 50px 60px; font-size: 0.72rem; }
+  .r-pip { width: 11px; height: 11px; }
+  .top-row { font-size: 0.85rem; }
 }
 </style>
 </head>
 <body>
-
-<!-- Заголовок «терминала» -->
-<header class="app-header">
-  <div class="app-title">БИРЖА ПОНЯТИЙ<span class="cursor">▌</span></div>
-  <div class="app-sub">Опорно-двигательный аппарат · анатомия и физиология животных · 10 раундов</div>
-</header>
-
-<!-- Декоративная бегущая строка с терминами (подсказок не содержит) -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ ВИТАМИН D ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆ ОСТЕОБЛАСТЫ ◆ ОСТЕОКЛАСТЫ ◆ ЗОНА РОСТА ◆ ЭПИФИЗ ◆ СИНОВИАЛЬНАЯ ЖИДКОСТЬ ◆</span>
-    <span>ОСТЕОЛОГИЯ ◆ АРТРОЛОГИЯ ◆ МИОЛОГИЯ ◆ БЕДРЕННАЯ КОСТЬ ◆ ГОЛЕНЬ ◆ НАДКОЛЕННИК ◆ МЕНИСКИ ◆ КРЕСТООБРАЗНЫЕ СВЯЗКИ ◆ ФАСЦИИ ◆ СУХОЖИЛИЯ ◆ ГИАЛИНОВЫЙ ХРЯЩ ◆ СУСТАВНАЯ СУМКА ◆ СЕДАЛИЩНЫЙ НЕРВ ◆ ПОЗВОНОК ◆ ТАЗ ◆ МЫШЕЧНОЕ ВОЛОКНО ◆ МИОФИБРИЛЛЫ ◆ КАЛЬЦИЙ ◆ ВИТАМИН D ◆ КОЛЛАГЕН ◆ ЭЛАСТИН ◆ ОСТЕОБЛАСТЫ ◆ ОСТЕОКЛАСТЫ ◆ ЗОНА РОСТА ◆ ЭПИФИЗ ◆ СИНОВИАЛЬНАЯ ЖИДКОСТЬ ◆</span>
-  </div>
-</div>
-
-<!-- ===== ЭКРАН: ПРАВИЛА ИГРЫ ===== -->
-<section class="screen active" id="screen-intro">
-  <div class="intro-card">
-    <h2>Правила биржи</h2>
-    <ul class="rules">
-      <li>Стартовый капитал — <b class="mono">1000</b> баллов.</li>
-      <li>Всего <b>10 раундов</b>, каждый — клиническая новость из ветеринарной практики (травмы, нагрузки, рост, питание, лекарства, реабилитация).</li>
-      <li>На бирже торгуются «активы» — анатомические структуры и патологии опорно-двигательного аппарата.</li>
-      <li>Выберите один актив и нажмите <b class="t-green">Купить ▲</b> (ожидаете рост) или <b class="t-red">Продать ▼</b> (ожидаете падение) его «котировки».</li>
-      <li>Верный прогноз: <b class="t-green">+100</b> баллов. Ошибка: <b class="t-red">−50</b> баллов.</li>
-      <li>Три верных прогноза подряд — <b class="t-yellow">бонус серии +50</b> баллов. Ошибка сбрасывает серию.</li>
-      <li>После сделки вы увидите биржевое табло и научное объяснение.</li>
-      <li>Один и тот же актив в разных ситуациях может двигаться в разные стороны: умеренная нагрузка укрепляет связки, а перегрузка — разрушает.</li>
-    </ul>
-      <button class="btn-start" id="btn-start">Начать торги</button>
-
-    <div style="margin-top:24px;padding-top:16px;border-top:1px dashed rgba(255,255,255,0.12);text-align:center;font-size:0.78rem;color:var(--text-dim);line-height:1.7;">
-      <div><span style="color:var(--accent);font-weight:700;">Автор идеи:</span> студентка ВАЭК Анастасия Рыбникова</div>
-      <div><span style="color:var(--accent);font-weight:700;">Автор проекта и вайбкодинг:</span> Тераевич Алла Сергеевна</div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== ЭКРАН: ИГРА ===== -->
-<section class="screen" id="screen-game">
-
-  <!-- Панель капитала + номер раунда + серия + прогресс -->
-  <div class="topbar">
-    <div class="capital-panel">
-      <span class="capital-label">Капитал</span>
-      <span class="capital-value mono" id="capital-value">1000</span>
-      <span class="capital-delta mono" id="capital-delta"></span>
-      <span class="capital-rank" id="capital-rank">Трейдер</span>
-      <span class="bonus-pop" id="bonus-pop">серия +50</span>
-    </div>
-    <div class="round-badge" id="round-badge">Раунд 1 из 10</div>
-    <div class="streak-chip" id="streak-chip">Серия: 0</div>
-    <div class="progress-dots" id="progress-dots">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-    </div>
-  </div>
-
-  <!-- Клиническая новость -->
-  <div class="news-card">
-    <div class="news-label">
-      <span class="dot"></span>Клиническая новость
-      <span class="news-cat" id="news-cat"></span>
-    </div>
-    <div class="news-text" id="news-text"></div>
-  </div>
-
-  <p class="prompt">Какие активы подорожают, а какие подешевеют в этой ситуации? Выберите одну карточку и нажмите «Купить» (рост) или «Продать» (падение).</p>
-
-  <!-- Сетка активов (заполняется из JS) -->
-  <div class="assets-grid" id="assets-grid"></div>
-
-  <!-- Блок результата (появляется после сделки) -->
-  <div class="result" id="result-block">
-    <div class="result-head" id="result-head"></div>
-    <div class="board">
-      <div class="board-title">Биржевое табло — как на самом деле повели себя активы</div>
-      <div id="board-rows"></div>
-    </div>
-    <div class="expl">
-      <div class="expl-label">Почему так происходит</div>
-      <div id="expl-text"></div>
-    </div>
-  </div>
-
-  <div class="actions">
-    <button class="btn-next" id="btn-next" style="display:none;">Следующий раунд →</button>
-  </div>
-</section>
-
-<!-- ===== ЭКРАН: ИТОГИ ===== -->
-<section class="screen" id="screen-final">
-  <div class="final-card">
-    <div class="final-label">Торговая сессия закрыта</div>
-    <div class="final-capital" id="final-capital"></div>
-    <div class="final-sub" id="final-sub"></div>
-    <div class="verdict" id="verdict"></div>
-    <div class="history">
-      <div class="h-title">Журнал сделок</div>
-      <div id="history-rows"></div>
-    </div>
-    <button class="btn-start" id="btn-restart">Играть заново</button>
-  </div>
-</section>
+<div id="app"></div>
 
 <script>
-/* =================================================================
-   ИГРОВАЯ ЛОГИКА «БИРЖА ПОНЯТИЙ» — 10 раундов
-   Vanilla JS, без внешних библиотек.
+/* ============================================================
+   ДАННЫЕ ИГРЫ — 10 клинических раундов по ОДА.
+   Каждый раунд: клиническая новость + 4 актива.
+   Каждый актив: тикер, название, направление (up/down), причина.
+   Минимум 1 актив в раунде — ЛОВУШКА (парадоксальное направление).
+   Все факты — из научной базы по физиологии и патологии ОДА.
+   ============================================================ */
 
-   Механика:
-   — 10 раундов, в каждом 4 актива (2 растут, 2 падают; раунд 3 — 3+1);
-   — сделка = выбор актива + направление (Купить/Продать);
-   — верный прогноз +100, ошибка −50;
-   — каждые 3 верных прогноза подряд — бонус серии +50;
-   — итоговый вердикт по числу верных прогнозов (0–10).
-   ================================================================= */
-
-/* ---------- ДАННЫЕ РАУНДОВ ----------
-   cat      — категория внешнего фактора (бейдж на карточке новости);
-   news     — клиническая новость;
-   assets   — торгуемые активы;
-   dir      — 'up' (дорожает) или 'down' (дешевеет);
-   reason   — короткое пояснение для биржевого табло;
-   explanation — научное объяснение (1–2 предложения).
-
-   Обратите внимание: часть активов повторяется в разных раундах
-   с ПРОТИВОПОЛОЖНЫМ направлением — это учит дозировке фактора
-   (умеренная нагрузка укрепляет, перегрузка разрушает).        */
 const ROUNDS = [
+  /* === Раунд 1: Прыжок с высоты === */
   {
-    cat: "травма",
-    news: "Собака неудачно спрыгнула с высоты.",
-    explanation: "При прыжке с высоты осевая нагрузка на суставы резко возрастает: повреждаются мениски и хрящ, растягиваются связки. Боль, в свою очередь, рефлекторно снижает мышечную силу и ограничивает подвижность сустава.",
+    news: 'Собака неудачно спрыгнула с дивана.',
+    detail: 'Осевая нагрузка на задние конечности, внезапная компрессия суставов.',
     assets: [
-      { ticker: "KNEE", name: "Коленный сустав",     dir: "up",   reason: "осевая нагрузка на сустав возрастает — страдают мениски и хрящ" },
-      { ticker: "LIGA", name: "Связки",              dir: "up",   reason: "риск растяжения и разрыва крестообразных связок" },
-      { ticker: "MUSC", name: "Мышечная сила",       dir: "down", reason: "боль рефлекторно тормозит работу мышц" },
-      { ticker: "AMPL", name: "Подвижность сустава", dir: "down", reason: "защитный спазм и болевой синдром ограничивают движения" }
+      { ticker: 'KNEE', name: 'Коленный сустав — риск травмы', dir: 'up', reason: 'Осевая компрессия → риск повреждения мениска и крестообразных связок.' },
+      { ticker: 'LIGA', name: 'Связки — риск растяжения', dir: 'up', reason: 'Внезапная нагрузка превышает эластичность связочного аппарата.' },
+      { ticker: 'MUSC', name: 'Мышечная сила', dir: 'down', reason: 'Боль рефлекторно тормозит сокращение мышц (защитный спазм).', trap: true },
+      { ticker: 'AMPL', name: 'Подвижность сустава', dir: 'down', reason: 'Защитный спазм и отёк ограничивают объём движений.' }
     ]
   },
+
+  /* === Раунд 2: Строгий постельный режим === */
   {
-    cat: "обездвиживание",
-    news: "Пожилому животному назначен строгий постельный режим.",
-    explanation: "Без движения мышцы теряют массу (атрофия), а суставы могут «застывать» из-за отсутствия нагрузки — развивается контрактура. Костная ткань без механического стимула теряет кальций, а мышечный тонус ослабевает.",
+    news: 'Пациент на строгом постельном режиме 3 недели.',
+    detail: 'Полное отсутствие осевой нагрузки на скелет и мышцы.',
     assets: [
-      { ticker: "ATRO", name: "Атрофия мышц",                dir: "up",   reason: "без нагрузки мышечные белки распадаются — объём мышц падает" },
-      { ticker: "CNTR", name: "Контрактура суставов",        dir: "up",   reason: "обездвиживание ведёт к фиброзу и тугоподвижности сустава" },
-      { ticker: "TONE", name: "Мышечный тонус",              dir: "down", reason: "к неработающей мышце поступает меньше нервных импульсов" },
-      { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "без механической нагрузки кость теряет кальций (закон Вольфа)" }
+      { ticker: 'BMD', name: 'Минеральная плотность кости', dir: 'down', reason: 'Закон Вольфа: нет механической нагрузки → остеокласты резорбируют кость.', trap: true },
+      { ticker: 'MASS', name: 'Мышечная масса', dir: 'down', reason: 'Без сокращений наступает атрофия (до 1–1.5% в день).' },
+      { ticker: 'THROM', name: 'Риск тромбоза', dir: 'up', reason: 'Стаз крови в венах конечностей → риск венозных тромбов.' },
+      { ticker: 'MOB', name: 'Подвижность суставов', dir: 'down', reason: 'Без движения развиваются контрактуры и укорочение связок.' }
     ]
   },
+
+  /* === Раунд 3: Аджилити === */
   {
-    cat: "физическая активность",
-    news: "Собака участвует в соревнованиях по аджилити.",
-    explanation: "Регулярные физические нагрузки укрепляют опорно-двигательный аппарат, повышают эластичность связок, улучшают координацию движений и тренированность мышц. Риск гиподинамии, наоборот, снижается.",
+    news: 'Спортивная собака регулярно тренируется на снарядах.',
+    detail: 'Координированная нагрузка, прогрессирующая адаптация.',
     assets: [
-      { ticker: "ELST", name: "Эластичность связок",  dir: "up",   reason: "регулярное растягивание и нагрузка укрепляют связки" },
-      { ticker: "COOR", name: "Координация движений", dir: "up",   reason: "тренировки совершенствуют нервно-мышечные связи" },
-      { ticker: "FITT", name: "Тренированность мышц", dir: "up",   reason: "упражнения увеличивают массу и силу мышц" },
-      { ticker: "HYPO", name: "Риск гиподинамии",     dir: "down", reason: "активные тренировки исключают гиподинамию" }
+      { ticker: 'COORD', name: 'Координация движений', dir: 'up', reason: 'Тренировка проприоцепции и нейромышечной связи.' },
+      { ticker: 'HYPO', name: 'Риск гиподинамии', dir: 'down', reason: 'Инвертированный актив: при нагрузке риск гиподинамии падает.', trap: true },
+      { ticker: 'END', name: 'Мышечная выносливость', dir: 'up', reason: 'Рост митохондрий и капиллярной сети в мышцах.' },
+      { ticker: 'INJ', name: 'Риск травмы суставов', dir: 'up', reason: 'Спортивная нагрузка повышает риск микротравм.' }
     ]
   },
+
+  /* === Раунд 4: Ювенильная дисплазия ТБС === */
   {
-    cat: "рост",
-    news: "Щенок крупной породы растёт слишком быстро (избыточное кормление).",
-    explanation: "При избыточном кормлении скелет растёт быстрее, чем успевают крепнуть мышцы и связки. Незрелый хрящ перегружается и созревает с дефектами — риски дисплазии и остеохондроза возрастают.",
+    news: 'Щенок крупной породы, 6 мес. Разболтанность в тазобедренных суставах, «кроличий прыжок».',
+    detail: 'Дисплазия ТБС — неполное прилегание головки бедра к вертлужной впадине.',
     assets: [
-      { ticker: "DISP", name: "Риск дисплазии суставов", dir: "up",   reason: "избыточная масса перегружает незрелый сустав" },
-      { ticker: "OCDR", name: "Риск остеохондроза",      dir: "up",   reason: "слишком быстрый рост нарушает созревание хряща" },
-      { ticker: "STAB", name: "Стабильность суставов",   dir: "down", reason: "связочный аппарат отстаёт от роста костной массы" },
-      { ticker: "CHRD", name: "Качество хряща",          dir: "down", reason: "незрелый хрящ созревает с дефектами" }
+      { ticker: 'LAX', name: 'Разболтанность сустава', dir: 'up', reason: 'Капсула перерастягивается, микронестабильность нарастает.' },
+      { ticker: 'DEG', name: 'Дегенерация хряща', dir: 'up', reason: 'Патологическая подвижность травмирует суставной хрящ.' },
+      { ticker: 'MUSC', name: 'Мышечная масса бедра', dir: 'down', reason: 'Щенок щадит лапу → атрофия мышц бедра (несмотря на рост).', trap: true },
+      { ticker: 'PAIN', name: 'Боль в суставе', dir: 'up', reason: 'Воспаление и микротравмы капсулы сустава.' }
     ]
   },
+
+  /* === Раунд 5: Залеченный перелом === */
   {
-    cat: "питание",
-    news: "В рационе животного не хватает кальция и витамина D.",
-    explanation: "Кальций и витамин D необходимы для минерализации костей. При их дефиците костный матрикс остаётся мягким: развивается остеомаляция (у молодняка — рахит), кости деформируются и ломаются легче.",
+    news: 'Кошка, 8 недель после перелома бедра. Рентген: костная мозоль, консолидация.',
+    detail: 'Ремоделирование костной ткани в зоне перелома.',
     assets: [
-      { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "костный матрикс не накапливает кальций" },
-      { ticker: "BSTR", name: "Прочность костей",            dir: "down", reason: "мягкие кости хуже переносят нагрузку" },
-      { ticker: "DEFR", name: "Риск деформаций",             dir: "up",   reason: "рахит: кости конечностей гнутся под нагрузкой" },
-      { ticker: "FRCT", name: "Риск переломов",              dir: "up",   reason: "хрупкость неминерализованной кости растёт" }
+      { ticker: 'CAL', name: 'Костная мозоль', dir: 'up', reason: 'Активная продукция костного матрикса в зоне перелома.' },
+      { ticker: 'STIF', name: 'Прочность кости в зоне перелома', dir: 'up', reason: 'Ремоделирование уплотняет кость — зона перелома становится прочнее.', trap: true },
+      { ticker: 'ROM', name: 'Подвижность сустава', dir: 'down', reason: 'Иммобилизация за время лечения → контрактура.' },
+      { ticker: 'SYM', name: 'Симметрия конечностей', dir: 'down', reason: 'Атрофия мышц за период иммобилизации.' }
     ]
   },
+
+  /* === Раунд 6: Эклампсия (лактационная гипокальциемия) === */
   {
-    cat: "медикаменты",
-    news: "Животное длительно получает кортикостероиды (преднизолон).",
-    explanation: "Кортикостероиды подавляют остеобласты — «строителей» кости — и ускоряют распад белка в мышцах. Длительная терапия ведёт к остеопорозу и мышечной атрофии.",
+    news: 'Кормящая сука, 3 нед. после родов. Тремор, беспокойство, повышение температуры.',
+    detail: 'Эклампсия — потеря кальция с молоком превышает поступление.',
     assets: [
-      { ticker: "OSTE", name: "Риск остеопороза",     dir: "up",   reason: "стероиды подавляют остеобласты, резорбция кости растёт" },
-      { ticker: "ATRF", name: "Атрофия мышц",         dir: "up",   reason: "стероидная миопатия: распад белка в мышцах" },
-      { ticker: "BMDC", name: "Минеральная плотность кости", dir: "down", reason: "костная ткань теряет минералы под действием стероидов" },
-      { ticker: "MUSC", name: "Мышечная сила",        dir: "down", reason: "мышечная масса и функция снижаются" }
+      { ticker: 'Ca', name: 'Уровень кальция в крови', dir: 'down', reason: 'Лактация вымывает Ca быстрее, чем он поступает с кормом.', trap: true },
+      { ticker: 'NEU', name: 'Нервно-мышечная возбудимость', dir: 'up', reason: 'Гипокальциемия снимает торможение нейромышечной передачи → тетания.' },
+      { ticker: 'MILK', name: 'Молочная продуктивность', dir: 'up', reason: 'Лактация пока сохранена на исходном уровне (до лечения).' },
+      { ticker: 'BMD', name: 'Минеральная плотность кости', dir: 'down', reason: 'Кальций мобилизуется из скелета в кровь.' }
     ]
   },
+
+  /* === Раунд 7: Ожирение === */
   {
-    cat: "перетренированность",
-    news: "Беговая борзая тренируется дважды в день без дней отдыха.",
-    explanation: "При избыточных тренировках микротравмы накапливаются в костях и сухожилиях быстрее, чем организм успевает их восстанавливать. Резервы восстановления истощаются — развиваются стресс-переломы, тендиниты и перерастяжение связок.",
+    news: 'Кастрированный пудель, +40% массы тела. Малоподвижен, одышка при нагрузке.',
+    detail: 'Хронический избыток энергии, метаболические изменения.',
     assets: [
-      { ticker: "STRS", name: "Риск стресс-переломов",  dir: "up",   reason: "повторяющиеся микротравмы кости без восстановления" },
-      { ticker: "TNDT", name: "Риск тендинита",         dir: "up",   reason: "сухожилия воспаляются от хронической перегрузки" },
-      { ticker: "RGEN", name: "Восстановимость тканей", dir: "down", reason: "регенеративные резервы организма истощаются" },
-      { ticker: "ELST", name: "Эластичность связок",    dir: "down", reason: "микроразрывы и фиброз от перегрузки — сравните с раундом 3" }
+      { ticker: 'LOAD', name: 'Нагрузка на суставы', dir: 'up', reason: 'Лишний вес многократно повышает компрессию суставов.' },
+      { ticker: 'INS', name: 'Чувствительность к инсулину', dir: 'down', reason: 'Избыток жировой ткани → резистентность к инсулину (метаболический синдром).', trap: true },
+      { ticker: 'STAM', name: 'Физическая выносливость', dir: 'down', reason: 'Одышка и нагрузка на сердце снижают толерантность к нагрузке.' },
+      { ticker: 'AMB', name: 'Спонтанная активность', dir: 'down', reason: 'Гиподинамия из-за усталости и боли в суставах.' }
     ]
   },
+
+  /* === Раунд 8: Интенсивный тренинг борзых === */
   {
-    cat: "хроническая патология",
-    news: "Наступила холодная сырая погода, у собаки хронический артроз коленных суставов.",
-    explanation: "Холод вызывает спазм сосудов и ухудшает кровоснабжение и обмен веществ в поражённом артрозом суставе. Боль и скованность нарастают, объём движений и активность животного снижаются.",
+    news: 'Грейхаунд в предсезонный период: ежедневные забеги, усиленное кормление.',
+    detail: 'Адаптация к нагрузке на пределе физиологических возможностей.',
     assets: [
-      { ticker: "PAIN", name: "Боль в суставе",          dir: "up",   reason: "спазм сосудов и нарушение обмена усиливают боль" },
-      { ticker: "STIF", name: "Скованность сустава",     dir: "up",   reason: "после отдыха сустав «расхаживается» дольше" },
-      { ticker: "AMPL", name: "Подвижность сустава",     dir: "down", reason: "боль ограничивает активные движения" },
-      { ticker: "ACTV", name: "Физическая активность",   dir: "down", reason: "из-за боли животное меньше двигается" }
+      { ticker: 'VO2', name: 'МПК (макс. потребление O₂)', dir: 'up', reason: 'Рост эритроцитарной массы и капилляризации мышц.' },
+      { ticker: 'HGB', name: 'Мышечный гемоглобин', dir: 'up', reason: 'Адаптация к кислородному запросу: миоглобин растёт.' },
+      { ticker: 'LAC', name: 'Толерантность к лактату', dir: 'up', reason: 'Буферная ёмкость мышц и ферменты утилизации лактата.' },
+      { ticker: 'STR', name: 'Риск стресс-переломов', dir: 'up', reason: 'Перетренированность: микроповреждения кости не успевают ремоделироваться.', trap: true }
     ]
   },
+
+  /* === Раунд 9: Артроз у пожилой собаки === */
   {
-    cat: "лишний вес",
-    news: "Собака набрала лишний вес: +30% от нормы.",
-    explanation: "Каждый лишний килограмм многократно увеличивает нагрузку на суставы, а связочный аппарат работает на пределе. Выносливость и активность падают — формируется порочный круг «лишний вес — малоподвижность».",
+    news: 'Овчарка 12 лет. Утренняя скованность, хруст в суставах, болезненность при вставании.',
+    detail: 'Остеоартроз — хроническая дегенерация суставного хряща.',
     assets: [
-      { ticker: "LOAD", name: "Нагрузка на суставы",      dir: "up",   reason: "лишняя масса давит на суставы при каждом движении" },
-      { ticker: "CRCL", name: "Риск разрыва связок",      dir: "up",   reason: "крестообразные связки работают на пределе прочности" },
-      { ticker: "ENDR", name: "Мышечная выносливость",    dir: "down", reason: "детренированность: мышцы утомляются быстрее" },
-      { ticker: "ACTV", name: "Физическая активность",    dir: "down", reason: "двигаться труднее — собака больше лежит" }
+      { ticker: 'CART', name: 'Дегенерация хряща', dir: 'up', reason: 'Прогрессирующее разрушение матрикса хряща.' },
+      { ticker: 'PAIN', name: 'Боль после нагрузки', dir: 'up', reason: 'Механическое раздражение обнажённой субхондральной кости.' },
+      { ticker: 'MOB', name: 'Подвижность сустава', dir: 'down', reason: 'Остеофиты и утолщение капсулы ограничивают движения.' },
+      { ticker: 'MUSC', name: 'Мышечная масса бедра', dir: 'down', reason: 'Щажение больной конечности → атрофия (недооценивается владельцами).', trap: true }
     ]
   },
+
+  /* === Раунд 10: Травма спинного мозга === */
   {
-    cat: "реабилитация",
-    news: "Восстанавливающейся после травмы собаке назначен курс массажа и лечебной физкультуры.",
-    explanation: "Массаж и лечебная физкультура улучшают приток крови и отток лимфы, снимают мышечный спазм и предупреждают развитие контрактур. Питание тканей улучшается — регенерация идёт быстрее.",
+    news: 'Такса, прыжок с дивана → внезапный парез задних лап. Отёк спинного мозга.',
+    detail: 'Вторичное повреждение спинного мозга после компрессии.',
     assets: [
-      { ticker: "BLOOD", name: "Кровоснабжение тканей",  dir: "up",   reason: "приток крови и отток лимфы к мышцам улучшается" },
-      { ticker: "REGE",  name: "Скорость регенерации",   dir: "up",   reason: "лучшее питание тканей ускоряет восстановление" },
-      { ticker: "RCNT",  name: "Риск контрактуры",       dir: "down", reason: "массаж и ЛФК предотвращают фиброз сустава" },
-      { ticker: "SPSM",  name: "Мышечный спазм",         dir: "down", reason: "массаж расслабляет напряжённые мышцы" }
+      { ticker: 'EDE', name: 'Отёк спинного мозга', dir: 'up', reason: 'Ишемия и выброс медиаторов воспаления.' },
+      { ticker: 'MOTOR', name: 'Двигательная функция задних лап', dir: 'down', reason: 'Нарушение проведения по двигательным путям.' },
+      { ticker: 'SENS', name: 'Чувствительность задних лап', dir: 'down', reason: 'Блокада проведения по восходящим трактам.' },
+      { ticker: 'SPAS', name: 'Спинальные рефлексы (через 3–5 дней)', dir: 'up', reason: 'После спинального шока — гиперрефлексия (выход из-под тормозящего контроля мозга).', trap: true }
     ]
   }
 ];
 
-const START_CAPITAL = 1000;  // стартовый капитал
-const PROFIT = 100;          // награда за верный прогноз
-const LOSS   = -50;          // штраф за ошибку
-const STREAK_BONUS = 50;     // бонус за каждые 3 верных прогноза подряд
+/* === Игровые константы === */
+const START_CAPITAL = 1000;
+const PROFIT = 25;   /* за верный прогноз */
+const LOSS = -15;    /* за неверный прогноз */
+const TOTAL_ROUNDS = 10;
+const STORAGE_KEY = 'birza_ponyatii_v2';
+const BEST_KEY = 'birza_ponyatii_best_v2';
 
-/* ---------- СОСТОЯНИЕ ИГРЫ ---------- */
-let capital = START_CAPITAL;  // текущий капитал
-let roundIndex = 0;           // индекс текущего раунда
-let answered = false;         // сделана ли ставка в текущем раунде
-let streak = 0;               // текущая серия верных прогнозов
-let maxStreak = 0;            // лучшая серия за игру
-let history = [];             // журнал сделок
-let currentAssets = [];       // активы текущего раунда (в перемешанном порядке)
+/* Вердикты по итоговому капиталу */
+const VERDICTS = [
+  { min: 1800, name: 'Гуру рынка', emoji: '🏆' },
+  { min: 1400, name: 'Бычий трейдер', emoji: '🐂' },
+  { min: 1000, name: 'Умеренный игрок', emoji: '📊' },
+  { min: 600,  name: 'Медвежий трейдер', emoji: '🐻' },
+  { min: 0,    name: 'Маржин-колл', emoji: '💸' }
+];
+function getVerdict(cap) { return VERDICTS.find(v => cap >= v.min) || VERDICTS[VERDICTS.length-1]; }
 
-/* ---------- ССЫЛКИ НА DOM ---------- */
-const $ = (id) => document.getElementById(id);
+/* === Состояние === */
+let state = null;
 
-/* ---------- УТИЛИТЫ ---------- */
-// Перемешивание массива (алгоритм Фишера–Йетса) — для порядка карточек
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+function defaultState() {
+  return {
+    screen: 'welcome',          /* welcome | round | final */
+    capital: START_CAPITAL,
+    currentRound: 0,
+    predictions: [null, null, null, null],  /* выбор по каждому активу: 'up'/'down'/null */
+    revealed: false,            /* открыты ли котировки */
+    roundPnl: 0,                /* P&L текущего раунда */
+    journal: [],                /* [{round, ticker, name, pred, actual, delta}] */
+    wins: 0, losses: 0
+  };
 }
 
-// Переключение активного экрана
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  $(id).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+/* --- Сохранение / загрузка --- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    state = Object.assign(defaultState(), JSON.parse(raw));
+    return true;
+  } catch(e) { return false; }
+}
+function getBest() {
+  try { const r = localStorage.getItem(BEST_KEY); return r ? JSON.parse(r) : null; } catch(e) { return null; }
+}
+function saveBest(cap, verdictName) {
+  try {
+    const prev = getBest();
+    if (!prev || cap > prev.cap) localStorage.setItem(BEST_KEY, JSON.stringify({ cap, verdictName }));
+  } catch(e) {}
 }
 
-// Ранг трейдера — растёт вместе с капиталом
-function traderRank(cap) {
-  if (cap >= 1750) return 'Легенда биржи';
-  if (cap >= 1450) return 'Акула рынка';
-  if (cap >= 1150) return 'Бык';
-  if (cap >= 800)  return 'Трейдер';
-  return 'Новичок';
+/* ============================================================
+   РЕНДЕР ЭКРАНОВ
+   ============================================================ */
+
+function render() {
+  save();
+  const app = document.getElementById('app');
+  let html = '';
+  if (state.screen === 'welcome') html = renderWelcome();
+  else if (state.screen === 'round') html = renderRound();
+  else if (state.screen === 'final') html = renderFinal();
+  app.innerHTML = html;
 }
 
-// Обновление индикатора серии («Серия: 3 подряд»)
-function updateStreakChip() {
-  const c = $('streak-chip');
-  if (streak >= 2) {
-    c.style.display = 'inline-block';
-    c.textContent = 'Серия: ' + streak + ' подряд';
-    c.classList.toggle('hot', streak >= 3);
-  } else {
-    c.style.display = 'none';
-  }
+/* --- Welcome --- */
+function renderWelcome() {
+  const best = getBest();
+  return `<div class="screen">
+    <div class="welcome-card">
+      <div class="welcome-title">📈 Биржа понятий</div>
+      <div class="welcome-sub">Торговый терминал по опорно-двигательному аппарату<br>10 раундов клинических новостей</div>
+      <div class="rules">
+        <strong>Правила торговли:</strong>
+        <ul>
+          <li>Стартовый капитал: <strong>${START_CAPITAL}</strong> единиц</li>
+          <li>В каждом раунде — <strong>4 актива</strong>. Сделайте ставку на КАЖДЫЙ: «Купить ▲» или «Продать ▼»</li>
+          <li>Верный прогноз: <strong style="color:var(--green)">+${PROFIT}</strong>. Неверный: <strong style="color:var(--red)">${LOSS}</strong></li>
+          <li>За раунд: от <strong>${4*LOSS}</strong> до <strong>+${4*PROFIT}</strong>. За игру: 10 раундов = 40 прогнозов</li>
+          <li>В каждом раунде есть <strong style="color:var(--red)">ловушка</strong> — актив с парадоксальным направлением</li>
+          <li>Вердикты: Гуру рынка (≥1800) → Бычий трейдер → Умеренный игрок → Медвежий трейдер → Маржин-колл (&lt;600)</li>
+        </ul>
+      </div>
+     <button class="btn primary" onclick="startGame()">Открыть торги</button>
+      ${best ? `<div class="best-result">Лучший результат: ${best.cap} — ${best.verdictName}</div>` : ''}
+    </div>
+ <div style="margin-top:24px;padding-top:16px;border-top:1px dashed rgba(255,255,255,0.12);text-align:center;font-size:0.78rem;color:var(--text-dim);line-height:1.7;">
+      <div><span style="color:var(--accent);font-weight:700;">Автор идеи:</span> студентка ВАЭК Анастасия Рыбникова</div>
+      <div><span style="color:var(--accent);font-weight:700;">Автор проекта и вайбкодинг:</span> Тераевич Алла Сергеевна</div>
+  </div>`;
 }
 
-/* ---------- ОТРИСОВКА РАУНДА ---------- */
+/* --- Раунд --- */
 function renderRound() {
-  answered = false;
-  const round = ROUNDS[roundIndex];
+  const r = ROUNDS[state.currentRound];
+  let html = '<div class="screen">';
 
-  // Номер раунда и сегменты прогресса
-  $('round-badge').textContent = `Раунд ${roundIndex + 1} из ${ROUNDS.length}`;
-  const segs = $('progress-dots').children;
-  for (let i = 0; i < segs.length; i++) {
-    segs[i].className = i < roundIndex ? 'done' : (i === roundIndex ? 'now' : '');
-  }
+  /* Верхняя панель */
+  html += renderTopbar();
 
-  // Новость и категория фактора
-  $('news-text').textContent = round.news;
-  $('news-cat').textContent = round.cat;
+  /* Карточка новости */
+  html += `<div class="news-card">
+    <div class="news-tag">📺 Клиническая новость · Раунд ${state.currentRound + 1}</div>
+    <div class="news-title">${r.news}</div>
+    <div class="news-text">${r.detail}</div>
+  </div>`;
 
-  // Карточки активов (каждый раунд — новый порядок)
-  currentAssets = shuffle(round.assets);
-  const grid = $('assets-grid');
-  grid.innerHTML = '';
-
-  currentAssets.forEach(asset => {
-    const card = document.createElement('div');
-    card.className = 'asset-card';
-    card.innerHTML = `
-      <div class="asset-ticker">${asset.ticker}</div>
-      <div class="asset-name">${asset.name}</div>
-      <div class="asset-buttons">
-        <button class="btn-buy">
-          <span>▲ Купить</span><span class="btn-sub">прогнозирую рост</span>
-        </button>
-        <button class="btn-sell">
-          <span>▼ Продать</span><span class="btn-sub">прогнозирую падение</span>
-        </button>
-      </div>`;
-
-    // Сделка: клик по «Купить» или «Продать» на карточке
-    card.querySelector('.btn-buy').addEventListener('click', () => makeTrade(asset, 'up', card));
-    card.querySelector('.btn-sell').addEventListener('click', () => makeTrade(asset, 'down', card));
-
-    grid.appendChild(card);
-  });
-
-  // Сбросить блок результата и скрыть кнопку «Далее»
-  $('result-block').className = 'result';
-  $('btn-next').style.display = 'none';
-}
-
-/* ---------- СДЕЛКА И ПРОВЕРКА ---------- */
-function makeTrade(asset, bet, card) {
-  if (answered) return;          // защита от повторной ставки в раунде
-  answered = true;
-
-  // Верен ли прогноз: направление ставки совпало с реальным движением
-  const correct = (bet === asset.dir);
-
-  // Расчёт выплаты с учётом бонуса серии
-  let delta, bonus = 0;
-  if (correct) {
-    streak++;
-    maxStreak = Math.max(maxStreak, streak);
-    if (streak % 3 === 0) bonus = STREAK_BONUS;   // каждая третья победа подряд
-    delta = PROFIT + bonus;
+  /* Подсказка */
+  if (!state.revealed) {
+    const remaining = state.predictions.filter(p => p === null).length;
+    if (remaining > 0) {
+      html += `<div class="action-hint">Сделайте ставку на каждый актив. Осталось: <b>${remaining}/4</b></div>`;
+    } else {
+      html += `<div class="action-hint">Все позиции открыты. <b>Открывайте котировки!</b></div>`;
+    }
   } else {
-    streak = 0;                                    // ошибка сбрасывает серию
-    delta = LOSS;
-  }
-  capital += delta;
-
-  // Запись в журнал сделок
-  history.push({ round: roundIndex + 1, asset: asset, bet: bet, correct: correct, delta: delta, bonus: bonus });
-
-  // Заблокировать все кнопки и пометить выбранную карточку
-  document.querySelectorAll('#assets-grid button').forEach(b => b.disabled = true);
-  document.querySelectorAll('.asset-card').forEach(c => c.classList.add('locked'));
-  card.classList.add('chosen');
-
-  // Обновить капитал (с анимацией), серию и ранг
-  animateCapital(delta, bonus);
-  updateStreakChip();
-
-  // Показать результат с табло и пояснением
-  renderResult(asset, bet, correct, delta, bonus);
-
-  // Кнопка «Следующий раунд» / «К итогам»
-  const isLast = (roundIndex === ROUNDS.length - 1);
-  $('btn-next').textContent = isLast ? 'К итогам →' : 'Следующий раунд →';
-  $('btn-next').style.display = 'inline-block';
-
-  // Прокрутка к результату (удобно на мобильных)
-  setTimeout(() => $('result-block').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 150);
-}
-
-/* ---------- АНИМАЦИЯ ИЗМЕНЕНИЯ КАПИТАЛА ---------- */
-function animateCapital(delta, bonus) {
-  const el = $('capital-value');
-  const from = capital - delta;   // значение до сделки
-  const to = capital;             // значение после сделки
-  const dur = 500;
-  const t0 = performance.now();
-
-  // Плавный пересчёт числа
-  function step(t) {
-    const p = Math.min(1, (t - t0) / dur);
-    el.textContent = Math.round(from + (to - from) * p);
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = to;
-  }
-  requestAnimationFrame(step);
-
-  // Вспышка цвета (зелёная при росте, красная при падении)
-  el.classList.remove('flash-up', 'flash-down');
-  void el.offsetWidth;            // перезапуск CSS-анимации
-  el.classList.add(delta > 0 ? 'flash-up' : 'flash-down');
-
-  // Всплывающий индикатор «+100» / «+150» / «−50»
-  const d = $('capital-delta');
-  d.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
-  d.className = 'capital-delta mono ' + (delta > 0 ? 'up' : 'down');
-  void d.offsetWidth;
-  d.classList.add('pop');
-
-  // Бонус серии — отдельный жёлтый бейдж над панелью
-  const bp = $('bonus-pop');
-  bp.classList.remove('pop2');
-  if (bonus > 0) {
-    bp.textContent = 'серия +' + bonus;
-    void bp.offsetWidth;
-    bp.classList.add('pop2');
+    html += `<div class="action-hint">📊 Котировки опубликованы. Разберите каждый актив.</div>`;
   }
 
-  // Обновить ранг трейдера
-  $('capital-rank').textContent = traderRank(capital);
-}
+  /* Карточки активов */
+  html += '<div class="assets-grid">';
+  r.assets.forEach((a, i) => { html += renderAssetCard(a, i); });
+  html += '</div>';
 
-/* ---------- БЛОК РЕЗУЛЬТАТА ---------- */
-function renderResult(asset, bet, correct, delta, bonus) {
-  const block = $('result-block');
-  block.classList.remove('show', 'win', 'lose');
-  void block.offsetWidth;         // перезапуск анимации появления
-  block.classList.add('show', correct ? 'win' : 'lose');
+  /* Сводка раунда (после раскрытия) */
+  if (state.revealed) {
+    html += renderRoundSummary(r);
+  }
 
-  const betText = bet === 'up' ? 'рост (Купить ▲)' : 'падение (Продать ▼)';
-  const dirText = asset.dir === 'up' ? 'подорожал ▲' : 'подешевел ▼';
-  const deltaText = (delta > 0 ? '+' : '−') + Math.abs(delta);
-  const bonusText = bonus > 0
-    ? ` <span class="bonus-note">+ бонус серии +${bonus} (серия ${streak} подряд)</span>`
-    : '';
-
-  // Заголовок результата
-  $('result-head').innerHTML = correct
-    ? `<span class="ok">✔ Прогноз верный!</span> «${asset.name}» в этой ситуации ${dirText}. <b class="mono t-green">${deltaText} баллов</b>${bonusText}`
-    : `<span class="no">✘ Ошибка.</span> Вы поставили на ${betText} актива «${asset.name}», но он ${dirText}. <b class="mono t-red">${deltaText} баллов</b>`;
-
-  // Биржевое табло: все активы раунда с реальным движением
-  const rows = $('board-rows');
-  rows.innerHTML = '';
-  currentAssets.forEach(a => {
-    const row = document.createElement('div');
-    row.className = 'board-row' + (a === asset ? ' chosen' : '');
-    row.innerHTML = `
-      <span class="b-arrow ${a.dir === 'up' ? 'up' : 'down'}">${a.dir === 'up' ? '▲' : '▼'}</span>
-      <span class="b-tick">${a.ticker}</span>
-      <span class="b-name">${a.name}${a === asset ? ' <span class="b-badge">ваша ставка</span>' : ''}</span>
-      <span class="b-why">${a.reason}</span>`;
-    rows.appendChild(row);
-  });
-
-  // Научное объяснение раунда
-  $('expl-text').textContent = ROUNDS[roundIndex].explanation;
-}
-
-/* ---------- ПЕРЕХОД К СЛЕДУЮЩЕМУ РАУНДУ ---------- */
-function nextRound() {
-  if (roundIndex < ROUNDS.length - 1) {
-    roundIndex++;
-    renderRound();
-    showScreen('screen-game');
+  /* Кнопки управления */
+  html += '<div class="action-bar">';
+  if (!state.revealed) {
+    const allPredicted = state.predictions.every(p => p !== null);
+    html += `<button class="btn primary" onclick="reveal()" ${allPredicted ? '' : 'disabled'}>📈 Открыть котировки</button>`;
   } else {
-    showFinal();
+    const isLast = state.currentRound === TOTAL_ROUNDS - 1;
+    html += `<button class="btn green" onclick="nextRound()">${isLast ? '🏁 Итоги торгов' : 'Следующий раунд →'}</button>`;
   }
+  html += '</div>';
+
+  html += '</div>';
+  return html;
 }
 
-/* ---------- ИТОГОВЫЙ ЭКРАН ---------- */
-// Вердикт по числу верных прогнозов (0–10)
-function verdictFor(wins) {
-  if (wins === 10) return { text: 'Абсолютный чемпион биржи! Безошибочное прогнозирование: вы видите, как нагрузки, питание, возраст и лекарства меняют опорно-двигательный аппарат.', cls: 'v-gold' };
-  if (wins >= 8)  return { text: 'Гуру рынка! Вы уверенно предсказываете реакцию костей, суставов и мышц на любые внешние факторы.', cls: 'v-green' };
-  if (wins >= 6)  return { text: 'Бычий трейдер! Сильный результат — главные закономерности биомеханики вами поняты.', cls: 'v-green' };
-  if (wins >= 4)  return { text: 'Осторожный инвестор. Половина прогнозов сбылась — стоит повторить факторы риска для суставов и костей.', cls: 'v-yellow' };
-  if (wins >= 2)  return { text: 'Турбулентный рынок. Обратите внимание на влияние обездвиживания, перетренированности и питания.', cls: 'v-yellow' };
-  return { text: 'Медвежий рынок! Откройте учебник по анатомии — и возвращайтесь на биржу.', cls: 'v-red' };
+function renderTopbar() {
+  const verdict = getVerdict(state.capital);
+  let pips = '';
+  for (let i = 0; i < TOTAL_ROUNDS; i++) {
+    let cls = 'r-pip';
+    if (i < state.currentRound) {
+      /* Если в журнале есть сделки этого раунда — определяем P&L */
+      const rDeals = state.journal.filter(j => j.round === i);
+      const rPnl = rDeals.reduce((s,j) => s + j.delta, 0);
+      cls += rPnl > 0 ? ' profit' : (rPnl < 0 ? ' loss' : ' done');
+    } else if (i === state.currentRound) cls += ' current';
+    pips += `<span class="${cls}"></span>`;
+  }
+  return `<div class="topbar">
+    <div class="top-row">
+      <div class="brand"><span class="live-dot"></span>БИРЖА ОДА</div>
+      <div class="capital-block">
+        <div class="capital-label">Капитал</div>
+        <div class="capital-value" id="cap-val">${state.capital}</div>
+      </div>
+      <div class="round-badge">Раунд ${state.currentRound + 1}/${TOTAL_ROUNDS}</div>
+    </div>
+    <div class="round-progress">${pips}</div>
+  </div>`;
 }
 
-function showFinal() {
-  showScreen('screen-final');
+/* Карточка актива */
+function renderAssetCard(a, i) {
+  const pred = state.predictions[i];
+  const isLocked = pred !== null && !state.revealed;
+  const isRevealed = state.revealed;
 
-  const wins = history.filter(h => h.correct).length;
+  let cardCls = 'asset-card';
+  if (isLocked) cardCls += ' locked';
+  if (isRevealed) {
+    cardCls += (pred === a.dir) ? ' revealed-up' : ' revealed-down';
+  }
 
-  // Итоговый капитал (цвет по динамике относительно старта)
-  const capEl = $('final-capital');
-  capEl.textContent = capital;
-  capEl.className = 'final-capital mono ' +
-    (capital > START_CAPITAL ? 'pos' : capital < START_CAPITAL ? 'neg' : 'zero');
+  let html = `<div class="${cardCls}" id="asset-${i}">
+    <div class="asset-head">
+      <span class="asset-ticker">${a.ticker}</span>
+      <span class="asset-name">${a.name}</span>
+    </div>`;
 
-  // Статистика: верные сделки + лучшая серия
-  $('final-sub').textContent = `Верных сделок: ${wins} из ${history.length} · Лучшая серия: ${maxStreak} подряд`;
+  /* Кнопки Buy/Sell */
+  if (!isRevealed) {
+    html += `<div class="asset-buttons">
+      <button class="trade-btn buy ${pred==='up'?'selected-buy':''}" onclick="predict(${i},'up')" ${pred?'disabled':''}>Купить ▲</button>
+      <button class="trade-btn sell ${pred==='down'?'selected-sell':''}" onclick="predict(${i},'down')" ${pred?'disabled':''}>Продать ▼</button>
+    </div>`;
+    if (pred) {
+      const dirTxt = pred === 'up' ? '▲ Лонг (рост)' : '▼ Шорт (падение)';
+      html += `<div class="position-status pending show">📋 Позиция: ${dirTxt}</div>`;
+    }
+  } else {
+    /* Раскрытие результата */
+    const correct = pred === a.dir;
+    const delta = correct ? PROFIT : LOSS;
+    const actualDir = a.dir === 'up' ? '▲ Рост' : '▼ Падение';
+    const predDir = pred === 'up' ? '▲ Лонг' : '▼ Шорт';
+    html += `<div class="position-status ${correct?'win':'lose'} show">
+      ${correct?'✅ Верно':'❌ Ошибка'} · ${predDir} → ${delta > 0 ? '+' : ''}${delta}
+    </div>`;
+    html += `<div class="asset-reveal show">
+      <div class="reveal-dir ${a.dir}">Факт: ${actualDir}</div>
+      <div class="reveal-reason">${a.reason}</div>`;
+    if (a.trap) html += `<div class="reveal-trap-tag">⚠ Ловушка</div>`;
+    html += '</div>';
+  }
 
-  // Вердикт
-  const v = verdictFor(wins);
-  const vEl = $('verdict');
-  vEl.textContent = v.text;
-  vEl.className = 'verdict ' + v.cls;
+  html += '</div>';
+  return html;
+}
 
-  // Журнал сделок
-  const h = $('history-rows');
-  h.innerHTML = '';
-  history.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'h-row';
-    const betText = item.bet === 'up' ? 'рост (Купить)' : 'падение (Продать)';
-    const bonusChip = item.bonus > 0 ? ` <span class="h-bonus">серия +${item.bonus}</span>` : '';
-    row.innerHTML = `
-      <span class="h-round">Раунд ${item.round}</span>
-      <span class="h-name">«${item.asset.name}»</span>
-      <span class="h-bet">${betText}</span>
-      <span class="h-res ${item.correct ? 'ok' : 'no'}">${item.correct ? 'верно' : 'ошибка'}</span>${bonusChip}
-      <span class="h-delta mono ${item.correct ? 't-green' : 't-red'}">${item.delta > 0 ? '+' : '−'}${Math.abs(item.delta)}</span>`;
-    h.appendChild(row);
+/* Сводка раунда */
+function renderRoundSummary(r) {
+  let html = '<div class="round-summary"><div class="journal-title">Сделки раунда</div>';
+  r.assets.forEach((a, i) => {
+    const pred = state.predictions[i];
+    const correct = pred === a.dir;
+    const delta = correct ? PROFIT : LOSS;
+    const predTxt = pred === 'up' ? '▲' : '▼';
+    const actualTxt = a.dir === 'up' ? '▲' : '▼';
+    html += `<div class="summary-row">
+      <span><span class="sym">${a.ticker}</span> ${a.name.substring(0, 30)}</span>
+      <span>Ваш: <span class="${pred==='up'?'delta-up':'delta-down'}">${predTxt}</span> · Факт: <span class="${a.dir==='up'?'delta-up':'delta-down'}">${actualTxt}</span></span>
+      <span class="${delta>0?'delta-up':'delta-down'}">${delta>0?'+':''}${delta}</span>
+    </div>`;
   });
+  const totalCls = state.roundPnl > 0 ? 'win' : (state.roundPnl < 0 ? 'lose' : 'draw');
+  const totalSign = state.roundPnl > 0 ? '+' : '';
+  html += `<div class="summary-total ${totalCls}">Итог раунда: ${totalSign}${state.roundPnl}</div>`;
+  html += '</div>';
+  return html;
 }
 
-/* ---------- СТАРТ / ПЕРЕЗАПУСК ---------- */
+/* --- Финал --- */
+function renderFinal() {
+  const v = getVerdict(state.capital);
+  saveBest(state.capital, v.name);
+  let html = '<div class="screen">';
+
+  /* Итоговая карточка */
+  html += `<div class="final-card">
+    <div class="final-title">📊 Торги завершены</div>
+    <div class="final-verdict">${v.emoji} ${v.name}</div>
+    <div class="final-cap">${state.capital}<small> единиц</small></div>
+    <div class="final-stats">
+      <div class="final-stat green"><span class="val">${state.wins}</span><span class="lbl">Верных</span></div>
+      <div class="final-stat red"><span class="val">${state.losses}</span><span class="lbl">Ошибок</span></div>
+      <div class="final-stat gold"><span class="val">${Math.round(state.wins/(state.wins+state.losses)*100)}%</span><span class="lbl">Точность</span></div>
+    </div>
+  </div>`;
+
+  /* Журнал сделок */
+  html += '<div class="journal-card"><div class="journal-title">📰 Журнал сделок</div>';
+  state.journal.forEach(j => {
+    const predCls = j.pred === 'up' ? 'up' : 'down';
+    const deltaCls = j.delta > 0 ? 'up' : 'down';
+    const predSym = j.pred === 'up' ? '▲' : '▼';
+    const deltaSign = j.delta > 0 ? '+' : '';
+    html += `<div class="journal-row">
+      <span class="jr-round">R${j.round+1}</span>
+      <span><span class="jr-ticker">${j.ticker}</span>${j.name.substring(0, 22)}</span>
+      <span class="jr-pred ${predCls}">${predSym}</span>
+      <span class="jr-delta ${deltaCls}">${deltaSign}${j.delta}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  html += `<button class="btn primary" onclick="restart()">Играть заново</button>`;
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   ИГРОВЫЕ ДЕЙСТВИЯ
+   ============================================================ */
+
 function startGame() {
-  capital = START_CAPITAL;
-  roundIndex = 0;
-  streak = 0;
-  maxStreak = 0;
-  history = [];
-
-  // Сброс панели капитала, серии и бонуса
-  const el = $('capital-value');
-  el.textContent = capital;
-  el.className = 'capital-value mono';
-  $('capital-delta').className = 'capital-delta mono';
-  $('capital-rank').textContent = traderRank(START_CAPITAL);
-  $('bonus-pop').classList.remove('pop2');
-  updateStreakChip();
-
-  showScreen('screen-game');
-  renderRound();
+  state = defaultState();
+  state.screen = 'round';
+  render();
 }
 
-/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
-$('btn-start').addEventListener('click', startGame);
-$('btn-next').addEventListener('click', nextRound);
-$('btn-restart').addEventListener('click', startGame);
+/* Выбор прогноза по активу */
+function predict(idx, dir) {
+  if (state.revealed) return;
+  if (state.predictions[idx] !== null) return;
+  state.predictions[idx] = dir;
+  render();
+}
+
+/* Открытие котировок */
+function reveal() {
+  if (state.revealed) return;
+  if (!state.predictions.every(p => p !== null)) return;
+  state.revealed = true;
+
+  /* Подсчёт P&L */
+  const r = ROUNDS[state.currentRound];
+  let pnl = 0;
+  r.assets.forEach((a, i) => {
+    const correct = state.predictions[i] === a.dir;
+    const delta = correct ? PROFIT : LOSS;
+    pnl += delta;
+    if (correct) state.wins++; else state.losses++;
+    /* Запись в журнал */
+    state.journal.push({
+      round: state.currentRound,
+      ticker: a.ticker,
+      name: a.name,
+      pred: state.predictions[i],
+      actual: a.dir,
+      delta: delta
+    });
+  });
+  state.roundPnl = pnl;
+  /* Капитал обновляем синхронно (сразу), а анимация только визуальная */
+  state.capital += pnl;
+
+  render();
+
+  /* Анимация пересчёта капитала по каждому активу (только визуальный эффект) */
+  animateCapital();
+}
+
+/* Анимация: капитал «тик-тик-тик» пересчитывается по каждой сделке.
+   Визуальный эффект: показываем промежуточные значения от старого капитала
+   до нового, поп-индикаторы на карточках. */
+function animateCapital() {
+  const r = ROUNDS[state.currentRound];
+  const capEl = document.getElementById('cap-val');
+  if (!capEl) return;
+
+  const finalCap = state.capital;
+  let visualCap = finalCap - state.roundPnl;  /* стартуем со старого значения */
+
+  /* Применяем каждую сделку с задержкой */
+  let delay = 200;
+  r.assets.forEach((a, i) => {
+    setTimeout(() => {
+      const correct = state.predictions[i] === a.dir;
+      const delta = correct ? PROFIT : LOSS;
+      visualCap += delta;
+      capEl.textContent = visualCap;
+      capEl.classList.add(delta > 0 ? 'flash-up' : 'flash-down');
+      setTimeout(() => capEl.classList.remove('flash-up', 'flash-down'), 500);
+
+      /* Pop-индикатор на карточке */
+      const card = document.getElementById('asset-' + i);
+      if (card) {
+        const pop = document.createElement('div');
+        pop.className = 'pop ' + (delta > 0 ? 'up' : 'down');
+        pop.textContent = (delta > 0 ? '+' : '') + delta;
+        card.appendChild(pop);
+        setTimeout(() => pop.remove(), 1200);
+      }
+    }, delay);
+    delay += 350;
+  });
+
+  /* В конце — точное финальное значение (на случай рассинхрона) */
+  setTimeout(() => {
+    capEl.textContent = finalCap;
+  }, delay + 200);
+}
+
+/* Следующий раунд */
+function nextRound() {
+  if (state.currentRound < TOTAL_ROUNDS - 1) {
+    state.currentRound++;
+    state.predictions = [null, null, null, null];
+    state.revealed = false;
+    state.roundPnl = 0;
+    render();
+  } else {
+    state.screen = 'final';
+    render();
+  }
+}
+
+function restart() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  render();
+}
+
+/* --- Старт --- */
+if (!load()) {
+  state = defaultState();
+}
+render();
 </script>
 </body>
 </html>

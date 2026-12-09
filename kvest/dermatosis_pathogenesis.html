@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Патогенез: собери цепь — дерматозы у животных</title>
+<style>
+/* ============================================================
+   ПАТОГЕНЕЗ: СОБЕРИ ЦЕПЬ
+   Мультифакториальная природа дерматозов. Патогенетические цепи.
+   Механика: банк звеньев → перетащить в цепь в правильном порядке.
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #f4f7f5;
+  --card: #ffffff;
+  --primary: #1b4332;
+  --primary-soft: #2d6a4f;
+  --primary-light: #e3f0e9;
+  --accent: #52796f;
+  --good: #2e9e5b;
+  --good-bg: #e8f7ee;
+  --warn: #d9a406;
+  --warn-bg: #fdf6e0;
+  --bad: #c0392b;
+  --bad-bg: #fceceb;
+  --text: #1c2b24;
+  --text-dim: #5c6b62;
+  --border: #c8d5cc;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(27, 67, 50, 0.08);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { max-width: 1000px; margin: 0 auto; }
+.screen { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === Верхняя панель === */
+.topbar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px;
+  box-shadow: var(--shadow); margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+}
+.brand { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
+.brand .emoji { margin-right: 6px; }
+.badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  background: var(--primary-light); color: var(--primary);
+  padding: 5px 12px; border-radius: 999px; font-size: 0.85rem;
+  font-weight: 700; font-family: 'Courier New', monospace;
+}
+.badge.gold { background: #fdf3d7; color: #8a6a14; }
+.case-progress { display: flex; gap: 6px; align-items: center; }
+.case-pip {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--border); transition: all .2s;
+}
+.case-pip.done { background: var(--good); }
+.case-pip.current { background: var(--accent); transform: scale(1.25); }
+
+/* === Карточка клинического случая === */
+.case-card {
+  background: linear-gradient(135deg, #fff, var(--primary-light));
+  border: 1px solid var(--border); border-left: 5px solid var(--primary);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.case-label {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--accent); font-weight: 800; margin-bottom: 4px;
+  font-family: 'Courier New', monospace;
+}
+.case-title { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+.case-text { font-size: 0.95rem; color: var(--text); }
+.case-text .patient { font-weight: 700; }
+
+/* === Основная сетка === */
+.work-area {
+  display: grid; grid-template-columns: 1fr 340px;
+  gap: 16px; align-items: start;
+}
+
+/* === Цепь патогенеза === */
+.chain-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.panel-title {
+  font-size: 0.85rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--primary); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.chain { display: flex; flex-direction: column; }
+
+.slot {
+  min-height: 56px; border: 2px dashed var(--border);
+  border-radius: 10px; background: #fafcfa;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; position: relative;
+  transition: border-color .15s, background .15s;
+}
+.slot.empty::before {
+  content: attr(data-hint);
+  color: var(--text-dim); font-size: 0.85rem; font-style: italic;
+  padding-left: 6px;
+}
+.slot.drag-over { border-color: var(--accent); background: var(--primary-light); }
+
+.slot-arrow {
+  text-align: center; color: var(--accent); font-size: 1.1rem;
+  line-height: 1; padding: 4px 0; user-select: none;
+}
+.slot-num {
+  flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary-light); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.85rem; font-family: 'Courier New', monospace;
+}
+.slot-card {
+  flex: 1; background: var(--card); border: 1.5px solid var(--primary-soft);
+  border-radius: 8px; padding: 8px 12px; font-size: 0.92rem; font-weight: 600;
+  cursor: grab; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px;
+}
+.slot-card:active { cursor: grabbing; }
+.slot-card .remove-hint { color: var(--text-dim); font-size: 0.75rem; white-space: nowrap; }
+
+/* Подсветка после проверки */
+.slot.ok { border-color: var(--good); background: var(--good-bg); border-style: solid; }
+.slot.ok .slot-card { border-color: var(--good); background: #fff; }
+.slot.ok .slot-num { background: var(--good); color: #fff; }
+.slot.wrong-pos { border-color: var(--warn); background: var(--warn-bg); border-style: solid; }
+.slot.wrong-pos .slot-card { border-color: var(--warn); }
+.slot.wrong-pos .slot-num { background: var(--warn); color: #fff; }
+.slot.distractor { border-color: var(--bad); background: var(--bad-bg); border-style: solid; }
+.slot.distractor .slot-card { border-color: var(--bad); }
+.slot.distractor .slot-num { background: var(--bad); color: #fff; }
+.slot .verdict-icon { font-size: 1.1rem; flex: 0 0 auto; }
+
+/* === Банк звеньев === */
+.bank-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.bank { display: flex; flex-wrap: wrap; gap: 8px; min-height: 60px; }
+.bank-item {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; font-weight: 600;
+  cursor: grab; transition: all .15s; min-height: 44px;
+  display: inline-flex; align-items: center;
+  user-select: none; -webkit-user-select: none;
+}
+.bank-item:hover { border-color: var(--accent); background: var(--primary-light); }
+.bank-item:active { cursor: grabbing; transform: scale(0.97); }
+.bank-item.used { opacity: 0; pointer-events: none; position: absolute; visibility: hidden; }
+.bank.drop-hover { background: var(--warn-bg); border-radius: 8px; }
+.bank-empty-hint { color: var(--text-dim); font-size: 0.85rem; font-style: italic; padding: 8px; }
+.bank-item.dragging { opacity: 0.45; }
+
+/* === Кнопки === */
+.actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  flex: 1; min-width: 160px; border: none; padding: 15px 18px;
+  border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer;
+  font-family: inherit; transition: transform .12s, filter .12s, opacity .12s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.green { background: var(--good); color: #fff; }
+.btn.secondary { background: var(--card); color: var(--primary); border: 2px solid var(--primary-soft); }
+
+/* === Объяснение === */
+.explanation {
+  margin-top: 14px; border-radius: 10px; padding: 14px 16px;
+  animation: fadeIn .3s ease; font-size: 0.93rem; line-height: 1.5;
+}
+.explanation.success { background: var(--good-bg); border-left: 5px solid var(--good); }
+.explanation.fail { background: var(--warn-bg); border-left: 5px solid var(--warn); }
+.explanation .exp-title { font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.explanation.success .exp-title { color: var(--good); }
+.explanation.fail .exp-title { color: #8a6a14; }
+.legend {
+  margin-top: 8px; font-size: 0.8rem; color: var(--text-dim);
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.dot.g { background: var(--good); }
+.dot.y { background: var(--warn); }
+.dot.r { background: var(--bad); }
+
+/* === Drag-призрак (touch) === */
+.drag-ghost {
+  position: fixed; pointer-events: none; z-index: 9999;
+  background: var(--card); border: 2px solid var(--accent);
+  border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(27,67,50,0.25); max-width: 260px;
+  opacity: 0.95; display: none;
+}
+
+/* === Итоговый экран === */
+.final-card {
+  background: linear-gradient(135deg, #fff, var(--primary-light));
+  border: 2px solid var(--primary); border-radius: 16px;
+  padding: 28px 22px; text-align: center; box-shadow: var(--shadow);
+  margin-top: 14px;
+}
+.final-title { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+.final-stats { display: flex; justify-content: center; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+.final-stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 20px; min-width: 130px;
+}
+.final-stat .val { font-size: 1.6rem; font-weight: 800; color: var(--primary); font-family: 'Courier New', monospace; }
+.final-stat .lbl { font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+.cases-summary { text-align: left; margin: 14px 0; }
+.cases-summary .case-line {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-bottom: 1px dashed var(--border); font-size: 0.92rem;
+}
+.cases-summary .case-line:last-child { border-bottom: none; }
+
+/* === Тост === */
+.toast {
+  position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; padding: 11px 18px;
+  border-radius: 999px; font-weight: 600; font-size: 0.88rem;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.2); z-index: 1000;
+  animation: toastIn .3s ease; max-width: 90vw; text-align: center;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* === Сброс === */
+.reset-link {
+  display: block; width: 100%; margin-top: 12px; background: none; border: none;
+  color: var(--text-dim); font-size: 0.8rem; text-decoration: underline;
+  cursor: pointer; font-family: inherit; text-align: center;
+}
+.reset-link:hover { color: var(--bad); }
+
+/* === Адаптив === */
+@media (max-width: 860px) {
+  .work-area { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  .slide-title, .case-title { font-size: 1.05rem; }
+  .topbar { padding: 10px 12px; font-size: 0.9rem; }
+  .slot { min-height: 52px; padding: 7px 9px; }
+  .slot-card { font-size: 0.86rem; }
+  .bank-item { font-size: 0.84rem; padding: 11px 10px; }
+  .btn { padding: 14px 12px; font-size: 0.94rem; }
+  .remove-hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="drag-ghost" id="drag-ghost"></div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ: 3 клинических случая.
+   chain[] — правильная цепь патогенеза (порядок важен!).
+   distractors[] — звенья-ловушки из других патогенезов.
+   Все формулировки — по справочнику патофизиологии дерматозов.
+   ============================================================ */
+
+const CASES = [
+  {
+    id: 1,
+    title: 'Блошиный аллергический дерматит (БАД)',
+    patient: '🐕 Собака, 4 года',
+    clinical: 'Собака с сильным зудом в области крестца и алопецией. На коже — расчёсы, папулы, гиперемия. Владелец отмечает «прыгает и чешется на ходу».',
+    chain: [
+      'Укус блохи',
+      'Активация Th2',
+      'Выработка IgE',
+      'Сенсибилизация тучных клеток',
+      'Дегрануляция (гистамин)',
+      'Зуд',
+      'Расчёсы и алопеция'
+    ],
+    distractors: [
+      'Колонизация S. pseudintermedius',
+      'Дефицит тиреоидных гормонов',
+      'Нейтрофильное воспаление'
+    ],
+    explanation: 'БАД — это IgE-опосредованная реакция гиперчувствительности I типа на антигены слюны блохи. Слюна блохи → Th2-ответ → IgE → сенсибилизация тучных клеток → при повторном укусе дегрануляция и выброс гистамина → зуд → расчёсы и алопеция.'
+  },
+  {
+    id: 2,
+    title: 'Пиодерма на фоне атопии',
+    patient: '🐕 Собака, 3 года',
+    clinical: 'Рецидивирующие пустулы и корки на вентральной поверхности живота. Ранее диагностирована атопия. После антибиотиков улучшение, но через месяц — рецидив.',
+    chain: [
+      'Атопия (нарушение барьера)',
+      'Колонизация S. pseudintermedius',
+      'Микроповреждения кожи',
+      'Инвазия в эпидермис',
+      'Нейтрофильное воспаление',
+      'Пустулы',
+      'Рецидивирующее течение'
+    ],
+    distractors: [
+      'Выработка IgE',
+      'Дегрануляция (гистамин)',
+      'Нарушение цикла волосяного фолликула'
+    ],
+    explanation: 'Атопия создаёт «входные ворота» для бактерий: нарушенный кожный барьер → колонизация и инвазия S. pseudintermedius → нейтрофильное воспаление → пустулы. Без коррекции атопии пиодерма будет рецидивировать — антибиотики убирают симптом, но не причину.'
+  },
+  {
+    id: 3,
+    title: 'Алопеция при гипотиреозе',
+    patient: '🐕 Собака, 7 лет (лабрадор)',
+    clinical: 'Симметричная алопеция «брюки» и «хомут» без зуда. Кожа холодная, гиперпигментированная. Собака вялая, набирает вес. Волосы легко эпилируются.',
+    chain: [
+      'Дефицит тиреоидных гормонов',
+      'Замедление обмена веществ',
+      'Нарушение цикла волосяного фолликула (анаген → телоген)',
+      'Симметричная алопеция',
+      'Вторичная пиодерма'
+    ],
+    distractors: [
+      'Укус блохи',
+      'Активация Th2',
+      'Инвазия в эпидермис'
+    ],
+    explanation: 'Гипотиреоз — частая причина невоспалительной симметричной алопеции. Т3/Т4 регулируют митотическую активность матрикса волоса: дефицит → фолликул преждевременно уходит в телоген → волосы выпадают без зуда. Замедление обмена веществ и снижение регенерации эпидермиса predisпонируют вторичную пиодерму.'
+  }
+];
+
+/* === Константы === */
+const STORAGE_KEY = 'patogenez_circuit_v1';
+const TOTAL_CASES = CASES.length;
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+
+let state = null;
+
+/* Создание начального состояния для случая */
+function freshCaseState(caseIdx) {
+  const c = CASES[caseIdx];
+  const pool = [...c.chain.map((_, i) => i), ...c.distractors.map((_, i) => c.chain.length + i)];
+  return {
+    currentCase: caseIdx,
+    bankOrder: shuffle(pool),   // порядок карточек в банке (индексы пула)
+    slots: new Array(c.chain.length).fill(null), // слоты → id карточки из пула
+    checked: false,
+    perfectCases: (state && state.perfectCases) || 0
+  };
+}
+
+function defaultState() {
+  return {
+    screen: 'case',           // case | final
+    currentCase: 0,
+    bankOrder: null,
+    slots: null,
+    checked: false,
+    perfectCases: 0,          // сколько цепей собрано с 1-й попытки
+    finished: [false, false, false]
+  };
+}
+
+/* Тасование Фишера–Йейтса */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* --- Сохранение / загрузка --- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    // Валидация: версия данных должна совпадать
+    if (!s || typeof s.currentCase !== 'number' || s.currentCase >= TOTAL_CASES) return false;
+    state = Object.assign(defaultState(), s);
+    // Восстанавливаем/инициализируем состояние случая
+    const c = CASES[state.currentCase];
+    if (!Array.isArray(state.slots) || state.slots.length !== c.chain.length) {
+      state.slots = new Array(c.chain.length).fill(null);
+    }
+    if (!Array.isArray(state.bankOrder) || state.bankOrder.length !== c.chain.length + c.distractors.length) {
+      const st = freshCaseState(state.currentCase);
+      state.bankOrder = st.bankOrder;
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+/* Текст звена по индексу пула */
+function cardText(caseIdx, poolId) {
+  const c = CASES[caseIdx];
+  return poolId < c.chain.length ? c.chain[poolId] : c.distractors[poolId - c.chain.length];
+}
+
+/* Тост-уведомление */
+let toastTimer = null;
+function toast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  if (toastTimer) clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), 2400);
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+
+function render() {
+  save();
+  const app = document.getElementById('app');
+  app.innerHTML = state.screen === 'final' ? renderFinal() : renderCase();
+}
+
+/* --- Игровой экран (случай) --- */
+function renderCase() {
+  const c = CASES[state.currentCase];
+  const filled = state.slots.filter(s => s !== null).length;
+  const total = c.chain.length;
+
+  let html = '<div class="screen">';
+
+  /* Верхняя панель */
+  let pips = '';
+  for (let i = 0; i < TOTAL_CASES; i++) {
+    let cls = 'case-pip';
+    if (state.finished[i]) cls += ' done';
+    else if (i === state.currentCase) cls += ' current';
+    pips += `<span class="${cls}"></span>`;
+  }
+  html += `<div class="topbar">
+    <div class="brand"><span class="emoji">🧬</span>Патогенез: собери цепь</div>
+    <div class="badges">
+      <span class="badge">Случай ${state.currentCase + 1}/${TOTAL_CASES}</span>
+      <span class="badge gold">Собрано звеньев: ${filled}/${total}</span>
+    </div>
+    <div class="case-progress">${pips}</div>
+  </div>`;
+
+  /* Клинический случай */
+  html += `<div class="case-card">
+    <div class="case-label">🩺 Клинический случай ${state.currentCase + 1}</div>
+    <div class="case-title">${c.title}</div>
+    <div class="case-text"><span class="patient">${c.patient}.</span> ${c.clinical}</div>
+  </div>`;
+
+  /* Рабочая зона: цепь + банк */
+  html += '<div class="work-area">';
+
+  /* Цепь патогенеза */
+  html += `<div class="chain-panel">
+    <div class="panel-title">🔗 Цепь патогенеза</div>
+    <div class="chain" id="chain">`;
+
+  state.slots.forEach((slotId, i) => {
+    const verdict = state.checked ? verdictFor(i) : null; // 'ok' | 'wrong-pos' | 'distractor' | null
+    let cls = 'slot';
+    if (verdict === 'ok') cls += ' ok';
+    else if (verdict === 'wrong-pos') cls += ' wrong-pos';
+    else if (verdict === 'distractor') cls += ' distractor';
+    if (slotId === null && !state.checked) cls += ' empty';
+
+    html += `<div class="${cls}" data-slot="${i}" data-hint="Перетащите звено №${i + 1}">
+      <span class="slot-num">${i + 1}</span>`;
+
+    if (slotId !== null) {
+      const isDistr = poolId => poolId >= c.chain.length;
+      html += `<div class="slot-card" draggable="true" data-pool-id="${slotId}" data-from-slot="${i}">
+        <span>${cardText(state.currentCase, slotId)}</span>
+        ${!state.checked ? '<span class="remove-hint">✕ убрать</span>' : ''}
+      </div>`;
+      if (state.checked) {
+        const icon = verdict === 'ok' ? '✅' : (verdict === 'wrong-pos' ? '⚠️' : '❌');
+        html += `<span class="verdict-icon">${icon}</span>`;
+      }
+    }
+    html += `</div>`;
+
+    // Стрелка между слотами (кроме последнего)
+    if (i < state.slots.length - 1) {
+      html += `<div class="slot-arrow">↓</div>`;
+    }
+  });
+
+  html += `</div>`;
+
+  /* Легенда после проверки */
+  if (state.checked) {
+    html += `<div class="legend">
+      <span><span class="dot g"></span>верное звено на своём месте</span>
+      <span><span class="dot y"></span>звено из этой цепи, но порядок нарушен</span>
+      <span><span class="dot r"></span>звено из другого патогенеза</span>
+    </div>`;
+  }
+
+  html += `</div>`; // /chain-panel
+
+  /* Банк звеньев */
+  html += `<div class="bank-panel">
+    <div class="panel-title">🧩 Банк звеньев <span style="font-weight:400;color:var(--text-dim);text-transform:none;letter-spacing:0">(перетащите в цепь или коснитесь)</span></div>
+    <div class="bank" id="bank">`;
+
+  state.bankOrder.forEach(poolId => {
+    if (state.slots.includes(poolId)) {
+      // Карточка уже в цепи — скрытая заглушка сохраняет стабильность порядка
+      html += `<div class="bank-item used" data-pool-id="${poolId}">${cardText(state.currentCase, poolId)}</div>`;
+    } else {
+      html += `<div class="bank-item" draggable="true" data-pool-id="${poolId}">${cardText(state.currentCase, poolId)}</div>`;
+    }
+  });
+  if (filled === total) {
+    html += `<div class="bank-empty-hint">Все звенья размещены. Проверяйте цепь!</div>`;
+  }
+
+  html += `</div></div>`; // /bank-panel, /work-area
+
+  /* Кнопки действий */
+  html += '<div class="actions">';
+  if (!state.checked) {
+    html += `<button class="btn primary" onclick="checkChain()" ${filled === total ? '' : 'disabled'}>✔ Проверить цепь</button>`;
+  } else if (verdictsAllOk()) {
+    html += `<button class="btn green" onclick="nextCase()">${state.currentCase < TOTAL_CASES - 1 ? 'Следующий случай →' : '🏁 Итоги'}</button>`;
+  } else {
+    html += `<button class="btn secondary" onclick="fixMistakes()">✎ Исправить ошибки</button>`;
+    html += `<button class="btn primary" onclick="forceNext()">Пропустить →</button>`;
+  }
+  html += '</div>';
+
+  /* Объяснение после проверки */
+  if (state.checked) {
+    const ok = verdictsAllOk();
+    html += `<div class="explanation ${ok ? 'success' : 'fail'}">
+      <div class="exp-title">${ok ? '✅ Цепь собрана верно!' : '⚠️ Есть ошибки в цепи'}</div>
+      <div>${c.explanation}</div>
+      ${!ok ? '<div style="margin-top:8px;font-size:0.85rem;color:var(--text-dim)">Зелёные звенья оставьте, жёлтые переставьте, красные верните в банк (они из других патогенезов). Или нажмите «Исправить ошибки».</div>' : ''}
+    </div>`;
+  }
+
+  /* Сброс */
+  html += `<button class="reset-link" onclick="resetGame()">Сбросить прогресс</button>`;
+
+  html += '</div>';
+  return html;
+}
+
+/* Вердикт для слота после проверки */
+function verdictFor(slotIdx) {
+  const c = CASES[state.currentCase];
+  const poolId = state.slots[slotIdx];
+  if (poolId === null) return null;
+  if (poolId >= c.chain.length) return 'distractor';      // дистрактор
+  if (poolId === slotIdx) return 'ok';                    // верная позиция
+  return 'wrong-pos';                                     // не на месте
+}
+
+function verdictsAllOk() {
+  return state.slots.every((_, i) => verdictFor(i) === 'ok');
+}
+
+/* --- Итоговый экран --- */
+function renderFinal() {
+  const perfect = state.perfectCases;
+  return `<div class="screen">
+    <div class="topbar">
+      <div class="brand"><span class="emoji">🧬</span>Патогенез: собери цепь</div>
+      <div class="badge gold">Расследование завершено</div>
+    </div>
+    <div class="final-card">
+      <div class="final-title">🏆 Все цепи собраны!</div>
+      <p style="color:var(--text-dim)">Вы прошли все клинические случаи раздела «Дерматозы»</p>
+      <div class="final-stats">
+        <div class="final-stat"><div class="val">${TOTAL_CASES}/${TOTAL_CASES}</div><div class="lbl">Цепей собрано</div></div>
+        <div class="final-stat"><div class="val">${perfect}</div><div class="lbl">С первой попытки</div></div>
+        <div class="final-stat"><div class="val">100%</div><div class="lbl">Разбор завершён</div></div>
+      </div>
+      <div class="cases-summary">
+        ${CASES.map((c, i) => `<div class="case-line"><span>${state.finished[i] ? '✅' : '⚪'}</span><span><b>${c.title}</b></span></div>`).join('')}
+      </div>
+      <div class="explanation success" style="margin-top:14px">
+        <div class="exp-title">💡 Что вы теперь умеете</div>
+        <div>Отличать IgE-опосредованный зуд (БАД) от нейтрофильного воспаления (пиодерма) и эндокринной алопеции (гипотиреоз); видеть «входные ворота» — первичную причину; понимать, почему без её устранения процесс рецидивирует.</div>
+      </div>
+      <div class="actions"><button class="btn primary" onclick="restartGame()">🔄 Играть заново</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   ДЕЙСТВИЯ
+   ============================================================ */
+
+/* Разместить карточку из банка в слот */
+function placeCard(poolId, slotIdx) {
+  if (state.checked) return;
+  const c = CASES[state.currentCase];
+  if (slotIdx < 0 || slotIdx >= state.slots.length) return;
+  // Если эта карточка уже в другом слоте — освободить его
+  const existing = state.slots.indexOf(poolId);
+  if (existing >= 0 && existing !== slotIdx) state.slots[existing] = null;
+  // Если в целевом слоте что-то есть — вернуть в банк
+  state.slots[slotIdx] = poolId;
+  render();
+}
+
+/* Убрать карточку из слота обратно в банк */
+function removeFromSlot(slotIdx) {
+  if (state.checked) return;
+  state.slots[slotIdx] = null;
+  render();
+}
+
+/* Клик по карточке банка → первый пустой слот (tap-to-place для мобильных) */
+function bankItemClick(poolId) {
+  if (state.checked) { toast('Сначала нажмите «Исправить ошибки»'); return; }
+  const emptyIdx = state.slots.indexOf(null);
+  if (emptyIdx === -1) { toast('Все слоты заполнены'); return; }
+  placeCard(poolId, emptyIdx);
+}
+
+/* Клик по карточке в слоте → возврат в банк */
+function slotCardClick(slotIdx) {
+  if (state.checked) { toast('После проверки слоты заблокированы'); return; }
+  removeFromSlot(slotIdx);
+}
+
+/* Проверка цепи */
+function checkChain() {
+  if (state.checked) return;
+  if (!state.slots.every(s => s !== null)) { toast('Заполните все слоты'); return; }
+  state.checked = true;
+  if (verdictsAllOk()) {
+    state.finished[state.currentCase] = true;
+    state.perfectCases++;
+    toast('✅ Цепь собрана верно!');
+  } else {
+    const wrong = state.slots.filter((_, i) => verdictFor(i) !== 'ok').length;
+    toast(`⚠️ Найдено ошибок: ${wrong}`);
+  }
+  render();
+}
+
+/* Исправить ошибки: снять проверку, вернуть неверные звенья в банк */
+function fixMistakes() {
+  const c = CASES[state.currentCase];
+  state.slots = state.slots.map((poolId, i) => {
+    if (poolId !== null && verdictFor(i) === 'ok') return poolId; // зелёные оставляем
+    return null;                                                 // остальные — в банк
+  });
+  state.checked = false;
+  render();
+}
+
+/* Пропустить после неудачной проверки */
+function forceNext() {
+  state.finished[state.currentCase] = true;
+  nextCase();
+}
+
+/* Следующий случай или финал */
+function nextCase() {
+  if (state.currentCase < TOTAL_CASES - 1) {
+    const st = freshCaseState(state.currentCase + 1);
+    state.currentCase = st.currentCase;
+    state.bankOrder = st.bankOrder;
+    state.slots = st.slots;
+    state.checked = false;
+    render();
+  } else {
+    state.screen = 'final';
+    render();
+  }
+}
+
+/* Рестарт */
+function restartGame() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  const st = freshCaseState(0);
+  state.bankOrder = st.bankOrder;
+  state.slots = st.slots;
+  render();
+}
+
+function resetGame() {
+  // Двухшаговое подтверждение без confirm()
+  if (!resetGame._armed) {
+    resetGame._armed = true;
+    toast('Нажмите ещё раз, чтобы подтвердить сброс');
+    setTimeout(() => { resetGame._armed = false; }, 3000);
+    return;
+  }
+  resetGame._armed = false;
+  restartGame();
+}
+
+/* ============================================================
+   DRAG & DROP (HTML5) + TOUCH + TAP-TO-PLACE
+   ============================================================ */
+
+/* Переменная для touch-drag */
+let touchDrag = null; // { poolId, fromSlot, ghostEl, startX, startY, moved }
+
+function initInteractions() {
+  const app = document.getElementById('app');
+
+  /* --- HTML5 Drag & Drop (desktop) --- */
+  app.addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.bank-item:not(.used), .slot-card');
+    if (!card || state.checked) { e.preventDefault(); return; }
+    e.dataTransfer.setData('text/plain', card.dataset.poolId);
+    e.dataTransfer.effectAllowed = 'move';
+    card.classList.add('dragging');
+  });
+  app.addEventListener('dragend', (e) => {
+    const card = e.target.closest('.bank-item, .slot-card');
+    if (card) card.classList.remove('dragging');
+    document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+  });
+  app.addEventListener('dragover', (e) => {
+    const slot = e.target.closest('.slot');
+    const bank = e.target.closest('.bank');
+    if (slot) { e.preventDefault(); slot.classList.add('drag-over'); }
+    else if (bank) { e.preventDefault(); bank.classList.add('drop-hover'); }
+  });
+  app.addEventListener('dragleave', (e) => {
+    const slot = e.target.closest('.slot');
+    if (slot) slot.classList.remove('drag-over');
+  });
+  app.addEventListener('drop', (e) => {
+    const slot = e.target.closest('.slot');
+    const bank = e.target.closest('.bank');
+    const poolId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+    if (Number.isNaN(poolId)) return;
+    if (slot) {
+      e.preventDefault();
+      slot.classList.remove('drag-over');
+      const slotIdx = parseInt(slot.dataset.slot, 10);
+      const fromSlot = e.target.closest('.slot-card');
+      if (fromSlot && parseInt(fromSlot.dataset.fromSlot, 10) === slotIdx) return; // на себя
+      placeCard(poolId, slotIdx);
+    } else if (bank) {
+      e.preventDefault();
+      bank.classList.remove('drop-hover');
+      // Drop в банк = убрать из слота (если карточка была в слоте)
+      const fromCard = document.querySelector('.slot-card.dragging');
+      if (fromCard) removeFromSlot(parseInt(fromCard.dataset.fromSlot, 10));
+    }
+  });
+
+  /* --- Touch-drag (mobile) --- */
+  const ghost = document.getElementById('drag-ghost');
+
+  app.addEventListener('touchstart', (e) => {
+    const card = e.target.closest('.bank-item:not(.used), .slot-card');
+    if (!card || state.checked) return;
+    const t = e.touches[0];
+    touchDrag = {
+      poolId: parseInt(card.dataset.poolId, 10),
+      fromSlot: card.dataset.fromSlot !== undefined ? parseInt(card.dataset.fromSlot, 10) : null,
+      el: card,
+      startX: t.clientX, startY: t.clientY,
+      moved: false
+    };
+  }, { passive: true });
+
+  app.addEventListener('touchmove', (e) => {
+    if (!touchDrag) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchDrag.startX;
+    const dy = t.clientY - touchDrag.startY;
+    if (!touchDrag.moved && Math.hypot(dx, dy) > 10) {
+      touchDrag.moved = true;
+      ghost.textContent = cardText(state.currentCase, touchDrag.poolId);
+      ghost.style.display = 'block';
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+    if (touchDrag.moved) {
+      e.preventDefault(); // блокируем скролл страницы во время переноса
+      ghost.style.left = (t.clientX + 14) + 'px';
+      ghost.style.top = (t.clientY - 10) + 'px';
+      // Подсветка слота под пальцем
+      ghost.style.display = 'none';
+      const under = document.elementFromPoint(t.clientX, t.clientY);
+      ghost.style.display = 'block';
+      document.querySelectorAll('.slot.drag-over').forEach(el => el.classList.remove('drag-over'));
+      const slot = under && under.closest ? under.closest('.slot') : null;
+      if (slot) slot.classList.add('drag-over');
+    }
+  }, { passive: false });
+
+  app.addEventListener('touchend', (e) => {
+    if (!touchDrag) return;
+    ghost.style.display = 'none';
+    document.querySelectorAll('.slot.drag-over').forEach(el => el.classList.remove('drag-over'));
+
+    if (touchDrag.moved) {
+      const t = e.changedTouches[0];
+      ghost.style.display = 'none';
+      const under = document.elementFromPoint(t.clientX, t.clientY);
+      const slot = under && under.closest ? under.closest('.slot') : null;
+      const bank = under && under.closest ? under.closest('.bank') : null;
+      if (slot) {
+        placeCard(touchDrag.poolId, parseInt(slot.dataset.slot, 10));
+      } else if (bank && touchDrag.fromSlot !== null) {
+        removeFromSlot(touchDrag.fromSlot);
+      }
+      // Подавим последующий click, чтобы не было двойного переноса
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 350);
+    }
+    touchDrag = null;
+  });
+
+  /* --- Tap-to-place (клик/тап) --- */
+  let suppressClick = false;
+  app.addEventListener('click', (e) => {
+    if (suppressClick) return;
+    const bankItem = e.target.closest('.bank-item:not(.used)');
+    if (bankItem) { bankItemClick(parseInt(bankItem.dataset.poolId, 10)); return; }
+    const slotCard = e.target.closest('.slot-card');
+    if (slotCard) { slotCardClick(parseInt(slotCard.dataset.fromSlot, 10)); return; }
+  });
+}
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+
+if (!load()) {
+  state = defaultState();
+  const st = freshCaseState(0);
+  state.bankOrder = st.bankOrder;
+  state.slots = st.slots;
+}
+render();
+initInteractions();
+</script>
+</body>
+</html>

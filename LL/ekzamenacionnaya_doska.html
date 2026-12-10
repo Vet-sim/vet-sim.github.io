@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзаменационная доска · Латинский язык · Ветеринария</title>
+
+<!-- Печатные шрифты (меловую эстетику даёт текстура, а не рукописный шрифт) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   ЭКЗАМЕНАЦИОННАЯ ДОСКА — тренажёр по латинскому языку
+   Ветеринария · вариативная генерация заданий A–E
+   ============================================================ */
+
+/* ---------- 1. Палитра и переменные ---------- */
+:root{
+  --board:    #2A4B3C;               /* тёмно-зелёная доска */
+  --board-2:  #22402F;               /* тень на доске */
+  --chalk:    #F5F5F0;               /* белый мел — основной текст */
+  --chalk-dim: rgba(245,245,240,0.75);
+  --ok:       #A8D5A2;               /* светло-зелёный мел — верно */
+  --bad:      #E8A0A0;               /* розовый мел — ошибка */
+  --gold:     #F0DFAE;               /* бледно-жёлтый мел — акценты */
+  --wood:     #8B6F47;               /* деревянная рамка */
+  --tr:       0.3s ease;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; }
+
+.hidden{ display:none !important; }
+
+body{
+  font-family:'PT Serif', Georgia, serif;
+  color:var(--chalk);
+  min-height:100vh;
+  padding:34px 16px 60px;
+  /* деревянный фон «классной комнаты» вокруг доски */
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 38px),
+    linear-gradient(180deg, #96754E 0%, #7A5C3A 55%, #5E4429 100%);
+}
+
+/* ---------- 2. Доска: рамка, текстура, следы мела ---------- */
+.board{
+  position:relative;
+  max-width:920px;
+  margin:0 auto;
+  background:var(--board);
+  border:14px solid var(--wood);
+  border-radius:10px;
+  box-shadow:
+    0 24px 70px rgba(0,0,0,0.5),
+    inset 0 0 80px rgba(0,0,0,0.35);
+  padding:30px 36px 44px;
+  overflow:hidden;
+}
+/* SVG-шум — меловая пыль на поверхности доски */
+.board::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:0.14;
+  pointer-events:none;
+}
+/* размытые «следы стёртого мела» по углам */
+.smudge{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,0.9), transparent 70%);
+  filter:blur(22px);
+  opacity:0.08;
+  pointer-events:none;
+}
+.smudge.s1{ width:260px; height:150px; top:-40px; left:-60px; transform:rotate(-8deg); }
+.smudge.s2{ width:300px; height:170px; bottom:-50px; right:-70px; transform:rotate(6deg); }
+.smudge.s3{ width:180px; height:100px; top:40%; left:-80px; opacity:0.05; }
+
+/* полочка для мела под доской */
+.tray{
+  max-width:920px;
+  margin:0 auto;
+  height:14px;
+  background:linear-gradient(180deg, #A28457, #6E5233);
+  border-radius:0 0 6px 6px;
+  box-shadow:0 8px 18px rgba(0,0,0,0.4);
+}
+
+/* ---------- 3. Шапка доски ---------- */
+.board-head{
+  position:relative;
+  text-align:center;
+  padding-bottom:18px;
+  margin-bottom:22px;
+  border-bottom:2px dashed rgba(245,245,240,0.35);
+}
+.board-head h1{
+  font-family:'Merriweather','PT Serif',Georgia,serif;
+  font-size:30px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-shadow:0 0 8px rgba(245,245,240,0.25);
+}
+.board-head .sub{
+  margin-top:8px;
+  font-size:15px;
+  color:var(--chalk-dim);
+  letter-spacing:0.5px;
+}
+
+/* верхняя панель во время сессии */
+.topbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 18px;
+  margin-bottom:20px;
+  font-size:14px;
+  color:var(--chalk-dim);
+}
+.topbar b{ color:var(--chalk); font-weight:700; }
+.topbar .spacer{ flex:1; }
+.timer{
+  font-family:'Courier New', monospace;
+  font-weight:700;
+  font-size:17px;
+  color:var(--gold);
+  border:2px solid rgba(240,223,174,0.5);
+  border-radius:6px;
+  padding:4px 12px;
+}
+.timer.low{ color:var(--bad); border-color:rgba(232,160,160,0.6); animation:pulse 1s ease infinite; }
+@keyframes pulse{ 50%{ opacity:0.45; } }
+
+/* ---------- 4. Экраны ---------- */
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(14px); }
+  to  { opacity:1; transform:none; }
+}
+.anim{ animation:fadeUp 0.45s ease both; }
+
+/* --- стартовый экран: выбор режима --- */
+.modes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:640px){ .modes{ grid-template-columns:1fr; } }
+
+.mode-btn{
+  display:flex; flex-direction:column; gap:6px;
+  text-align:left;
+  min-height:96px;
+  padding:16px 20px;
+  background:rgba(245,245,240,0.04);
+  border:2px solid rgba(245,245,240,0.8);
+  border-radius:8px;
+  color:var(--chalk);
+  font-family:inherit;
+  cursor:pointer;
+  transition:var(--tr);
+}
+.mode-btn:hover:not(:disabled){
+  box-shadow:0 0 12px rgba(245,245,240,0.4); /* свечение мела при наведении */
+  background:rgba(245,245,240,0.08);
+  transform:translateY(-2px);
+}
+.mode-btn:active:not(:disabled){ transform:scale(0.98); }
+.mode-btn:disabled{ opacity:0.45; cursor:not-allowed; }
+.mode-btn .m-name{ font-size:17px; font-weight:700; letter-spacing:0.5px; }
+.mode-btn .m-desc{ font-size:13px; line-height:1.45; color:var(--chalk-dim); }
+
+.start-info{
+  margin-top:20px;
+  padding:14px 18px;
+  border:1px dashed rgba(245,245,240,0.4);
+  border-radius:8px;
+  font-size:13.5px;
+  line-height:1.6;
+  color:var(--chalk-dim);
+}
+.start-info b{ color:var(--gold); }
+
+/* --- задание --- */
+.task-head{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  margin-bottom:16px;
+}
+.type-badge{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  color:var(--gold);
+  border:1.5px solid rgba(240,223,174,0.55);
+  border-radius:6px;
+  padding:5px 12px;
+}
+.task-progress{ margin-left:auto; font-size:14px; color:var(--chalk-dim); }
+
+.condition{
+  font-size:17px;
+  line-height:1.6;
+  margin-bottom:18px;
+  padding:16px 18px;
+  background:rgba(245,245,240,0.05);
+  border-left:3px solid rgba(245,245,240,0.5);
+  border-radius:0 8px 8px 0;
+}
+.condition .lat{ font-size:19px; }
+
+/* латынь — печатный моноширинный «мел» */
+.lat{
+  font-family:'Courier New', monospace;
+  font-weight:700;
+  letter-spacing:0.5px;
+  color:#FFFDF2;
+  text-shadow:0 0 6px rgba(245,245,240,0.22);
+}
+
+/* шаги задания */
+.steps-recap{ margin-bottom:14px; }
+.step-row{
+  display:flex; align-items:baseline; gap:10px;
+  font-size:13.5px;
+  color:var(--chalk-dim);
+  padding:4px 0;
+}
+.step-row .mark-ok{ color:var(--ok); font-weight:700; }
+.step-row .mark-bad{ color:var(--bad); font-weight:700; }
+
+.step-q{
+  font-size:16px;
+  font-weight:700;
+  margin-bottom:14px;
+  line-height:1.5;
+}
+
+/* варианты ответа */
+.options{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:640px){ .options{ grid-template-columns:1fr; } }
+.opt{
+  display:flex; align-items:center; gap:12px;
+  min-height:50px;
+  padding:10px 16px;
+  text-align:left;
+  font-size:15.5px;
+  font-family:inherit;
+  color:var(--chalk);
+  background:rgba(245,245,240,0.04);
+  border:2px solid rgba(245,245,240,0.75);
+  border-radius:8px;
+  cursor:pointer;
+  transition:var(--tr);
+}
+.opt:hover:not(:disabled){
+  box-shadow:0 0 12px rgba(245,245,240,0.4);
+  background:rgba(245,245,240,0.08);
+}
+.opt:active:not(:disabled){ transform:scale(0.98); }
+.opt:disabled{ cursor:default; }
+.opt .num{
+  flex-shrink:0;
+  width:26px; height:26px;
+  display:flex; align-items:center; justify-content:center;
+  border:1.5px solid rgba(245,245,240,0.6);
+  border-radius:50%;
+  font-size:13px;
+  font-weight:700;
+  color:var(--chalk-dim);
+}
+.opt.ok-answer{
+  border-color:var(--ok);
+  color:var(--ok);
+  background:rgba(168,213,162,0.10);
+  box-shadow:0 0 10px rgba(168,213,162,0.25);
+}
+.opt.ok-answer .num{ border-color:var(--ok); color:var(--ok); }
+.opt.bad-answer{
+  border-color:var(--bad);
+  color:var(--bad);
+  background:rgba(232,160,160,0.08);
+}
+.opt.bad-answer .num{ border-color:var(--bad); color:var(--bad); }
+.opt.dim{ opacity:0.5; }
+
+/* обратная связь после проверки шага */
+.feedback{
+  margin-top:14px;
+  padding:12px 16px;
+  border-radius:8px;
+  font-size:14.5px;
+  line-height:1.55;
+  display:none;
+}
+.feedback.show{ display:block; animation:fadeUp 0.3s ease both; }
+.feedback.f-ok{ border:1.5px solid rgba(168,213,162,0.6); color:var(--ok); background:rgba(168,213,162,0.07); }
+.feedback.f-bad{ border:1.5px solid rgba(232,160,160,0.6); color:var(--bad); background:rgba(232,160,160,0.06); }
+
+/* кнопка «Дальше / Следующее задание» */
+.nav-row{ margin-top:20px; display:flex; justify-content:flex-end; }
+
+/* ---------- 5. Кнопки-мел ---------- */
+.btn-chalk{
+  min-height:48px;
+  padding:11px 24px;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  color:var(--chalk);
+  background:transparent;
+  border:2px solid rgba(245,245,240,0.85);
+  border-radius:6px;
+  cursor:pointer;
+  transition:var(--tr);
+}
+.btn-chalk:hover:not(:disabled){
+  box-shadow:0 0 12px rgba(245,245,240,0.4);
+  background:rgba(245,245,240,0.08);
+}
+.btn-chalk:active:not(:disabled){ transform:scale(0.97); }
+.btn-chalk:disabled{ opacity:0.45; cursor:not-allowed; }
+.btn-chalk.small{ min-height:40px; padding:7px 16px; font-size:13px; font-weight:400; }
+.btn-chalk.accent{ border-color:rgba(240,223,174,0.8); color:var(--gold); }
+.btn-chalk.accent:hover:not(:disabled){ box-shadow:0 0 12px rgba(240,223,174,0.4); background:rgba(240,223,174,0.07); }
+.btn-chalk.ghost{ border-style:dashed; border-color:rgba(245,245,240,0.5); color:var(--chalk-dim); }
+
+/* ---------- 6. Конструктор рецепта (тип D) ---------- */
+.recipe-line{
+  min-height:64px;
+  padding:12px 16px;
+  margin-bottom:6px;
+  background:rgba(245,245,240,0.04);
+  border:2px dashed rgba(245,245,240,0.45);
+  border-radius:8px;
+  display:flex; flex-wrap:wrap; gap:8px;
+  align-items:center;
+}
+.recipe-line .line-label{
+  font-size:12px;
+  color:var(--chalk-dim);
+  letter-spacing:0.5px;
+  width:100%;
+}
+.recipe-line:empty::after{
+  content:'Кликните по блокам ниже — они появятся здесь, в порядке рецепта';
+  font-size:13px;
+  color:var(--chalk-dim);
+  font-style:italic;
+}
+.chip{
+  display:inline-flex; align-items:center;
+  min-height:44px;
+  padding:8px 14px;
+  font-size:14.5px;
+  font-family:inherit;
+  color:var(--chalk);
+  background:rgba(245,245,240,0.06);
+  border:2px solid rgba(245,245,240,0.7);
+  border-radius:6px;
+  cursor:pointer;
+  transition:var(--tr);
+}
+.chip:hover:not(:disabled){ box-shadow:0 0 10px rgba(245,245,240,0.35); background:rgba(245,245,240,0.1); }
+.chip:active:not(:disabled){ transform:scale(0.96); }
+.chip.ok-answer{ border-color:var(--ok); color:var(--ok); background:rgba(168,213,162,0.1); }
+.chip.bad-answer{ border-color:var(--bad); color:var(--bad); background:rgba(232,160,160,0.08); }
+.chip.static{ cursor:default; }
+.bank{ margin-top:14px; }
+.bank-label{ font-size:13px; color:var(--chalk-dim); margin-bottom:10px; letter-spacing:0.5px; }
+.bank-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.recipe-actions{ margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+
+/* ---------- 7. Поиск ошибки (тип E) ---------- */
+.recipe-text{
+  font-size:18px;
+  line-height:2.1;
+  padding:14px 16px;
+  background:rgba(245,245,240,0.05);
+  border:1px dashed rgba(245,245,240,0.35);
+  border-radius:8px;
+  margin-bottom:16px;
+}
+.word{
+  display:inline-block;
+  padding:3px 6px;
+  border-radius:5px;
+  border:2px solid transparent;
+  cursor:pointer;
+  font-family:'Courier New', monospace;
+  font-weight:700;
+  transition:var(--tr);
+}
+.word.ru-sig{
+  font-family:'PT Serif', Georgia, serif;
+  font-weight:400;
+  font-size:15.5px;
+  color:var(--chalk-dim);
+}
+.word:hover:not(:disabled){ border-color:rgba(245,245,240,0.6); background:rgba(245,245,240,0.07); }
+.word:disabled{ cursor:default; }
+.word.picked{ border-color:var(--bad); color:var(--bad); background:rgba(232,160,160,0.08); }
+.word.reveal{ border-color:var(--ok); color:var(--ok); background:rgba(168,213,162,0.1); }
+
+/* ---------- 8. Итоговый экран ---------- */
+.result-box{
+  padding:20px 22px;
+  border:2px solid rgba(245,245,240,0.5);
+  border-radius:10px;
+}
+.result-title{ font-size:20px; font-weight:700; letter-spacing:1px; margin-bottom:14px; }
+.result-line{ font-size:15.5px; padding:5px 0; }
+.result-sep{ border-top:1.5px dashed rgba(245,245,240,0.35); margin:10px 0; }
+.result-type{ display:flex; gap:10px; align-items:baseline; padding:4px 0; font-size:15px; }
+.result-type .r-name{ flex:1; }
+.result-type .r-score{ font-family:'Courier New', monospace; font-weight:700; }
+.result-type .r-weak{ color:var(--bad); font-size:13px; white-space:nowrap; }
+.grade{
+  margin-top:6px;
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:1px;
+  color:var(--gold);
+  text-shadow:0 0 10px rgba(240,223,174,0.3);
+}
+.grade.g-ok{ color:var(--ok); }
+.grade.g-bad{ color:var(--bad); }
+.result-actions{ margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
+
+/* ---------- 9. Модальное окно подтверждения ---------- */
+.modal-overlay{
+  position:fixed; inset:0;
+  background:rgba(10,25,18,0.7);
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  z-index:50;
+  animation:fadeUp 0.25s ease both;
+}
+.modal{
+  width:100%; max-width:400px;
+  background:var(--board);
+  border:2px solid rgba(245,245,240,0.7);
+  border-radius:12px;
+  padding:26px 24px;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  animation:fadeUp 0.3s ease both;
+}
+.modal h3{ font-size:18px; margin-bottom:10px; }
+.modal p{ font-size:14px; color:var(--chalk-dim); line-height:1.55; margin-bottom:20px; }
+.modal-actions{ display:flex; gap:10px; }
+.modal-actions .btn-chalk{ flex:1; }
+
+/* ---------- 10. Подвал ---------- */
+.board-foot{
+  margin-top:26px;
+  text-align:center;
+  font-size:12.5px;
+  color:var(--chalk-dim);
+  line-height:1.7;
+}
+
+/* ---------- 11. Адаптив ---------- */
+@media (max-width:640px){
+  body{ padding:14px 8px 40px; }
+  .board{ border-width:10px; padding:20px 16px 30px; }
+  .board-head h1{ font-size:22px; }
+  .board-head .sub{ font-size:13px; }
+  .condition{ font-size:15px; }
+  .condition .lat{ font-size:16px; }
+  .recipe-text{ font-size:15.5px; line-height:2.2; }
+  .topbar{ font-size:13px; }
+  .timer{ font-size:15px; }
+  .result-actions{ flex-direction:column; }
+  .result-actions .btn-chalk{ width:100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="board">
+  <div class="smudge s1"></div>
+  <div class="smudge s2"></div>
+  <div class="smudge s3"></div>
+
+  <!-- ======= ШАПКА ДОСКИ ======= -->
+  <header class="board-head">
+    <h1>Экзаменационная доска</h1>
+    <p class="sub">Латинский язык · Ветеринария · задания генерируются заново при каждом запуске</p>
+  </header>
+
+  <!-- ======= ВЕРХНЯЯ ПАНЕЛЬ СЕССИИ ======= -->
+  <div class="topbar hidden" id="topbar">
+    <span id="tbMode"></span>
+    <span id="tbTask"></span>
+    <span>Верно: <b id="tbOk">0</b> · Ошибки: <b id="tbErr">0</b></span>
+    <span class="spacer"></span>
+    <span class="timer hidden" id="tbTimer">40:00</span>
+    <button type="button" class="btn-chalk small ghost" id="exitBtn">В меню</button>
+  </div>
+
+  <!-- ======= ЭКРАН 1. ВЫБОР РЕЖИМА ======= -->
+  <section id="screen-start" class="anim">
+    <div class="modes" id="modesBox">
+      <!-- карточки режимов вставит скрипт -->
+    </div>
+    <div class="start-info" id="startInfo"></div>
+    <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+      <button type="button" class="btn-chalk small ghost" id="startEraseBtn">Стереть доску (сброс статистики)</button>
+    </div>
+  </section>
+
+  <!-- ======= ЭКРАН 2. ЗАДАНИЕ ======= -->
+  <section id="screen-quiz" class="hidden">
+    <div class="task-head">
+      <span class="type-badge" id="taskType"></span>
+      <span class="task-progress" id="taskProgress"></span>
+    </div>
+    <div class="condition anim" id="taskCondition"></div>
+    <div class="steps-recap" id="stepsRecap"></div>
+    <div id="stepArea" class="anim"><!-- текущий шаг --></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav-row">
+      <button type="button" class="btn-chalk hidden" id="nextBtn">Дальше →</button>
+    </div>
+  </section>
+
+  <!-- ======= ЭКРАН 3. ИТОГИ ======= -->
+  <section id="screen-results" class="hidden">
+    <div class="result-box" id="resultBox"></div>
+    <div class="result-actions" id="resultActions"></div>
+  </section>
+
+  <footer class="board-foot">
+    Тренажёр не повторяет экзаменационные тесты дословно: каждый вопрос собирается из базы слов, терминов и рецептурных шаблонов —<br>
+    запомнить ответы нельзя, только освоить правило. Каждый шаг проверяется сразу, до перехода к следующему.
+  </footer>
+</div>
+<div class="tray"></div>
+
+<!-- ======= МОДАЛЬНОЕ ОКНО «СТЕРЕТЬ ДОСКУ» ======= -->
+<div class="modal-overlay hidden" id="eraseModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Стереть доску?</h3>
+    <p>Статистика и «слабые звенья» будут удалены с этого устройства. Историю нельзя восстановить.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-chalk" id="eraseCancel">Отмена</button>
+      <button type="button" class="btn-chalk accent" id="eraseConfirm">Стереть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   ДАННЫЕ — ПУЛЫ «АТОМОВ»
+   Из них при каждом запуске собираются новые задания.
+   ============================================================ */
+
+/* ---------- Существительные всех 5 склонений ----------
+   decl: 0=I, 1=II, 2=III, 3=IV, 4=V
+   sub (только III): consonans / vocalis / mixta
+   ruG — род РУССКОГО перевода (для согласования прилагательных в переводе) */
+var POOL_NOUNS = [
+  { nom:'vacca',      gen:'vaccae',      genpl:'vaccarum',     stem:'vacc',     gender:'f', decl:0, sub:null,        ru:'корова',          ruG:'f' },
+  { nom:'costa',      gen:'costae',      genpl:'costarum',     stem:'cost',     gender:'f', decl:0, sub:null,        ru:'ребро',           ruG:'n' },
+  { nom:'vena',       gen:'venae',       genpl:'venarum',      stem:'ven',      gender:'f', decl:0, sub:null,        ru:'вена',            ruG:'f' },
+  { nom:'gutta',      gen:'guttae',      genpl:'guttarum',     stem:'gutt',     gender:'f', decl:0, sub:null,        ru:'капля',           ruG:'f' },
+  { nom:'aqua',       gen:'aquae',       genpl:'aquarum',      stem:'aqu',      gender:'f', decl:0, sub:null,        ru:'вода',            ruG:'f' },
+  { nom:'lingua',     gen:'linguae',     genpl:'linguarum',    stem:'lingu',    gender:'f', decl:0, sub:null,        ru:'язык',            ruG:'m' },
+  { nom:'musculus',   gen:'musculi',     genpl:'musculorum',   stem:'muscul',   gender:'m', decl:1, sub:null,        ru:'мышца',           ruG:'f' },
+  { nom:'cranium',    gen:'cranii',      genpl:'craniorum',    stem:'crani',    gender:'n', decl:1, sub:null,        ru:'череп',           ruG:'m' },
+  { nom:'stomachus',  gen:'stomachi',    genpl:'stomachorum',  stem:'stomach',  gender:'m', decl:1, sub:null,        ru:'желудок',         ruG:'m' },
+  { nom:'ligamentum', gen:'ligamenti',   genpl:'ligamentorum', stem:'ligament', gender:'n', decl:1, sub:null,        ru:'связка',          ruG:'f' },
+  { nom:'oculus',     gen:'oculi',       genpl:'oculorum',     stem:'ocul',     gender:'m', decl:1, sub:null,        ru:'глаз',            ruG:'m' },
+  { nom:'caecum',     gen:'caeci',       genpl:'caecorum',     stem:'caec',     gender:'n', decl:1, sub:null,        ru:'слепая кишка',    ruG:'f' },
+  { nom:'radix',      gen:'radicis',     genpl:'radicum',      stem:'radic',    gender:'f', decl:2, sub:'consonans', ru:'корень',          ruG:'m' },
+  { nom:'corpus',     gen:'corporis',    genpl:'corporum',     stem:'corpor',   gender:'n', decl:2, sub:'consonans', ru:'тело',            ruG:'n' },
+  { nom:'pes',        gen:'pedis',       genpl:'pedum',        stem:'ped',      gender:'m', decl:2, sub:'consonans', ru:'стопа',           ruG:'f' },
+  { nom:'pulmo',      gen:'pulmonis',    genpl:'pulmonum',     stem:'pulmon',   gender:'m', decl:2, sub:'consonans', ru:'лёгкое',          ruG:'n' },
+  { nom:'ren',        gen:'renis',       genpl:'renum',        stem:'ren',      gender:'m', decl:2, sub:'consonans', ru:'почка',           ruG:'f' },
+  { nom:'hepar',      gen:'hepatis',     genpl:'hepatum',      stem:'hepat',    gender:'n', decl:2, sub:'consonans', ru:'печень',          ruG:'f' },
+  { nom:'cor',        gen:'cordis',      genpl:'cordum',       stem:'cord',     gender:'n', decl:2, sub:'consonans', ru:'сердце',          ruG:'n' },
+  { nom:'fel',        gen:'fellis',      genpl:'fellium',      stem:'fell',     gender:'n', decl:2, sub:'vocalis',   ru:'жёлчь',           ruG:'f' },
+  { nom:'pars',       gen:'partis',      genpl:'partium',      stem:'part',     gender:'f', decl:2, sub:'mixta',     ru:'часть',           ruG:'f' },
+  { nom:'os',         gen:'ossis',       genpl:'ossium',       stem:'oss',      gender:'n', decl:2, sub:'mixta',     ru:'кость',           ruG:'f' },
+  { nom:'apis',       gen:'apis',        genpl:'apium',        stem:'ap',       gender:'f', decl:2, sub:'mixta',     ru:'пчела',           ruG:'f' },
+  { nom:'tussis',     gen:'tussis',      genpl:'tussium',      stem:'tuss',     gender:'f', decl:2, sub:'mixta',     ru:'кашель',          ruG:'m' },
+  { nom:'fructus',    gen:'fructus',     genpl:'fructuum',     stem:'fruct',    gender:'m', decl:3, sub:null,        ru:'плод',            ruG:'m' },
+  { nom:'cornu',      gen:'cornus',      genpl:'cornuum',      stem:'corn',     gender:'n', decl:3, sub:null,        ru:'рог',             ruG:'m' },
+  { nom:'genu',       gen:'genus',       genpl:'genuum',       stem:'gen',      gender:'n', decl:3, sub:null,        ru:'колено',          ruG:'n' },
+  { nom:'sinus',      gen:'sinus',       genpl:'sinuum',       stem:'sin',      gender:'m', decl:3, sub:null,        ru:'пазуха',          ruG:'m' },
+  { nom:'ductus',     gen:'ductus',      genpl:'ductuum',      stem:'duct',     gender:'m', decl:3, sub:null,        ru:'проток',          ruG:'m' },
+  { nom:'dies',       gen:'diei',        genpl:'dierum',       stem:'die',      gender:'f', decl:4, sub:null,        ru:'день',            ruG:'m' },
+  { nom:'res',        gen:'rei',         genpl:'rerum',        stem:'re',       gender:'f', decl:4, sub:null,        ru:'вещь, дело',      ruG:'f' },
+  { nom:'facies',     gen:'faciei',      genpl:'facierum',     stem:'facie',    gender:'f', decl:4, sub:null,        ru:'поверхность',     ruG:'f' }
+];
+
+/* ---------- Прилагательные ----------
+   group: 1 = прилагательные I–II склонения (longus, -a, -um)
+          2 = прилагательные III склонения, два окончания (-is, -e)
+   acc/neutPl — дополнительные формы для вариантов ответа
+   ruM/ruF/ruN — перевод с согласованием по РУССКОМУ роду */
+var POOL_ADJ = [
+  { masc:'longus',        fem:'longa',        neut:'longum',        opt4:'longae',        group:1, ruM:'длинный',        ruF:'длинная',        ruN:'длинное' },
+  { masc:'albus',         fem:'alba',         neut:'album',         opt4:'albae',         group:1, ruM:'белый',          ruF:'белая',          ruN:'белое' },
+  { masc:'niger',         fem:'nigra',        neut:'nigrum',        opt4:'nigrae',        group:1, ruM:'чёрный',         ruF:'чёрная',         ruN:'чёрное' },
+  { masc:'ruber',         fem:'rubra',        neut:'rubrum',        opt4:'rubrae',        group:1, ruM:'красный',        ruF:'красная',        ruN:'красное' },
+  { masc:'parvus',        fem:'parva',        neut:'parvum',        opt4:'parvae',        group:1, ruM:'малый',          ruF:'малая',          ruN:'малое' },
+  { masc:'magnus',        fem:'magna',        neut:'magnum',        opt4:'magnae',        group:1, ruM:'большой',        ruF:'большая',        ruN:'большое' },
+  { masc:'profundus',     fem:'profunda',     neut:'profundum',     opt4:'profundae',     group:1, ruM:'глубокий',       ruF:'глубокая',       ruN:'глубокое' },
+  { masc:'latus',         fem:'lata',         neut:'latum',         opt4:'latae',         group:1, ruM:'широкий',        ruF:'широкая',        ruN:'широкое' },
+  { masc:'brevis',        fem:'brevis',       neut:'breve',         acc:'brevem',         neutPl:'brevia',        group:2, ruM:'короткий',  ruF:'короткая',  ruN:'короткое' },
+  { masc:'superficialis', fem:'superficialis',neut:'superficiale',  acc:'superficialem',  neutPl:'superficialia', group:2, ruM:'поверхностный', ruF:'поверхностная', ruN:'поверхностное' },
+  { masc:'lateralis',     fem:'lateralis',    neut:'laterale',      acc:'lateralem',      neutPl:'lateralia',     group:2, ruM:'боковой',   ruF:'боковая',   ruN:'боковое' }
+];
+
+/* ---------- Терминоэлементы ----------
+   Органные ТЭ (корень) и суффиксы патологии/операции/боль */
+var ORGANS = [
+  { n:'cardi-',    ru:'сердце',           ruGen:'сердца' },
+  { n:'nephr-',    ru:'почка',            ruGen:'почки' },
+  { n:'hepat-',    ru:'печень',           ruGen:'печени' },
+  { n:'gastr-',    ru:'желудок',          ruGen:'желудка' },
+  { n:'enter-',    ru:'кишка',            ruGen:'кишки' },
+  { n:'ot-',       ru:'ухо',              ruGen:'уха' },
+  { n:'rhin-',     ru:'нос',              ruGen:'носа' },
+  { n:'mast-',     ru:'молочная железа',  ruGen:'молочной железы' },
+  { n:'arthr-',    ru:'сустав',           ruGen:'сустава' },
+  { n:'blephar-',  ru:'веко',             ruGen:'века' },
+  { n:'neur-',     ru:'нерв',             ruGen:'нерва' },
+  { n:'odont-',    ru:'зуб',              ruGen:'зуба' },
+  { n:'metr-',     ru:'матка',            ruGen:'матки' },
+  { n:'cholecyst-',ru:'желчный пузырь',   ruGen:'желчного пузыря' },
+  { n:'my-',       ru:'мышца',            ruGen:'мышцы' }
+];
+var SUFFIXES = [
+  { s:'-itis',    ru:'воспаление' },
+  { s:'-oma',     ru:'опухоль' },
+  { s:'-osis',    ru:'перерождение' },
+  { s:'-ectomia', ru:'удаление' },
+  { s:'-algia',   ru:'боль' }
+];
+/* Верные пары «орган + суффикс» с эталонным написанием термина */
+var PAIRS = [
+  [1,0,'nephritis'],[2,0,'hepatitis'],[3,0,'gastritis'],[4,0,'enteritis'],[5,0,'otitis'],[6,0,'rhinitis'],
+  [7,0,'mastitis'],[8,0,'arthritis'],[9,0,'blepharitis'],[10,0,'neuritis'],[12,0,'metritis'],[13,0,'cholecystitis'],
+  [2,1,'hepatoma'],[10,1,'neuroma'],[11,1,'odontoma'],[14,1,'myoma'],[0,1,'cardioma'],[1,1,'nephroma'],
+  [1,2,'nephrosis'],[2,2,'hepatosis'],[3,2,'gastrosis'],[4,2,'enterosis'],[8,2,'arthrosis'],[10,2,'neurosis'],[13,2,'cholecystosis'],
+  [1,3,'nephrectomia'],[2,3,'hepatectomia'],[3,3,'gastrectomia'],[4,3,'enterectomia'],
+  [0,4,'cardialgia'],[5,4,'otalgia'],[10,4,'neuralgia'],[3,4,'gastralgia'],[4,4,'enteralgia'],[11,4,'odontalgia']
+];
+
+/* ---------- Рецептурная лексика ---------- */
+/* Вещества: gen — Gen. sing. для рецепта, nom — словарная форма,
+   ab/ruIns — только для свечей (Abl. после cum и русский творительный) */
+var SUBSTANCES = [
+  { gen:'Analgini',     nom:'Analginum',     ru:'анальгина',     ab:null,       ruIns:null },
+  { gen:'Tetracyclini', nom:'Tetracyclinum', ru:'тетрациклина',  ab:null,       ruIns:null },
+  { gen:'Rivanoli',     nom:'Rivanolum',     ru:'риванола',      ab:null,       ruIns:null },
+  { gen:'Valerianae',   nom:'Valeriana',     ru:'валерианы',     ab:null,       ruIns:null },
+  { gen:'Streptocidi',  nom:'Streptocidum',  ru:'стрептоцида',   ab:null,       ruIns:null },
+  { gen:'Euphyllini',   nom:'Euphyllinum',   ru:'эуфиллина',     ab:'Euphyllino',  ruIns:'эуфиллином' },
+  { gen:'Ichthyoli',    nom:'Ichthyolum',    ru:'ихтиола',       ab:'Ichthyolo',   ruIns:'ихтиолом' },
+  { gen:'Camphorae',    nom:'Camphora',      ru:'камфоры',       ab:null,       ruIns:null },
+  { gen:'Glucosi',      nom:'Glucosum',      ru:'глюкозы',       ab:null,       ruIns:null },
+  { gen:'Furacilini',   nom:'Furacilinum',   ru:'фурацилина',    ab:'Furacilino',  ruIns:'фурацилином' }
+];
+
+/* Рецептурные глаголы и обороты (из урока 16) — используются и как ловушки */
+var POOL_RECIPE_VERBS = ['Rp.', 'D.t.d.', 'S.', 'Misce, fiat', 'Recipe', 'ad', 'N.', 'cum'];
+
+/* ---------- Шаблоны рецептов для типа D и типа E ----------
+   Каждая форма — свой набор блоков и своих ошибок.
+   Дозированные формы — Acc. sing. (Tabulettam, Pulverem),
+   жидкие/недозированные — Nom. sing. (Solutio, Tinctura, Unguentum, Suppositorium) */
+var RECIPE_TEMPLATES = [
+  {
+    group:'таблетки',
+    make:function(subst, other){
+      var dose = pick(['0,5','0,25','0,1']);
+      var n = pick([10, 20, 6, 12]);
+      var sig = pick(['По 1 таблетке 2 раза в день', 'По 1 таблетке 3 раза в день']);
+      var blocks = ['Rp.:', 'Tabulettam', subst.gen, dose, 'D.t.d.', 'N.', String(n), 'S.', sig];
+      var sit = 'Выпишите ' + n + ' таблеток ' + subst.ru + ' по ' + dose + ' г.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['Misce, fiat.', 'Unguentum', 'ad']),
+        corruptions: [
+          { find:'Tabulettam', wrong:'Tabuletta', hint:'Форма «таблетка» стоит в Accusativus singularis: Tabulettam.', options:['Tabulettam', 'Tabuletta', 'Tabulettas'] },
+          { find:'D.t.d.', wrong:'D.s.d.', hint:'Верная аббревиатура — D.t.d. (Da tales doses).', options:['D.t.d.', 'D.s.d.', 'D.d.t.'] },
+          { find:subst.gen, wrong:subst.nom, hint:'Название вещества — в Genetivus singularis.', options:[subst.gen, subst.nom, other.gen] }
+        ]
+      };
+    }
+  },
+  {
+    group:'мазь',
+    make:function(subst, other){
+      var amount = pick(['10,0', '20,0', '5,0']);
+      var sig = pick(['Смазывать поражённый участок кожи 2 раза в день', 'Наносить на рану тонким слоем 1 раз в день']);
+      var blocks = ['Rp.:', 'Unguentum', subst.gen, amount, 'S.', sig];
+      var sit = 'Выпишите ' + amount + ' мази ' + subst.ru + '.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['D.t.d.', 'Suppositorium', 'N.']),
+        corruptions: [
+          { find:'Unguentum', wrong:'Unguenti', hint:'Недозированная форма выписывается в Nominativus singularis: Unguentum.', options:['Unguentum', 'Unguenti', 'Unguento'] },
+          { find:subst.gen, wrong:subst.nom, hint:'Название вещества — в Genetivus singularis.', options:[subst.gen, subst.nom, other.gen] }
+        ]
+      };
+    }
+  },
+  {
+    group:'раствор',
+    make:function(subst, other){
+      var pct = pick(['0,1%', '1%', '2%', '5%']);
+      var vol = pick(['100 ml', '200 ml', '50 ml', '10 ml']);
+      var sig = pick(['Для промывания ран 2 раза в день', 'Для обработки кожи 1 раз в день']);
+      var blocks = ['Rp.:', 'Solutio', subst.gen, pct, vol, 'S.', sig];
+      var sit = 'Выпишите ' + vol.replace(' ml', ' мл') + ' ' + pct + ' раствора ' + subst.ru + '.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['N.', 'Misce, fiat.', 'Tabulettam']),
+        corruptions: [
+          { find:'Solutio', wrong:'Solutionis', hint:'Жидкая недозированная форма — в Nominativus singularis: Solutio.', options:['Solutio', 'Solutionis', 'Solutionem'] },
+          { find:subst.gen, wrong:subst.nom, hint:'Название вещества — в Genetivus singularis.', options:[subst.gen, subst.nom, other.gen] }
+        ]
+      };
+    }
+  },
+  {
+    group:'настойка',
+    make:function(subst, other){
+      var vol = pick(['25 ml', '30 ml', '50 ml']);
+      var sig = pick(['Принимать по 25 капель 3 раза в день', 'По 30 капель 2 раза в день']);
+      var blocks = ['Rp.:', 'Tinctura', 'Valerianae', vol, 'S.', sig];
+      var sit = 'Выпишите ' + vol + ' настойки валерианы.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['D.t.d.', 'Tabulettam', 'cum']),
+        corruptions: [
+          { find:'Tinctura', wrong:'Tincturae', hint:'Недозированная форма — в Nominativus singularis: Tinctura.', options:['Tinctura', 'Tincturae', 'Tincturam'] },
+          { find:'Valerianae', wrong:'Valeriana', hint:'Название вещества — в Genetivus singularis: Valerianae.', options:['Valerianae', 'Valeriana', 'Valerianam'] }
+        ]
+      };
+    }
+  },
+  {
+    group:'свечи',
+    make:function(subst, other){
+      var dose = pick(['2,0', '1,0', '0,5']);
+      var n = pick([6, 10, 12]);
+      var sig = pick(['По 1 свече на ночь', 'По 1 свече 2 раза в день']);
+      var blocks = ['Rp.:', 'Suppositorium', 'cum', subst.ab, dose, 'D.t.d.', 'N.', String(n), 'S.', sig];
+      var sit = 'Выпишите ' + n + ' свечей с ' + subst.ruIns + ' по ' + dose + ' г.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['Misce, fiat.', 'Tinctura', 'Unguentum']),
+        corruptions: [
+          { find:subst.ab, wrong:subst.nom, hint:'После предлога cum название вещества стоит в Ablativus singularis.', options:[subst.ab, subst.nom, subst.gen] },
+          { find:'D.t.d.', wrong:'D.s.d.', hint:'Верная аббревиатура — D.t.d. (Da tales doses).', options:['D.t.d.', 'D.s.d.', 'D.d.t.'] }
+        ]
+      };
+    }
+  },
+  {
+    group:'порошок',
+    make:function(subst, other){
+      var dose = pick(['0,5', '0,25', '1,0']);
+      var n = pick([6, 10, 12]);
+      var sig = pick(['По 1 порошку 3 раза в день', 'По 1 порошку 2 раза в день']);
+      var blocks = ['Rp.:', 'Pulverem', subst.gen, dose, 'D.t.d.', 'N.', String(n), 'S.', sig];
+      var sit = 'Выпишите ' + n + ' порошков ' + subst.ru + ' по ' + dose + ' г.';
+      return {
+        sit: sit, blocks: blocks,
+        distr: pick(['Unguentum', 'ad', 'Misce, fiat.']),
+        corruptions: [
+          { find:'Pulverem', wrong:'Pulvis', hint:'Форма «порошок» стоит в Accusativus singularis: Pulverem.', options:['Pulverem', 'Pulvis', 'Pulveris'] },
+          { find:'D.t.d.', wrong:'D.s.d.', hint:'Верная аббревиатура — D.t.d. (Da tales doses).', options:['D.t.d.', 'D.s.d.', 'D.d.t.'] },
+          { find:subst.gen, wrong:subst.nom, hint:'Название вещества — в Genetivus singularis.', options:[subst.gen, subst.nom, other.gen] }
+        ]
+      };
+    }
+  }
+];
+
+/* ---------- Варианты формулировок (ротация, чтобы не заучивался вид вопроса) ---------- */
+var PHRASES = {
+  A1: ['Определите склонение существительного', 'К какому склонению относится слово?', 'Укажите склонение слова'],
+  A2: ['Образуйте Genetivus pluralis', 'Поставьте слово в Gen. plur.', 'Какова форма Genetivus pluralis?'],
+  A3III: ['Объясните: к какому типу III склонения относится слово?', 'Определите тип III склонения', 'Какой тип III склонения у этого слова?'],
+  A3G: ['Определите род существительного', 'Укажите род слова', 'Каков род существительного?'],
+  B1: ['Выберите форму прилагательного для Nom. sing.', 'Согласуйте прилагательное с существительным (им. п., ед. ч.)', 'Какая форма прилагательного верна?'],
+  B2: ['Переведите полученный термин', 'Как переводится термин?', 'Выберите перевод термина'],
+  C1: ['Переведите термин', 'Как переводится термин?', 'Выберите правильный перевод'],
+  C2: ['Из каких терминоэлементов состоит термин?', 'Укажите состав термина', 'Разберите термин по терминоэлементам'],
+  D: ['Соберите рецепт по ситуации', 'Составьте рецепт из блоков', 'Выпишите рецепт, расставив блоки в верном порядке'],
+  E1: ['В каком слове ошибка? Нажмите на него', 'Найдите ошибку в рецепте — кликните по неверному слову', 'Укажите слово с ошибкой'],
+  E2: ['Как правильно?', 'Выберите верный вариант', 'Исправьте ошибку']
+};
+
+/* ---------- Типы заданий и режимы ---------- */
+var TYPE_INFO = {
+  A: { name:'Склонения и падежи' },
+  B: { name:'Согласование прилагательных' },
+  C: { name:'Терминоэлементы' },
+  D: { name:'Рецепт — конструктор' },
+  E: { name:'Найди ошибку' }
+};
+var MODES = [
+  { key:'quick', name:'Быстрый',        n:5,  timer:0,     desc:'По 1 заданию каждого типа (A–E). Разминка на 10 минут.' },
+  { key:'full',  name:'Полный',         n:15, timer:0,     desc:'По 3 задания каждого типа. Основная подготовка, 30 минут.' },
+  { key:'exam',  name:'Экзамен',        n:20, timer:40*60, desc:'Случайная смесь заданий + таймер 40 минут. Имитация экзамена.' },
+  { key:'weak',  name:'Слабое звено',   n:10, timer:0,     desc:'Только те типы, где были ошибки в прошлый раз.' }
+];
+var DECL_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+var LS_KEY = 'doska_latina_v1';
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* собирает варианты ответа: массив {t, ok}, перемешивает, возвращает {options, correct} */
+function buildOptions(pairs){
+  var opts = shuffle(pairs);
+  var correct = 0;
+  for (var i = 0; i < opts.length; i++){ if (opts[i].ok){ correct = i; break; } }
+  return { options: opts, correct: correct };
+}
+
+/* оборачивает латынь в спан с «меловым» шрифтом */
+function lat(s){ return '<span class="lat">' + s + '</span>'; }
+
+/* определяет, латинский ли токен (для класса шрифта) */
+function isLatinToken(s){ return !/[\u0400-\u04FF]/.test(s); }
+
+/* ---------- localStorage: слабые звенья и статистика ---------- */
+function loadStats(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    var st = JSON.parse(raw);
+    /* автоочистка через 7 дней */
+    if (st.savedAt && (Date.now() - st.savedAt > 7 * 24 * 3600 * 1000)){
+      localStorage.removeItem(LS_KEY);
+      return null;
+    }
+    return st;
+  } catch(e) { return null; }
+}
+function saveStats(stats){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(stats)); } catch(e) {}
+}
+function clearStats(){ try { localStorage.removeItem(LS_KEY); } catch(e) {} }
+
+/* ============================================================
+   ГЕНЕРАТОРЫ ЗАДАНИЙ A–E
+   ============================================================ */
+
+/* --- Тип A. Склонение → Gen. plur. → тип III склонения / род --- */
+function makeTaskA(noun){
+  var ph1 = pick(PHRASES.A1);
+  var ph2 = pick(PHRASES.A2);
+
+  /* шаг 1: склонение (верное + 3 других из I–V) */
+  var others = shuffle([0,1,2,3,4].filter(function(d){ return d !== noun.decl; })).slice(0,3);
+  var s1 = buildOptions(others.concat([noun.decl]).map(function(d){
+    return { t: DECL_ROMAN[d], ok: d === noun.decl };
+  }));
+
+  /* шаг 2: Gen. plur. — верное окончание + 3 типичные ошибки */
+  var ENDINGS = {
+    0: { ok:'arum', bad:['ae','orum','ium'] },
+    1: { ok:'orum', bad:['arum','ium','is'] },
+    2: { ok:'um',   bad:['ium','is','orum'] },
+    3: { ok:'uum',  bad:['orum','ium','um'] },
+    4: { ok:'rum',  bad:['arum','orum','ium'] }
+  };
+  var e;
+  if (noun.decl === 2){
+    if (noun.sub === 'consonans'){ e = ENDINGS[2]; }
+    else if (noun.sub === 'vocalis'){ e = { ok:'ium', bad:['um','arum','orum'] }; }
+    else { e = { ok:'ium', bad:['um','is','orum'] }; }
+  } else {
+    e = ENDINGS[noun.decl];
+  }
+  var genplPairs = [{ t: noun.stem + e.ok, ok:true }];
+  for (var b = 0; b < e.bad.length; b++){ genplPairs.push({ t: noun.stem + e.bad[b], ok:false }); }
+  var s2 = buildOptions(genplPairs);
+
+  /* шаг 3: тип III склонения или род */
+  var s3;
+  if (noun.decl === 2){
+    var subNames = { consonans:'согласный тип', vocalis:'гласный тип', mixta:'смешанный тип' };
+    var subRule;
+    if (noun.sub === 'consonans'){
+      subRule = ': неравносложное слово, Gen. plur. с окончанием -um.';
+    } else if (noun.sub === 'vocalis'){
+      subRule = ': слово среднего рода на -e/-al/-ar, Gen. plur. -ium.';
+    } else {
+      subRule = ': равносложное на -is/-es или два согласных перед окончанием, Gen. plur. -ium.';
+    }
+    s3 = buildOptions([
+      { t:'согласный тип', ok: noun.sub === 'consonans' },
+      { t:'гласный тип',   ok: noun.sub === 'vocalis' },
+      { t:'смешанный тип', ok: noun.sub === 'mixta' }
+    ]);
+    s3.q = pick(PHRASES.A3III);
+    s3.expl = noun.nom + ', ' + noun.gen + ' — ' + subNames[noun.sub] + subRule;
+  } else {
+    var gNames = { m:'мужской род (m)', f:'женский род (f)', n:'средний род (n)' };
+    s3 = buildOptions([
+      { t:'мужской род (m)', ok: noun.gender === 'm' },
+      { t:'женский род (f)', ok: noun.gender === 'f' },
+      { t:'средний род (n)', ok: noun.gender === 'n' }
+    ]);
+    s3.q = pick(PHRASES.A3G);
+    s3.expl = noun.nom + ', ' + noun.gen + ' — ' + gNames[noun.gender] + '. Род указан в словарной форме.';
+  }
+
+  return {
+    type:'A',
+    condition: 'Слово: ' + lat(noun.nom + ', ' + noun.gen) + ' ' + noun.gender + ' (' + noun.ru + ')',
+    steps: [
+      { kind:'choice', q: ph1, options: s1.options, correct: s1.correct,
+        expl: noun.nom + ', ' + noun.gen + ' — ' + DECL_ROMAN[noun.decl] + ' склонение.',
+        ok: null },
+      { kind:'choice', q: ph2, options: s2.options, correct: s2.correct,
+        expl: 'Gen. plur. = ' + lat(noun.genpl) + ' (основа ' + noun.stem + ' + окончание ' + e.ok + ').',
+        ok: null },
+      { kind:'choice', q: s3.q, options: s3.options, correct: s3.correct,
+        expl: s3.expl, ok: null }
+    ]
+  };
+}
+
+/* --- Тип B. Согласование прилагательного + перевод --- */
+function makeTaskB(noun, adj, noun2, adj2, adj3){
+  var ph1 = pick(PHRASES.B1);
+  var ph2 = pick(PHRASES.B2);
+
+  /* форма прилагательного, верная для рода существительного */
+  var rightForm = noun.gender === 'm' ? adj.masc : (noun.gender === 'f' ? adj.fem : adj.neut);
+
+  /* шаг 1: для 1-й группы — m/f/n + форма мн. ч.; для 2-й — is/e/acc/pl */
+  var pairs;
+  if (adj.group === 1){
+    pairs = [
+      { t: adj.masc, ok: rightForm === adj.masc },
+      { t: adj.fem,  ok: rightForm === adj.fem },
+      { t: adj.neut, ok: rightForm === adj.neut },
+      { t: adj.opt4, ok: false }
+    ];
+  } else {
+    pairs = [
+      { t: adj.masc,   ok: rightForm === adj.masc },
+      { t: adj.neut,   ok: rightForm === adj.neut },
+      { t: adj.acc,    ok: false },
+      { t: adj.neutPl, ok: false }
+    ];
+  }
+  var s1 = buildOptions(pairs);
+
+  /* шаг 2: перевод термина — род русского прилагательного согласуем
+     с русским родом перевода существительного */
+  function adjRu(a, g){ return g === 'm' ? a.ruM : (g === 'f' ? a.ruF : a.ruN); }
+  var term = noun.nom + ' ' + rightForm;
+  /* в русском переводе прилагательное ставится ПЕРЕД существительным:
+     «длинная слепая кишка», а не «слепая кишка длинная» */
+  var trCorrect = adjRu(adj, noun.ruG) + ' ' + noun.ru;
+  var trD1 = adjRu(adj2, noun.ruG) + ' ' + noun.ru;
+  var trD2 = adjRu(adj, noun2.ruG) + ' ' + noun2.ru;
+  var trD3 = adjRu(adj2, noun2.ruG) + ' ' + noun2.ru;
+  var s2 = buildOptions([
+    { t: trCorrect, ok:true },
+    { t: trD1, ok:false },
+    { t: trD2, ok:false },
+    { t: trD3, ok:false }
+  ]);
+
+  return {
+    type:'B',
+    condition: 'Согласуйте: ' + lat(noun.nom) + ' (' + noun.gender + ') + ' + lat(adj.masc) + ' — для Nom. sing.',
+    steps: [
+      { kind:'choice', q: ph1, options: s1.options, correct: s1.correct,
+        expl: noun.nom + ' — род ' + noun.gender + ', поэтому верная форма — ' + lat(rightForm) + '. Прилагательное согласуется в роде, числе и падеже.',
+        ok: null },
+      { kind:'choice', q: ph2 + ' — ' + lat(term), options: s2.options, correct: s2.correct,
+        expl: lat(term) + ' — ' + trCorrect + '.',
+        ok: null }
+    ]
+  };
+}
+
+/* --- Тип C. Перевод термина + состав по ТЭ --- */
+function makeTaskC(pair){
+  var ph1 = pick(PHRASES.C1);
+  var ph2 = pick(PHRASES.C2);
+  var organ = ORGANS[pair[0]], suf = SUFFIXES[pair[1]], term = pair[2];
+  var trCorrect = organ.ruGen + ' ' + suf.ru.toLowerCase();
+
+  /* дистракторы перевода: сначала другие суффиксы у того же органа,
+     затем верный суффикс у другого органа — без дублей текста */
+  var trUsed = {};
+  trUsed[trCorrect] = true;
+  var trPairs = [{ t: trCorrect, ok:true }];
+  var sufs = shuffle([0,1,2,3,4].filter(function(i){ return i !== pair[1]; }));
+  for (var i = 0; i < sufs.length && trPairs.length < 3; i++){
+    var txt = organ.ruGen + ' ' + SUFFIXES[sufs[i]].ru.toLowerCase();
+    if (!trUsed[txt]){ trUsed[txt] = true; trPairs.push({ t: txt, ok:false }); }
+  }
+  var organsShuf = shuffle(ORGANS);
+  for (var g = 0; g < organsShuf.length && trPairs.length < 4; g++){
+    var txt2 = organsShuf[g].ruGen + ' ' + suf.ru.toLowerCase();
+    if (!trUsed[txt2]){ trUsed[txt2] = true; trPairs.push({ t: txt2, ok:false }); }
+  }
+  var s1 = buildOptions(trPairs);
+
+  /* шаг 2: состав термина — верный суффикс + 3 чужих */
+  var otherS = shuffle([0,1,2,3,4].filter(function(i){ return i !== pair[1]; })).slice(0,3);
+  var compPairs = [{ t: organ.n + ' + ' + SUFFIXES[pair[1]].s, ok:true }];
+  for (var i = 0; i < otherS.length; i++){
+    compPairs.push({ t: organ.n + ' + ' + SUFFIXES[otherS[i]].s, ok:false });
+  }
+  var s2 = buildOptions(compPairs);
+
+  return {
+    type:'C',
+    condition: 'Термин: ' + lat(term),
+    steps: [
+      { kind:'choice', q: ph1, options: s1.options, correct: s1.correct,
+        expl: lat(term) + ' — ' + trCorrect + '.',
+        ok: null },
+      { kind:'choice', q: ph2, options: s2.options, correct: s2.correct,
+        expl: lat(term) + ' = ' + organ.n + ' (' + organ.ru + ') + ' + suf.s + ' (' + suf.ru.toLowerCase() + ').',
+        ok: null }
+    ]
+  };
+}
+
+/* --- Тип D. Собери рецепт из блоков --- */
+/* подстраховка: для свечей — вещество с формой Abl.,
+   «other» всегда отличен от основного вещества (иначе сломаются дистракторы) */
+function safeSubsts(tpl, subst, other){
+  var i;
+  if (tpl.group === 'свечи'){
+    if (!subst || !subst.ab){
+      for (i = 0; i < SUBSTANCES.length; i++){ if (SUBSTANCES[i].ab){ subst = SUBSTANCES[i]; break; } }
+    }
+    if (!other || !other.ab || other.gen === subst.gen){
+      for (i = 0; i < SUBSTANCES.length; i++){ if (SUBSTANCES[i].ab && SUBSTANCES[i].gen !== subst.gen){ other = SUBSTANCES[i]; break; } }
+    }
+  } else if (!other || other.gen === subst.gen){
+    for (i = 0; i < SUBSTANCES.length; i++){ if (SUBSTANCES[i].gen !== subst.gen){ other = SUBSTANCES[i]; break; } }
+  }
+  return { subst: subst, other: other };
+}
+
+function makeTaskD(tpl, subst, other){
+  var pr = safeSubsts(tpl, subst, other);
+  subst = pr.subst;
+  other = pr.other;
+  var built = tpl.make(subst, other);
+  var bank = shuffle(built.blocks.concat([built.distr]));
+  return {
+    type:'D',
+    condition: '<b>' + built.sit + '</b><br>' + pick(PHRASES.D) + '. Первый блок всегда «Rp.:»',
+    steps: [
+      { kind:'recipe', bank: bank, template: built.blocks, sample: built.blocks.join(' '),
+        assembly: [], locked: false, ok: null }
+    ]
+  };
+}
+
+/* --- Тип E. Найди ошибку в рецепте + исправь --- */
+function makeTaskE(tpl, subst, other){
+  var pr = safeSubsts(tpl, subst, other);
+  subst = pr.subst;
+  other = pr.other;
+  var built = tpl.make(subst, other);
+  var corr = pick(built.corruptions);
+
+  /* строим токены рецепта и «портим» один */
+  var tokens = built.blocks.slice();
+  var wrongIdx = -1;
+  for (var i = 0; i < tokens.length; i++){
+    if (tokens[i] === corr.find){ tokens[i] = corr.wrong; wrongIdx = i; break; }
+  }
+
+  var fixOpts = buildOptions(corr.options.map(function(t){
+    return { t: t, ok: t === corr.find };
+  }));
+
+  return {
+    type:'E',
+    condition: 'Рецепт с ошибкой. ' + pick(PHRASES.E1),
+    steps: [
+      { kind:'find', tokens: tokens, wrongIdx: wrongIdx,
+        expl: 'Ошибка была в слове «' + corr.wrong + '». ' + corr.hint, ok: null },
+      { kind:'choice', q: pick(PHRASES.E2), options: fixOpts.options, correct: fixOpts.correct,
+        expl: corr.hint + ' Правильно: ' + lat(corr.find) + '.',
+        ok: null }
+    ]
+  };
+}
+
+/* ============================================================
+   СБОРКА СЕССИИ (набор заданий по режиму)
+   ============================================================ */
+function buildSession(modeKey){
+  var mode = null;
+  for (var i = 0; i < MODES.length; i++){ if (MODES[i].key === modeKey){ mode = MODES[i]; break; } }
+
+  var counts = { A:0, B:0, C:0, D:0, E:0 };
+  if (modeKey === 'quick'){ counts = { A:1, B:1, C:1, D:1, E:1 }; }
+  else if (modeKey === 'full'){ counts = { A:3, B:3, C:3, D:3, E:3 }; }
+  else if (modeKey === 'exam'){ counts = { A:4, B:4, C:4, D:4, E:4 }; }
+  else {
+    /* слабое звено: распределяем 10 заданий между слабыми типами по кругу */
+    var weak = stats && stats.weak ? stats.weak.slice() : [];
+    var keys = [];
+    var w = 0;
+    while (keys.length < mode.n && weak.length){
+      keys.push(weak[w % weak.length]);
+      w++;
+    }
+    for (var t = 0; t < keys.length; t++){ counts[keys[t]]++; }
+  }
+
+  var tasks = [];
+  var nounsA = shuffle(POOL_NOUNS);
+  var nounsB = shuffle(POOL_NOUNS);
+  var adjsB  = shuffle(POOL_ADJ);
+  var pairsC = shuffle(PAIRS);
+  var tpls   = shuffle(RECIPE_TEMPLATES);
+  var subs   = shuffle(SUBSTANCES);
+  var order  = shuffle(['A','B','C','D','E']);
+
+  var k, tpl, subst, other;
+  for (k = 0; k < counts.A; k++){ tasks.push(makeTaskA(nounsA[k % nounsA.length])); }
+  for (k = 0; k < counts.B; k++){
+    tasks.push(makeTaskB(nounsB[k % nounsB.length], adjsB[k % adjsB.length],
+                         nounsB[(k + 5) % nounsB.length], adjsB[(k + 3) % adjsB.length], adjsB[(k + 7) % adjsB.length]));
+  }
+  for (k = 0; k < counts.C; k++){
+    tasks.push(makeTaskC(pairsC[k % pairsC.length]));
+  }
+  for (k = 0; k < counts.D; k++){
+    tpl   = tpls[k % tpls.length];
+    subst = subs[k % subs.length];
+    other = subs[(k + 4) % subs.length];
+    /* для свечей берём вещество с формой Abl., для настойки — валериану */
+    if (tpl.group === 'свечи'){
+      var abSubs = SUBSTANCES.filter(function(s){ return s.ab; });
+      subst = abSubs[k % abSubs.length];
+      other = SUBSTANCES[(k + 2) % SUBSTANCES.length];
+    }
+    tasks.push(makeTaskD(tpl, subst, other));
+  }
+  for (k = 0; k < counts.E; k++){
+    tpl   = tpls[(k + 3) % tpls.length];
+    subst = subs[(k + 2) % subs.length];
+    other = subs[(k + 7) % subs.length];
+    if (tpl.group === 'свечи'){
+      var abSubs2 = SUBSTANCES.filter(function(s){ return s.ab; });
+      subst = abSubs2[(k + 1) % abSubs2.length];
+    }
+    tasks.push(makeTaskE(tpl, subst, other));
+  }
+
+  /* перемешиваем порядок типов внутри сессии */
+  tasks = shuffle(tasks);
+
+  /* защита: если слабых звеньев не нашлось — не оставляем сессию пустой */
+  if (!tasks.length){
+    counts = { A:1, B:1, C:1, D:1, E:1 };
+    return buildSession('quick');
+  }
+
+  return {
+    mode: modeKey, modeName: mode.name, timer: mode.timer,
+    tasks: tasks, taskIdx: 0,
+    res: { A:{ ok:0, n:0 }, B:{ ok:0, n:0 }, C:{ ok:0, n:0 }, D:{ ok:0, n:0 }, E:{ ok:0, n:0 } }
+  };
+}
+
+/* ============================================================
+   СОСТОЯНИЕ И РЕНДЕР
+   ============================================================ */
+var stats = loadStats();           /* статистика прошлых заходов */
+var session = null;                /* текущая сессия */
+var timerId = null;                /* таймер экзамена */
+var timeLeft = 0;
+
+var screenStart   = $('screen-start');
+var screenQuiz    = $('screen-quiz');
+var screenResults = $('screen-results');
+var topbar        = $('topbar');
+var taskCondition = $('taskCondition');
+var stepsRecap    = $('stepsRecap');
+var stepArea      = $('stepArea');
+var feedbackBox   = $('feedback');
+var nextBtn       = $('nextBtn');
+
+function showScreen(name){
+  screenStart.classList.toggle('hidden', name !== 'start');
+  screenQuiz.classList.toggle('hidden', name !== 'quiz');
+  screenResults.classList.toggle('hidden', name !== 'results');
+  topbar.classList.toggle('hidden', name === 'start');
+}
+
+/* --- стартовый экран --- */
+function renderStart(){
+  var html = '';
+  for (var i = 0; i < MODES.length; i++){
+    var m = MODES[i];
+    var disabled = m.key === 'weak' && (!stats || !stats.weak || !stats.weak.length);
+    var extra = '';
+    if (m.key === 'exam'){ extra = ' 40 мин'; }
+    if (m.key === 'weak' && disabled){ extra = ' — пока нет данных'; }
+    html += '<button type="button" class="mode-btn" data-mode="' + m.key + '"' + (disabled ? ' disabled' : '') + '>' +
+              '<span class="m-name">' + m.name + ' · ' + m.n + ' заданий' + extra + '</span>' +
+              '<span class="m-desc">' + m.desc + '</span>' +
+            '</button>';
+  }
+  $('modesBox').innerHTML = html;
+
+  var info = 'Статистика ведётся на этом устройстве и стирается автоматически через 7 дней.';
+  if (stats && stats.weak && stats.weak.length){
+    var names = [];
+    for (var w = 0; w < stats.weak.length; w++){
+      names.push(stats.weak[w] + ' — ' + TYPE_INFO[stats.weak[w]].name);
+    }
+    info += '<br>Слабые звенья с прошлого захода: <b>' + names.join('; ') + '</b>';
+  } else {
+    info += '<br>Слабых звеньев пока нет — пройдите любой режим, и тренажёр найдёт их сам.';
+  }
+  $('startInfo').innerHTML = info;
+  showScreen('start');
+}
+
+/* --- верхняя панель --- */
+function updateTopbar(){
+  if (!session) return;
+  $('tbMode').innerHTML = 'Режим: <b>' + session.modeName + '</b>';
+  $('tbTask').innerHTML = 'Задание <b>' + (session.taskIdx + 1) + '/' + session.tasks.length + '</b>';
+  var ok = 0, err = 0;
+  for (var t in session.res){
+    ok += session.res[t].ok;
+    err += session.res[t].n - session.res[t].ok;
+  }
+  $('tbOk').textContent = ok;
+  $('tbErr').textContent = err;
+}
+
+/* --- текущий шаг задания --- */
+function currentTask(){ return session.tasks[session.taskIdx]; }
+function currentStep(){ return currentTask().steps[session.stepIdx]; }
+
+function renderTask(){
+  var task = currentTask();
+  var info = TYPE_INFO[task.type];
+
+  $('taskType').textContent = 'Тип ' + task.type + ' · ' + info.name;
+  $('taskProgress').textContent = 'Шаг ' + (session.stepIdx + 1) + ' из ' + task.steps.length;
+  taskCondition.innerHTML = task.condition;
+
+  /* уже пройденные шаги — компактной лентой */
+  var recap = '';
+  for (var i = 0; i < session.stepIdx; i++){
+    var st = task.steps[i];
+    var mark = st.ok ? '<span class="mark-ok">верно ✔</span>' : '<span class="mark-bad">ошибка ✘</span>';
+    recap += '<div class="step-row">Шаг ' + (i + 1) + ': ' + mark + '</div>';
+  }
+  stepsRecap.innerHTML = recap;
+
+  feedbackBox.className = 'feedback';
+  feedbackBox.innerHTML = '';
+  nextBtn.classList.add('hidden');
+  renderStep();
+
+  updateTopbar();
+}
+
+function renderStep(){
+  var step = currentStep();
+  var html = '';
+
+  if (step.kind === 'choice'){
+    html += '<div class="step-q">' + step.q + '</div><div class="options">';
+    for (var i = 0; i < step.options.length; i++){
+      var cls = 'opt';
+      if (step.ansCls && step.ansCls[i]){ cls += ' ' + step.ansCls[i]; }
+      html += '<button type="button" class="' + cls + '" data-idx="' + i + '"' + (step.locked ? ' disabled' : '') + '>' +
+                '<span class="num">' + (i + 1) + '</span><span>' + wrapOption(step.options[i].t) + '</span></button>';
+    }
+    html += '</div>';
+  }
+
+  if (step.kind === 'recipe'){
+    html += '<div class="recipe-line" id="recipeLine"><span class="line-label">Строка рецепта:</span>';
+    for (var a = 0; a < step.assembly.length; a++){
+      var clsA = 'chip static';
+      if (step.ansClsA && step.ansClsA[a]){ clsA += ' ' + step.ansClsA[a]; }
+      html += '<button type="button" class="' + clsA + '" data-pos="' + a + '"' + (step.locked ? '' : ' data-act="remove"') + '>' + wrapOption(step.assembly[a]) + '</button>';
+    }
+    html += '</div>';
+    html += '<div class="bank"><div class="bank-label">БАНК БЛОКОВ — кликните, чтобы добавить блок в рецепт:</div><div class="bank-chips" id="bankChips">';
+    for (var b = 0; b < step.bank.length; b++){
+      html += '<button type="button" class="chip" data-act="add" data-idx="' + b + '"' + (step.locked ? ' disabled' : '') + '>' + wrapOption(step.bank[b]) + '</button>';
+    }
+    html += '</div></div>';
+    html += '<div class="recipe-actions">' +
+              '<button type="button" class="btn-chalk accent" id="recipeCheck" data-act="check"' + (step.locked || !step.assembly.length ? ' disabled' : '') + '>Проверить рецепт</button>' +
+              '<button type="button" class="btn-chalk small ghost" id="recipeReset" data-act="reset"' + (step.locked ? ' disabled' : '') + '>Сбросить сборку</button>' +
+            '</div>';
+  }
+
+  if (step.kind === 'find'){
+    html += '<div class="recipe-text" id="recipeWords">';
+    for (var w = 0; w < step.tokens.length; w++){
+      var clsW = 'word' + (isLatinToken(step.tokens[w]) ? '' : ' ru-sig');
+      if (step.pickedIdx === w && w !== step.wrongIdx){ clsW += ' picked'; }
+      if (step.locked && w === step.wrongIdx){ clsW += ' reveal'; }
+      html += '<button type="button" class="' + clsW + '" data-idx="' + w + '"' + (step.locked ? ' disabled' : '') + '>' + step.tokens[w] + '</button> ';
+    }
+    html += '</div>';
+  }
+
+  stepArea.innerHTML = html;
+}
+
+/* шрифт для варианта ответа: латынь — моноширинная, русский — печатный */
+function wrapOption(t){
+  return isLatinToken(t) ? lat(t) : t;
+}
+
+/* --- проверка шага типа choice --- */
+function answerChoice(idx){
+  var step = currentStep();
+  if (step.locked) return;
+  step.locked = true;
+  step.ok = idx === step.correct;
+
+  /* подсветка: верный — зелёным, выбранный неверный — розовым, прочие — приглушить */
+  step.ansCls = [];
+  for (var i = 0; i < step.options.length; i++){
+    if (i === step.correct){ step.ansCls.push('ok-answer'); }
+    else if (i === idx){ step.ansCls.push('bad-answer'); }
+    else { step.ansCls.push('dim'); }
+  }
+
+  countStep(step.ok);
+  showFeedback(step.ok,
+    step.ok ? 'Верно!' : 'Ошибка! Правильно: ' + wrapOption(step.options[step.correct].t),
+    step.expl);
+  renderStep();
+  readyNext();
+}
+
+/* --- проверка шага «найди слово с ошибкой» --- */
+function answerFind(idx){
+  var step = currentStep();
+  if (step.locked) return;
+  step.locked = true;
+  step.pickedIdx = idx;
+  step.ok = idx === step.wrongIdx;
+
+  countStep(step.ok);
+  var wordTxt = lat(step.tokens[step.wrongIdx]);
+  showFeedback(step.ok,
+    step.ok ? 'Верно, ошибка именно в этом слове!' : 'Ошибка! Неверное слово — ' + wordTxt,
+    step.expl);
+  renderStep();
+  readyNext();
+}
+
+/* --- клики по конструктору рецепта --- */
+function recipeClick(act, idx){
+  var step = currentStep();
+  if (step.locked) return;
+
+  if (act === 'add'){
+    step.assembly.push(step.bank[idx]);
+    step.bank.splice(idx, 1);
+    renderStep();
+  }
+  if (act === 'remove'){
+    step.bank.push(step.assembly[idx]);
+    step.assembly.splice(idx, 1);
+    renderStep();
+  }
+  if (act === 'reset'){
+    while (step.assembly.length){ step.bank.push(step.assembly.pop()); }
+    renderStep();
+  }
+  if (act === 'check'){
+    checkRecipe();
+  }
+}
+
+/* итоговая проверка рецепта: сверяем собранное с шаблоном по позициям */
+function checkRecipe(){
+  var step = currentStep();
+  if (step.locked || !step.assembly.length) return;
+  step.locked = true;
+
+  var perfect = step.assembly.length === step.template.length;
+  step.ansClsA = [];
+  var firstErr = -1;
+  for (var i = 0; i < step.assembly.length; i++){
+    var good = i < step.template.length && step.assembly[i] === step.template[i];
+    step.ansClsA.push(good ? 'ok-answer' : 'bad-answer');
+    if (!good && firstErr < 0){ firstErr = i; }
+    if (!good){ perfect = false; }
+  }
+  if (step.assembly.length < step.template.length){ perfect = false; }
+  step.ok = perfect;
+
+  countStep(step.ok);
+  var msg;
+  if (perfect){
+    msg = 'Рецепт собран верно! Все блоки на своих местах.';
+  } else if (firstErr >= 0){
+    msg = 'Ошибка в блоке №' + (firstErr + 1) + ': ожидался ' + wrapOption(step.template[firstErr]) + '.';
+    if (step.assembly.length !== step.template.length){
+      msg += ' Всего блоков должно быть: ' + step.template.length + '.';
+    }
+  } else {
+    msg = 'Есть несовпадения — проверьте состав рецепта.';
+  }
+  showFeedback(step.ok, msg, 'Образец: ' + lat(step.sample));
+  renderStep();
+  readyNext();
+}
+
+/* --- учёт шага в статистике сессии --- */
+function countStep(ok){
+  var r = session.res[currentTask().type];
+  r.n++;
+  if (ok){ r.ok++; }
+  updateTopbar();
+}
+
+/* --- показ обратной связи --- */
+function showFeedback(ok, msg, expl){
+  feedbackBox.className = 'feedback show ' + (ok ? 'f-ok' : 'f-bad');
+  feedbackBox.innerHTML = '<b>' + msg + '</b>' + (expl ? '<br>' + expl : '');
+}
+
+/* --- шаг проверен: показать кнопку «Дальше» --- */
+function readyNext(){
+  var task = currentTask();
+  var lastStep = session.stepIdx >= task.steps.length - 1;
+  var lastTask = session.taskIdx >= session.tasks.length - 1;
+  nextBtn.classList.remove('hidden');
+  if (!lastStep){
+    nextBtn.textContent = 'Следующий шаг →';
+  } else if (!lastTask){
+    nextBtn.textContent = 'Следующее задание →';
+  } else {
+    nextBtn.textContent = 'Показать результат →';
+  }
+}
+
+function advance(){
+  /* защита: шаг должен быть проверен, прежде чем двигаться дальше */
+  if (!currentStep().locked) return;
+  var task = currentTask();
+  if (session.stepIdx < task.steps.length - 1){
+    session.stepIdx++;
+    renderTask();
+    return;
+  }
+  if (session.taskIdx < session.tasks.length - 1){
+    session.taskIdx++;
+    session.stepIdx = 0;
+    renderTask();
+    return;
+  }
+  finishSession(false);
+}
+
+/* ============================================================
+   ТАЙМЕР ЭКЗАМЕНА
+   ============================================================ */
+function startTimer(){
+  if (!session.timer) return;
+  timeLeft = session.timer;
+  var tEl = $('tbTimer');
+  tEl.classList.remove('hidden');
+  tEl.classList.remove('low');
+  tEl.textContent = fmtTime(timeLeft);
+  timerId = setInterval(function(){
+    timeLeft--;
+    tEl.textContent = fmtTime(timeLeft);
+    if (timeLeft <= 300){ tEl.classList.add('low'); }
+    if (timeLeft <= 0){
+      clearInterval(timerId);
+      finishSession(true);
+    }
+  }, 1000);
+}
+function fmtTime(sec){
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+/* ============================================================
+   ИТОГИ СЕССИИ
+   ============================================================ */
+function finishSession(timeout){
+  if (timerId){ clearInterval(timerId); timerId = null; }
+  $('tbTimer').classList.add('hidden');
+
+  var total = 0, ok = 0;
+  var lines = '';
+  var weak = [];
+  for (var t in session.res){
+    var r = session.res[t];
+    if (!r.n) continue;
+    total += r.n;
+    ok += r.ok;
+    var errRate = (r.n - r.ok) / r.n;
+    if (errRate > 0.3){ weak.push(t); }
+    lines += '<div class="result-type"><span class="r-name">' + t + '. ' + TYPE_INFO[t].name + '</span>' +
+             '<span class="r-score">' + r.ok + '/' + r.n + '</span>' +
+             (errRate > 0.3 ? '<span class="r-weak">← слабое звено</span>' : '<span></span>') + '</div>';
+  }
+
+  /* сохраняем слабые звенья для режима «Слабое звено» */
+  if (total){
+    stats = { weak: weak, savedAt: Date.now() };
+    saveStats(stats);
+  }
+
+  var pct = total ? Math.round(ok / total * 100) : 0;
+  var grade, gCls;
+  if (pct >= 90){ grade = 'ОТЛИЧНО'; gCls = 'g-ok'; }
+  else if (pct >= 75){ grade = 'ХОРОШО'; gCls = ''; }
+  else { grade = 'НУЖНО ПОВТОРИТЬ'; gCls = 'g-bad'; }
+
+  var head = timeout ? '📋 Результат (время вышло!)' : '📋 Результат';
+  $('resultBox').innerHTML =
+    '<div class="result-title">' + head + '</div>' +
+    '<div class="result-line">Всего шагов: ' + total + '</div>' +
+    '<div class="result-line">Верно: ' + ok + '</div>' +
+    '<div class="result-line">Ошибок: ' + (total - ok) + '</div>' +
+    '<div class="result-sep"></div>' +
+    '<div class="result-line" style="color:var(--chalk-dim)">По типам заданий:</div>' +
+    lines +
+    '<div class="result-sep"></div>' +
+    '<div class="result-line">Итог: <b>' + pct + '%</b></div>' +
+    '<div class="grade ' + gCls + '">' + grade + '</div>';
+
+  /* кнопки итогового экрана */
+  var acts = '<button type="button" class="btn-chalk accent" data-res="repeat">Стереть доску</button>';
+  if (weak.length && total){
+    acts += '<button type="button" class="btn-chalk" data-res="weak">Тренировать слабые звенья (' + weak.join(', ') + ')</button>';
+  }
+  acts += '<button type="button" class="btn-chalk" data-res="same">Новая генерация этого режима</button>' +
+          '<button type="button" class="btn-chalk ghost" data-res="menu">В меню</button>';
+  $('resultActions').innerHTML = acts;
+  session.weakForRepeat = weak;
+
+  showScreen('results');
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+
+/* выбор режима */
+$('modesBox').addEventListener('click', function(e){
+  var btn = e.target.closest('.mode-btn');
+  if (!btn || btn.disabled) return;
+  startSession(btn.getAttribute('data-mode'));
+});
+
+function startSession(modeKey){
+  session = buildSession(modeKey);
+  session.stepIdx = 0;
+  showScreen('quiz');
+  renderTask();
+  startTimer();
+}
+
+/* варианты ответа */
+stepArea.addEventListener('click', function(e){
+  var step = currentStep();
+  if (step.kind === 'choice'){
+    var opt = e.target.closest('.opt');
+    if (opt) answerChoice(parseInt(opt.getAttribute('data-idx'), 10));
+  }
+  if (step.kind === 'find'){
+    var wd = e.target.closest('.word');
+    if (wd) answerFind(parseInt(wd.getAttribute('data-idx'), 10));
+  }
+  if (step.kind === 'recipe'){
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'add'){ recipeClick('add', parseInt(el.getAttribute('data-idx'), 10)); }
+    if (act === 'remove'){ recipeClick('remove', parseInt(el.getAttribute('data-pos'), 10)); }
+    if (act === 'reset'){ recipeClick('reset', 0); }
+    if (act === 'check'){ recipeClick('check', 0); }
+  }
+});
+
+/* навигация */
+nextBtn.addEventListener('click', advance);
+
+/* выход в меню */
+$('exitBtn').addEventListener('click', function(){
+  if (timerId){ clearInterval(timerId); timerId = null; }
+  $('tbTimer').classList.add('hidden');
+  session = null;
+  renderStart();
+});
+
+/* кнопки итогового экрана */
+$('resultActions').addEventListener('click', function(e){
+  var btn = e.target.closest('[data-res]');
+  if (!btn) return;
+  var act = btn.getAttribute('data-res');
+  if (act === 'repeat'){ openErase(); }
+  if (act === 'weak'){ startSession('weak'); }
+  if (act === 'same'){ startSession(session.mode); }
+  if (act === 'menu'){ renderStart(); }
+});
+
+/* модальное окно очистки */
+function openErase(){ $('eraseModal').classList.remove('hidden'); }
+function closeErase(){ $('eraseModal').classList.add('hidden'); }
+$('startEraseBtn').addEventListener('click', openErase);
+$('eraseCancel').addEventListener('click', closeErase);
+$('eraseConfirm').addEventListener('click', function(){
+  clearStats();
+  stats = null;
+  session = null;
+  closeErase();
+  renderStart();
+});
+$('eraseModal').addEventListener('click', function(e){
+  if (e.target === $('eraseModal')) closeErase();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !$('eraseModal').classList.contains('hidden')) closeErase();
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+renderStart();
+</script>
+</body>
+</html>

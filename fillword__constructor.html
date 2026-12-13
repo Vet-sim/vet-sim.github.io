@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-      <!-- Yandex.Metrika counter -->
+     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
         (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -21,6 +21,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         /* --- Базовые стили VetSim --- */
+        /* ===== ДОБАВЛЕНО: переменные тем оформления ===== */
+        /* Исходные значения = оригинальная тёплая палитра; при выборе темы
+           они переопределяются функцией applyThemePreview() для живого предпросмотра. */
         :root {
             --bg-main: #FDF8F0;
             --text-dark: #3E5C4A;
@@ -33,6 +36,16 @@
             --primary: #6B8C5C;
             --primary-light: #A3B18A;
             --accent: #2C7DA0;
+            /* НОВЫЕ семантические переменные для полного тематирования */
+            --soft: #F4EFE4;          /* мягкий фон блоков (списки, сообщения) */
+            --input-bg: #FEFAF2;      /* фон полей ввода */
+            --btn-bg: #EBE3D2;        /* нейтральный фон кнопок */
+            --btn-danger-bg: #D4A373; /* фон «опасной» кнопки */
+            --found-bg: #CBE0C0;      /* фон найденных слов */
+            --credit-title: #6B8C5C;  /* заголовок подписи */
+            --credit-value: #1F4E6E;  /* значение в подписи */
+            --footer-color: #B0BC9C;  /* цвет подвала */
+            --title-grad: linear-gradient(135deg, #6B8C5C, #A38B60); /* градиент заголовка */
         }
 
         * {
@@ -65,7 +78,7 @@
             text-align: center;
             font-size: 2.2rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #6B8C5C, #A38B60);
+            background: var(--title-grad); /* ДОБАВЛЕНО: themed gradient */
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
@@ -83,7 +96,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            background: white;
+            background: var(--surface); /* ДОБАВЛЕНО: themed */
             padding: 0.8rem 1.2rem;
             border-radius: 2rem;
             margin-bottom: 1.5rem;
@@ -92,7 +105,7 @@
         }
 
         .btn {
-            background: #EBE3D2;
+            background: var(--btn-bg); /* ДОБАВЛЕНО: themed */
             border: none;
             padding: 8px 16px;
             border-radius: 2rem;
@@ -106,29 +119,29 @@
 
         .btn-primary {
             background: var(--primary-light);
-            color: #2C4027;
+            color: var(--text-dark); /* ДОБАВЛЕНО: themed */
         }
         .btn-primary:hover {
-            background: #8FA375;
+            filter: brightness(0.92); /* ДОБАВЛЕНО: theme-independent hover */
         }
 
         .btn-accent {
             background: var(--accent);
-            color: white;
+            color: #fff;
         }
         .btn-accent:hover {
-            background: #236B8A;
+            filter: brightness(0.92); /* ДОБАВЛЕНО: theme-independent hover */
         }
 
         .btn-danger {
-            background: #D4A373;
+            background: var(--btn-danger-bg); /* ДОБАВЛЕНО: themed */
         }
         .btn-danger:hover {
-            background: #C99464;
+            filter: brightness(0.92); /* ДОБАВЛЕНО: theme-independent hover */
         }
 
         .file-label {
-            background: #D9CFB8;
+            background: var(--btn-bg); /* ДОБАВЛЕНО: themed */
             padding: 8px 16px;
             border-radius: 2rem;
             cursor: pointer;
@@ -136,11 +149,11 @@
             font-size: 0.85rem;
         }
         .file-label:hover {
-            background: #CABF9E;
+            filter: brightness(0.92); /* ДОБАВЛЕНО: theme-independent hover */
         }
 
         select, input, textarea {
-            background: #FEFAF2;
+            background: var(--input-bg); /* ДОБАВЛЕНО: themed */
             border: 1px solid var(--border-light);
             padding: 6px 12px;
             border-radius: 2rem;
@@ -163,7 +176,7 @@
 
         .canvas-area {
             flex: 2;
-            background: white;
+            background: var(--surface); /* ДОБАВЛЕНО: themed */
             border-radius: var(--radius);
             padding: 1rem;
             overflow-x: auto;
@@ -182,7 +195,7 @@
         }
 
         .grid-cell {
-            background: white;
+            background: var(--surface); /* ДОБАВЛЕНО: themed */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -197,7 +210,7 @@
 
         .side-panel {
             flex: 1;
-            background: white;
+            background: var(--surface); /* ДОБАВЛЕНО: themed */
             border-radius: var(--radius);
             padding: 1.2rem;
             min-width: 240px;
@@ -221,7 +234,7 @@
         .author-input {
             width: 100%;
             padding: 8px 14px;
-            background: #FEFAF2;
+            background: var(--input-bg); /* ДОБАВЛЕНО: themed */
             border: 2px solid var(--border-light);
             border-radius: 2rem;
             font-size: 0.85rem;
@@ -232,13 +245,13 @@
         .author-input:focus {
             outline: none;
             border-color: var(--accent);
-            background: white;
+            background: var(--surface); /* ДОБАВЛЕНО: themed */
         }
 
         .word-list {
             max-height: 200px;
             overflow-y: auto;
-            background: #FEFAF2;
+            background: var(--input-bg); /* ДОБАВЛЕНО: themed */
             border-radius: 1.2rem;
             padding: 0.4rem 0.2rem;
             margin: 0.4rem 0;
@@ -247,7 +260,7 @@
         .word-item {
             padding: 4px 10px;
             margin: 2px 4px;
-            background: #F4EFE4;
+            background: var(--soft); /* ДОБАВЛЕНО: themed */
             border-radius: 2rem;
             display: flex;
             justify-content: space-between;
@@ -256,7 +269,7 @@
         }
 
         .word-item.found {
-            background: #CBE0C0;
+            background: var(--found-bg); /* ДОБАВЛЕНО: themed */
             text-decoration: line-through;
             opacity: 0.7;
         }
@@ -266,7 +279,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.3rem 0.5rem;
-            background: #F0EEE5;
+            background: var(--soft); /* ДОБАВЛЕНО: themed */
             border-radius: 2rem;
             font-weight: 600;
             font-size: 0.85rem;
@@ -280,7 +293,7 @@
         .info-msg {
             font-size: 0.7rem;
             margin-top: 0.6rem;
-            background: #F4EFE4;
+            background: var(--soft); /* ДОБАВЛЕНО: themed */
             padding: 8px;
             border-radius: 1rem;
         }
@@ -289,16 +302,16 @@
         .vetsim-credit {
             margin-top: 1.2rem;
             padding: 0.9rem 1.2rem;
-            background: linear-gradient(135deg, #F4EFE4, #FDF8F0);
+            background: linear-gradient(135deg, var(--soft), var(--bg-main)); /* ДОБАВЛЕНО: themed */
             border-radius: 1rem;
-            border: 1px solid #E5DDCF;
+            border: 1px solid var(--border-light);
             text-align: center;
             font-size: 0.8rem;
-            color: #3E5C4A;
+            color: var(--text-dark);
         }
         .vetsim-credit-title {
             font-weight: 700;
-            color: #6B8C5C;
+            color: var(--credit-title); /* ДОБАВЛЕНО: themed */
             font-size: 0.85rem;
             margin-bottom: 0.4rem;
         }
@@ -311,11 +324,11 @@
             font-size: 0.78rem;
         }
         .vetsim-credit-label {
-            color: #7B8D6E;
+            color: var(--text-muted); /* ДОБАВЛЕНО: themed */
             font-weight: 600;
         }
         .vetsim-credit-value {
-            color: #1F4E6E;
+            color: var(--credit-value); /* ДОБАВЛЕНО: themed */
             font-weight: 700;
         }
 
@@ -323,9 +336,60 @@
             text-align: center;
             margin-top: 2rem;
             font-size: 0.7rem;
-            color: #B0BC9C;
+            color: var(--footer-color); /* ДОБАВЛЕНО: themed */
             border-top: 1px solid var(--border-light);
             padding-top: 1rem;
+        }
+
+        /* ===== ДОБАВЛЕНО: блок выбора темы оформления ===== */
+        .theme-selector-group {
+            margin-bottom: 0.9rem;
+            padding: 0.7rem 0.8rem;
+            background: var(--soft);
+            border-radius: 1rem;
+            border: 1px solid var(--border-light);
+        }
+        .theme-selector-group > label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        .theme-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .theme-card {
+            cursor: pointer;
+            border: 2px solid var(--border-light);
+            border-radius: 0.7rem;
+            padding: 6px 4px 5px;
+            text-align: center;
+            transition: 0.18s;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+        .theme-card:hover { filter: brightness(0.97); }
+        .theme-card.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(44,125,164,.25);
+        }
+        .theme-card .swatch {
+            width: 100%;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,.08);
+        }
+        .theme-card .theme-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            line-height: 1.1;
         }
 
         @media (max-width: 700px) {
@@ -368,6 +432,29 @@
                 <div id="grid-container"></div>
             </div>
             <div class="side-panel">
+                <!-- ===== ДОБАВЛЕНО: блок выбора темы оформления ===== -->
+                <div class="theme-selector-group">
+                    <label>🎨 Тема оформления:</label>
+                    <div class="theme-cards" id="themeCards">
+                        <div class="theme-card" data-theme="light">
+                            <div class="swatch" style="background:linear-gradient(90deg,#F4F9F5 0 50%,#2E7D54 50% 100%);"></div>
+                            <span class="theme-name">Светлая</span>
+                        </div>
+                        <div class="theme-card" data-theme="dark">
+                            <div class="swatch" style="background:linear-gradient(90deg,#1A2A3A 0 50%,#D4A64E 50% 100%);"></div>
+                            <span class="theme-name">Тёмная</span>
+                        </div>
+                        <div class="theme-card" data-theme="bright">
+                            <div class="swatch" style="background:linear-gradient(90deg,#FFFFFF 0 50%,#9B7EBD 50% 100%);"></div>
+                            <span class="theme-name">Яркая</span>
+                        </div>
+                        <div class="theme-card" data-theme="vet">
+                            <div class="swatch" style="background:linear-gradient(90deg,#F0F7FA 0 50%,#2C7DA0 50% 100%);"></div>
+                            <span class="theme-name">Ветеринарная</span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ===== НОВОЕ: поле автора тренажёра ===== -->
                 <div class="settings-group">
                     <label for="authorInput">✍️ Автор тренажёра (ФИО):</label>
@@ -445,6 +532,159 @@
         const progressCounter = document.getElementById('progressCounter');
 
         const COLORS = ['#9BF6FF', '#FFC6FF', '#FFD6A5', '#A0C4FF', '#BDB2FF', '#FDFFB6', '#CAFFBF', '#FFADAD', '#A2E1DB', '#F4A261'];
+
+        // ============================================================
+        //  ===== ДОБАВЛЕНО: темы оформления =====
+        //  Каждая тема задаёт полный набор CSS-переменных.
+        //  Эти переменные применяются:
+        //   1) к конструктору — для живого предпросмотра (applyThemePreview);
+        //   2) к экспортируемому HTML — вставляются в :root (getThemeCss).
+        // ============================================================
+        const THEMES = {
+            light: {
+                // ИЗМЕНЕНО: светлая тема теперь использует мятно-изумрудную палитру
+                // (бывшую ветеринарную) — чтобы темы визуально различались.
+                name: 'Светлая',
+                vars: {
+                    '--bg-main': '#F4F9F5',
+                    '--text-dark': '#1A2A3A',
+                    '--text-muted': '#5A7A6A',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#D5E8DC',
+                    '--primary': '#2E7D54',
+                    '--primary-light': '#4A9A74',
+                    '--accent': '#2E7D54',
+                    '--soft': '#E8F3EC',
+                    '--input-bg': '#F0F7F2',
+                    '--btn-bg': '#DCEAE0',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#CBE0C0',
+                    '--credit-title': '#2E7D54',
+                    '--credit-value': '#2C7DA0',
+                    '--footer-color': '#8AA098',
+                    '--title-grad': 'linear-gradient(135deg, #2E7D54, #2C7DA0)',
+                    // доп. переменные для экспортируемого тренажёра:
+                    '--accent-2': '#2C7DA0',
+                    '--success': '#2E7D54',
+                    '--selected': '#C8E6D0'
+                }
+            },
+            dark: {
+                name: 'Тёмная',
+                vars: {
+                    '--bg-main': '#1A2A3A',
+                    '--text-dark': '#FFFFFF',
+                    '--text-muted': '#A8B5C6',
+                    '--surface': '#24384C',
+                    '--border-light': '#34506B',
+                    '--primary': '#D4A64E',
+                    '--primary-light': '#C9963E',
+                    '--accent': '#D4A64E',
+                    '--soft': '#2A3F54',
+                    '--input-bg': '#2A3F54',
+                    '--btn-bg': '#2A3F54',
+                    '--btn-danger-bg': '#A05050',
+                    '--found-bg': '#3A5A4A',
+                    '--credit-title': '#D4A64E',
+                    '--credit-value': '#E8C87A',
+                    '--footer-color': '#7A8DA0',
+                    '--title-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+                    '--accent-2': '#D4A64E',
+                    '--success': '#6BA06B',
+                    '--selected': '#3A5468'
+                }
+            },
+            bright: {
+                // ИЗМЕНЕНО: яркая тема заменена на лавандовую/сиреневую палитру.
+                name: 'Яркая',
+                vars: {
+                    '--bg-main': '#FFFFFF',
+                    '--text-dark': '#2D2640',
+                    '--text-muted': '#8A7FA0',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#E8DEF5',
+                    '--primary': '#9B7EBD',
+                    '--primary-light': '#B19CD9',
+                    '--accent': '#9B7EBD',
+                    '--soft': '#F5EFFA',
+                    '--input-bg': '#FAF7FD',
+                    '--btn-bg': '#EDE5F5',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#D8C8E8',
+                    '--credit-title': '#9B7EBD',
+                    '--credit-value': '#7B5BA6',
+                    '--footer-color': '#B0A8C0',
+                    '--title-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
+                    '--accent-2': '#C8A8D8',
+                    '--success': '#7EB06B',
+                    '--selected': '#E0D0F0'
+                }
+            },
+            vet: {
+                // ИЗМЕНЕНО: ветеринарная тема переведена в голубую/синюю палитру.
+                name: 'Ветеринарная',
+                vars: {
+                    '--bg-main': '#F0F7FA',
+                    '--text-dark': '#1A3A4A',
+                    '--text-muted': '#5A7A8A',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#D0E5F0',
+                    '--primary': '#2C7DA0',
+                    '--primary-light': '#4A9BBE',
+                    '--accent': '#2C7DA0',
+                    '--soft': '#E5F0F5',
+                    '--input-bg': '#EFF7FA',
+                    '--btn-bg': '#D5E8F0',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#C0DDE8',
+                    '--credit-title': '#2C7DA0',
+                    '--credit-value': '#1A5A7A',
+                    '--footer-color': '#8AA0AA',
+                    '--title-grad': 'linear-gradient(135deg, #2C7DA0, #1A5A7A)',
+                    '--accent-2': '#1A5A7A',
+                    '--success': '#2C7DA0',
+                    '--selected': '#C0DDE8'
+                }
+            }
+        };
+
+        // Выбранная тема (по умолчанию — светлая)
+        let selectedTheme = 'light';
+
+        // ---------- Предпросмотр темы в конструкторе ----------
+        // Переопределяет CSS-переменные на document.documentElement,
+        // чтобы конструктор в реальном времени отображал выбранную тему.
+        function applyThemePreview(key) {
+            const theme = THEMES[key];
+            if (!theme) return;
+            selectedTheme = key;
+            const root = document.documentElement;
+            for (const [prop, val] of Object.entries(theme.vars)) {
+                root.style.setProperty(prop, val);
+            }
+            // подсветим активную карточку
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.theme === key);
+            });
+        }
+
+        // ---------- CSS-блок :root для экспортируемого HTML ----------
+        // Возвращает строку с CSS-переменными выбранной темы
+        // (вставляется в <style> экспортируемого тренажёра).
+        function getThemeCssForExport(key) {
+            const theme = THEMES[key] || THEMES.light;
+            const lines = Object.entries(theme.vars)
+                .map(([prop, val]) => `            ${prop}: ${val};`)
+                .join('\n');
+            return `        :root {\n${lines}\n        }`;
+        }
+
+        // ---------- Обработка кликов по карточкам тем ----------
+        document.querySelectorAll('.theme-card').forEach(card => {
+            card.addEventListener('click', () => {
+                applyThemePreview(card.dataset.theme);
+            });
+        });
 
         // ---------- Обновление превью автора ----------
         authorInput.addEventListener('input', () => {
@@ -705,44 +945,49 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
+        /* ===== ДОБАВЛЕНО: CSS-переменные выбранной темы оформления =====
+           Вставляются функцией getThemeCssForExport(selectedTheme) из конструктора.
+           Все цвета ниже привязаны к этим переменным через var(). */
+${getThemeCssForExport(selectedTheme)}
+
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-        body { background: #FDF8F0; font-family: 'Montserrat', system-ui, sans-serif; color: #3E5C4A; padding: 1.5rem; }
-        .container { max-width: 1100px; margin: auto; background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        h1 { font-size: 2rem; background: linear-gradient(135deg, #6B8C5C, #A38B60); background-clip: text; -webkit-background-clip: text; color: transparent; text-align: center; margin-bottom: 0.3rem; }
-        .sub { text-align: center; color: #7B8D6E; margin-bottom: 1rem; }
-        .instruction-box { background: #F4EFE4; border-radius: 1rem; padding: 10px 14px; margin-bottom: 1rem; border-left: 4px solid #2C7DA0; font-size: 0.95rem; }
-        .instruction-box strong { color: #1F4E6E; }
+        body { background: var(--bg-main); font-family: 'Montserrat', system-ui, sans-serif; color: var(--text-dark); padding: 1.5rem; }
+        .container { max-width: 1100px; margin: auto; background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { font-size: 2rem; background: var(--title-grad); background-clip: text; -webkit-background-clip: text; color: transparent; text-align: center; margin-bottom: 0.3rem; }
+        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1rem; }
+        .instruction-box { background: var(--soft); border-radius: 1rem; padding: 10px 14px; margin-bottom: 1rem; border-left: 4px solid var(--accent-2); font-size: 0.95rem; color: var(--text-dark); }
+        .instruction-box strong { color: var(--accent-2); }
         .game-area { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: flex-start; }
-        #grid-container { display: grid; gap: 3px; background: #E5DDCF; padding: 5px; border-radius: 1rem; max-width: 550px; width: 100%; }
-        .grid-cell { background: white; display: flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: background 0.2s; aspect-ratio: 1/1; }
-        .grid-cell.selected { background: #a7d8ff; }
+        #grid-container { display: grid; gap: 3px; background: var(--border-light); padding: 5px; border-radius: 1rem; max-width: 550px; width: 100%; }
+        .grid-cell { background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: background 0.2s; aspect-ratio: 1/1; color: var(--text-dark); }
+        .grid-cell.selected { background: var(--selected); }
         .side-panel { flex: 1; min-width: 220px; }
-        .progress-section { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
-        .progress-bar { width: 150px; height: 12px; background: #EDE8DC; border-radius: 2rem; overflow: hidden; }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6B9E6B, #A3B18A); border-radius: 2rem; transition: width 0.3s ease; }
-        .btn { background: #EBE3D2; border: none; padding: 6px 14px; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; }
-        .btn-success { background: #6B9E6B; color: white; }
-        .btn-success:hover { background: #5A865A; }
-        .btn-warning { background: #E2CFB0; color: #4D3E2A; }
-        .btn-warning:hover { background: #D6C09B; }
-        .word-list { max-height: 350px; overflow-y: auto; background: #FEFAF2; border-radius: 1.2rem; padding: 0.4rem 0.2rem; margin: 0.6rem 0; }
-        .word-item { padding: 6px 12px; margin: 3px 4px; background: #F4EFE4; border-radius: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
-        .word-item.found { background: #CBE0C0; text-decoration: line-through; opacity: 0.7; }
+        .progress-section { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; margin-bottom: 0.8rem; color: var(--text-dark); }
+        .progress-bar { width: 150px; height: 12px; background: var(--soft); border-radius: 2rem; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--primary-light)); border-radius: 2rem; transition: width 0.3s ease; }
+        .btn { background: var(--btn-bg); border: none; padding: 6px 14px; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: filter 0.2s; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; color: var(--text-dark); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { filter: brightness(0.9); }
+        .btn-warning { background: var(--btn-bg); color: var(--text-dark); }
+        .btn-warning:hover { filter: brightness(0.92); }
+        .word-list { max-height: 350px; overflow-y: auto; background: var(--input-bg); border-radius: 1.2rem; padding: 0.4rem 0.2rem; margin: 0.6rem 0; }
+        .word-item { padding: 6px 12px; margin: 3px 4px; background: var(--soft); border-radius: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--text-dark); }
+        .word-item.found { background: var(--found-bg); text-decoration: line-through; opacity: 0.7; }
 
         /* ===== Блок подписи автора в экспортированном HTML ===== */
         .vetsim-credit {
             margin-top: 1.5rem;
             padding: 1rem 1.2rem;
-            background: linear-gradient(135deg, #F4EFE4, #FDF8F0);
+            background: linear-gradient(135deg, var(--soft), var(--bg-main));
             border-radius: 1rem;
-            border: 1px solid #E5DDCF;
+            border: 1px solid var(--border-light);
             text-align: center;
             font-size: 0.82rem;
-            color: #3E5C4A;
+            color: var(--text-dark);
         }
         .vetsim-credit-title {
             font-weight: 700;
-            color: #6B8C5C;
+            color: var(--credit-title);
             font-size: 0.9rem;
             margin-bottom: 0.5rem;
         }
@@ -754,16 +999,19 @@
             margin: 0.2rem 0;
         }
         .vetsim-credit-label {
-            color: #7B8D6E;
+            color: var(--text-muted);
             font-weight: 600;
         }
         .vetsim-credit-value {
-            color: #1F4E6E;
+            color: var(--credit-value);
             font-weight: 700;
         }
 
-        footer { text-align: center; margin-top: 1rem; font-size: 0.7rem; color: #B0BC9C; border-top: 1px solid #E5DDCF; padding-top: 0.8rem; }
-        #message-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); color: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1000; transition: opacity 0.5s, transform 0.5s; font-weight: 600; }
+        footer { text-align: center; margin-top: 1rem; font-size: 0.7rem; color: var(--footer-color); border-top: 1px solid var(--border-light); padding-top: 0.8rem; }
+        #message-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); color: #fff; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1000; transition: opacity 0.5s, transform 0.5s; font-weight: 600; }
+        /* ДОБАВЛЕНО: классы для сообщений, привязанные к теме */
+        #message-box.msg-success { background: var(--success); }
+        #message-box.msg-info { background: var(--accent); }
         #message-box.hidden { opacity: 0; transform: translate(-50%, -100px); pointer-events: none; }
         @media (max-width: 700px) { .game-area { flex-direction: column; align-items: center; } .side-panel { width: 100%; } }
     </style>
@@ -787,7 +1035,7 @@
             </div>
             <div><strong>📖 Слова для поиска:</strong> <span id="statsWords"></span></div>
             <div id="wordListContainer" class="word-list"></div>
-            <div style="font-size:0.7rem; margin-top:0.8rem; background:#F4EFE4; padding:8px; border-radius:1rem;">
+            <div style="font-size:0.7rem; margin-top:0.8rem; background:var(--soft); padding:8px; border-radius:1rem; color:var(--text-dark);">
                 💡 Проведите пальцем или мышкой по буквам, чтобы выделить слово.
             </div>
         </div>
@@ -928,8 +1176,9 @@
 
     function showMessage(text, type) {
         messageText.textContent = text;
-        messageBox.className = '';
-        messageBox.style.backgroundColor = type === 'success' ? '#6B9E6B' : '#D4A373';
+        // ДОБАВЛЕНО: используем классы темы вместо хардкод-цветов
+        messageBox.className = type === 'success' ? 'msg-success' : 'msg-info';
+        messageBox.style.backgroundColor = '';
         setTimeout(() => messageBox.classList.add('hidden'), 3000);
     }
 
@@ -989,7 +1238,8 @@
                 author: authorInput.value || '',
                 instruction: instructionInput.value || '',
                 words: wordsInput.value || '',
-                size: sizeInput.value || ''
+                size: sizeInput.value || '',
+                theme: selectedTheme  // ДОБАВЛЕНО: сохраняем выбранную тему
             };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const link = document.createElement('a');
@@ -1011,6 +1261,10 @@
                     if (data.instruction !== undefined) instructionInput.value = data.instruction;
                     if (data.words !== undefined) wordsInput.value = data.words;
                     if (data.size !== undefined) sizeInput.value = data.size;
+                    // ДОБАВЛЕНО: загружаем тему, если она есть в проекте
+                    if (data.theme && THEMES[data.theme]) {
+                        applyThemePreview(data.theme);
+                    }
                     alert('✅ Проект загружен');
                 } catch (err) {
                     alert('Ошибка при загрузке JSON: ' + err.message);
@@ -1034,6 +1288,8 @@
             instructionInput.value = '';
             wordsInput.value = '';
             sizeInput.value = '';
+            // ДОБАВЛЕНО: сброс темы к светлой (по умолчанию)
+            applyThemePreview('light');
         }
 
         // ---------- События ----------
@@ -1052,6 +1308,8 @@
         wordsInput.value = 'Лопатка, Плечевая, Лучевая, Локтевая, Запястье, Пясть, Фаланга';
         instructionInput.value = 'Найдите все слова по теме "Остеология"';
         sizeInput.value = '10';
+        // ДОБАВЛЕНО: применяем светлую тему при запуске (живой предпросмотр по умолчанию)
+        applyThemePreview('light');
         setTimeout(generateFillword, 100);
     </script>
 </body>

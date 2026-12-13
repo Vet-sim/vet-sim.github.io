@@ -459,11 +459,11 @@
                 <div class="settings-group">
                     <label for="authorInput">✍️ Автор тренажёра (ФИО):</label>
                     <input type="text" id="authorInput" class="author-input"
-                           placeholder="Например: Тераевич Алла Сергеевна">
+                           placeholder="Например: Иванов Пётр Николаевич">
                 </div>
 
                 <div class="settings-group">
-                    <label for="instructionInput">📝 Задание для ученика:</label>
+                    <label for="instructionInput">📝 Задание для обучающегося:</label>
                     <textarea id="instructionInput" rows="2" placeholder="Например: Найдите все спрятанные слова по теме 'Анатомия'."></textarea>
                 </div>
 
@@ -540,113 +540,156 @@
         //   1) к конструктору — для живого предпросмотра (applyThemePreview);
         //   2) к экспортируемому HTML — вставляются в :root (getThemeCss).
         // ============================================================
-        const THEMES = {
-            light: {
-                // ИЗМЕНЕНО: светлая тема теперь использует мятно-изумрудную палитру
-                // (бывшую ветеринарную) — чтобы темы визуально различались.
-                name: 'Светлая',
-                vars: {
-                    '--bg-main': '#F4F9F5',
-                    '--text-dark': '#1A2A3A',
-                    '--text-muted': '#5A7A6A',
-                    '--surface': '#FFFFFF',
-                    '--border-light': '#D5E8DC',
-                    '--primary': '#2E7D54',
-                    '--primary-light': '#4A9A74',
-                    '--accent': '#2E7D54',
-                    '--soft': '#E8F3EC',
-                    '--input-bg': '#F0F7F2',
-                    '--btn-bg': '#DCEAE0',
-                    '--btn-danger-bg': '#D4A373',
-                    '--found-bg': '#CBE0C0',
-                    '--credit-title': '#2E7D54',
-                    '--credit-value': '#2C7DA0',
-                    '--footer-color': '#8AA098',
-                    '--title-grad': 'linear-gradient(135deg, #2E7D54, #2C7DA0)',
-                    // доп. переменные для экспортируемого тренажёра:
-                    '--accent-2': '#2C7DA0',
-                    '--success': '#2E7D54',
-                    '--selected': '#C8E6D0'
-                }
-            },
-            dark: {
-                name: 'Тёмная',
-                vars: {
-                    '--bg-main': '#1A2A3A',
-                    '--text-dark': '#FFFFFF',
-                    '--text-muted': '#A8B5C6',
-                    '--surface': '#24384C',
-                    '--border-light': '#34506B',
-                    '--primary': '#D4A64E',
-                    '--primary-light': '#C9963E',
-                    '--accent': '#D4A64E',
-                    '--soft': '#2A3F54',
-                    '--input-bg': '#2A3F54',
-                    '--btn-bg': '#2A3F54',
-                    '--btn-danger-bg': '#A05050',
-                    '--found-bg': '#3A5A4A',
-                    '--credit-title': '#D4A64E',
-                    '--credit-value': '#E8C87A',
-                    '--footer-color': '#7A8DA0',
-                    '--title-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
-                    '--accent-2': '#D4A64E',
-                    '--success': '#6BA06B',
-                    '--selected': '#3A5468'
-                }
-            },
-            bright: {
-                // ИЗМЕНЕНО: яркая тема заменена на лавандовую/сиреневую палитру.
-                name: 'Яркая',
-                vars: {
-                    '--bg-main': '#FFFFFF',
-                    '--text-dark': '#2D2640',
-                    '--text-muted': '#8A7FA0',
-                    '--surface': '#FFFFFF',
-                    '--border-light': '#E8DEF5',
-                    '--primary': '#9B7EBD',
-                    '--primary-light': '#B19CD9',
-                    '--accent': '#9B7EBD',
-                    '--soft': '#F5EFFA',
-                    '--input-bg': '#FAF7FD',
-                    '--btn-bg': '#EDE5F5',
-                    '--btn-danger-bg': '#D4A373',
-                    '--found-bg': '#D8C8E8',
-                    '--credit-title': '#9B7EBD',
-                    '--credit-value': '#7B5BA6',
-                    '--footer-color': '#B0A8C0',
-                    '--title-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
-                    '--accent-2': '#C8A8D8',
-                    '--success': '#7EB06B',
-                    '--selected': '#E0D0F0'
-                }
-            },
-            vet: {
-                // ИЗМЕНЕНО: ветеринарная тема переведена в голубую/синюю палитру.
-                name: 'Ветеринарная',
-                vars: {
-                    '--bg-main': '#F0F7FA',
-                    '--text-dark': '#1A3A4A',
-                    '--text-muted': '#5A7A8A',
-                    '--surface': '#FFFFFF',
-                    '--border-light': '#D0E5F0',
-                    '--primary': '#2C7DA0',
-                    '--primary-light': '#4A9BBE',
-                    '--accent': '#2C7DA0',
-                    '--soft': '#E5F0F5',
-                    '--input-bg': '#EFF7FA',
-                    '--btn-bg': '#D5E8F0',
-                    '--btn-danger-bg': '#D4A373',
-                    '--found-bg': '#C0DDE8',
-                    '--credit-title': '#2C7DA0',
-                    '--credit-value': '#1A5A7A',
-                    '--footer-color': '#8AA0AA',
-                    '--title-grad': 'linear-gradient(135deg, #2C7DA0, #1A5A7A)',
-                    '--accent-2': '#1A5A7A',
-                    '--success': '#2C7DA0',
-                    '--selected': '#C0DDE8'
-                }
-            }
-        };
+       const THEMES = {
+    light: {
+        name: 'Светлая',
+        vars: {
+            '--bg-main': '#F4F9F5',
+            '--text-dark': '#1A2A3A',
+            '--text-muted': '#5A7A6A',
+            '--surface': '#FFFFFF',
+            '--border-light': '#D5E8DC',
+            '--primary': '#2E7D54',
+            '--primary-light': '#4A9A74',
+            '--accent': '#2E7D54',
+            '--soft': '#E8F3EC',
+            '--input-bg': '#F0F7F2',
+            '--btn-bg': '#DCEAE0',
+            '--btn-danger-bg': '#D4A373',
+            '--found-bg': '#CBE0C0',
+            '--credit-title': '#2E7D54',
+            '--credit-value': '#2C7DA0',
+            '--footer-color': '#8AA098',
+            '--title-grad': 'linear-gradient(135deg, #2E7D54, #2C7DA0)',
+            '--accent-2': '#2C7DA0',
+            '--success': '#2E7D54',
+            '--selected': '#C8E6D0',
+            // НОВЫЕ переменные для «вовлекающего» оформления экспорта
+            '--bg-gradient': 'linear-gradient(135deg, #F4F9F5 0%, #E8F3EC 50%, #F0F7F2 100%)',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #F4F9F5 100%)',
+            '--container-border': 'linear-gradient(135deg, #4A9A74, #2C7DA0)',
+            '--cell-hover': '#D8EFE0',
+            '--progress-grad': 'linear-gradient(90deg, #2E7D54, #4A9A74, #2C7DA0)',
+            '--success-grad': 'linear-gradient(135deg, #2E7D54, #4A9A74)',
+            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
+            '--message-success-grad': 'linear-gradient(135deg, #2E7D54, #4A9A74)',
+            '--message-info-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
+            '--shadow-soft': '0 4px 20px rgba(46, 125, 84, 0.12)',
+            '--shadow-cell': '0 2px 6px rgba(46, 125, 84, 0.08)'
+        }
+    },
+    dark: {
+        name: 'Тёмная',
+        vars: {
+            '--bg-main': '#1A2A3A',
+            '--text-dark': '#FFFFFF',
+            '--text-muted': '#A8B5C6',
+            '--surface': '#24384C',
+            '--border-light': '#34506B',
+            '--primary': '#D4A64E',
+            '--primary-light': '#C9963E',
+            '--accent': '#D4A64E',
+            '--soft': '#2A3F54',
+            '--input-bg': '#2A3F54',
+            '--btn-bg': '#2A3F54',
+            '--btn-danger-bg': '#A05050',
+            '--found-bg': '#3A5A4A',
+            '--credit-title': '#D4A64E',
+            '--credit-value': '#E8C87A',
+            '--footer-color': '#7A8DA0',
+            '--title-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+            '--accent-2': '#D4A64E',
+            '--success': '#6BA06B',
+            '--selected': '#3A5468',
+            // НОВЫЕ переменные
+            '--bg-gradient': 'linear-gradient(135deg, #1A2A3A 0%, #24384C 50%, #1F3044 100%)',
+            '--container-grad': 'linear-gradient(135deg, #24384C 0%, #1F3044 100%)',
+            '--container-border': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+            '--cell-hover': '#34506B',
+            '--progress-grad': 'linear-gradient(90deg, #D4A64E, #E8C87A, #F0D89A)',
+            '--success-grad': 'linear-gradient(135deg, #6BA06B, #8BC08B)',
+            '--warning-grad': 'linear-gradient(135deg, #A05050, #C97B63)',
+            '--message-success-grad': 'linear-gradient(135deg, #6BA06B, #8BC08B)',
+            '--message-info-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+            '--shadow-soft': '0 4px 20px rgba(212, 166, 78, 0.15)',
+            '--shadow-cell': '0 2px 6px rgba(0, 0, 0, 0.3)'
+        }
+    },
+    bright: {
+        name: 'Яркая',
+        vars: {
+            '--bg-main': '#FFFFFF',
+            '--text-dark': '#2D2640',
+            '--text-muted': '#8A7FA0',
+            '--surface': '#FFFFFF',
+            '--border-light': '#E8DEF5',
+            '--primary': '#9B7EBD',
+            '--primary-light': '#B19CD9',
+            '--accent': '#9B7EBD',
+            '--soft': '#F5EFFA',
+            '--input-bg': '#FAF7FD',
+            '--btn-bg': '#EDE5F5',
+            '--btn-danger-bg': '#D4A373',
+            '--found-bg': '#D8C8E8',
+            '--credit-title': '#9B7EBD',
+            '--credit-value': '#7B5BA6',
+            '--footer-color': '#B0A8C0',
+            '--title-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
+            '--accent-2': '#C8A8D8',
+            '--success': '#7EB06B',
+            '--selected': '#E0D0F0',
+            // НОВЫЕ переменные — лавандово-сиреневый с розовым акцентом
+            '--bg-gradient': 'linear-gradient(135deg, #FFFFFF 0%, #F5EFFA 50%, #EDE5F5 100%)',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #FAF7FD 100%)',
+            '--container-border': 'linear-gradient(135deg, #9B7EBD, #C8A8D8, #E8B4D4)',
+            '--cell-hover': '#E8DEF5',
+            '--progress-grad': 'linear-gradient(90deg, #9B7EBD, #C8A8D8, #E8B4D4)',
+            '--success-grad': 'linear-gradient(135deg, #7EB06B, #A0D08B)',
+            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
+            '--message-success-grad': 'linear-gradient(135deg, #7EB06B, #A0D08B)',
+            '--message-info-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
+            '--shadow-soft': '0 4px 20px rgba(155, 126, 189, 0.15)',
+            '--shadow-cell': '0 2px 6px rgba(155, 126, 189, 0.1)'
+        }
+    },
+    vet: {
+        name: 'Ветеринарная',
+        vars: {
+            '--bg-main': '#F0F7FA',
+            '--text-dark': '#1A3A4A',
+            '--text-muted': '#5A7A8A',
+            '--surface': '#FFFFFF',
+            '--border-light': '#D0E5F0',
+            '--primary': '#2C7DA0',
+            '--primary-light': '#4A9BBE',
+            '--accent': '#2C7DA0',
+            '--soft': '#E5F0F5',
+            '--input-bg': '#EFF7FA',
+            '--btn-bg': '#D5E8F0',
+            '--btn-danger-bg': '#D4A373',
+            '--found-bg': '#C0DDE8',
+            '--credit-title': '#2C7DA0',
+            '--credit-value': '#1A5A7A',
+            '--footer-color': '#8AA0AA',
+            '--title-grad': 'linear-gradient(135deg, #2C7DA0, #1A5A7A)',
+            '--accent-2': '#1A5A7A',
+            '--success': '#2C7DA0',
+            '--selected': '#C0DDE8',
+            // НОВЫЕ переменные — голубо-бирюзовый с коралловым акцентом
+            '--bg-gradient': 'linear-gradient(135deg, #F0F7FA 0%, #E5F0F5 50%, #D5E8F0 100%)',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #F0F7FA 100%)',
+            '--container-border': 'linear-gradient(135deg, #2C7DA0, #4A9BBE, #6BC4D8)',
+            '--cell-hover': '#D5E8F0',
+            '--progress-grad': 'linear-gradient(90deg, #2C7DA0, #4A9BBE, #6BC4D8)',
+            '--success-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
+            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
+            '--message-success-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
+            '--message-info-grad': 'linear-gradient(135deg, #1A5A7A, #2C7DA0)',
+            '--shadow-soft': '0 4px 20px rgba(44, 125, 160, 0.15)',
+            '--shadow-cell': '0 2px 6px rgba(44, 125, 160, 0.1)'
+        }
+    }
+};
 
         // Выбранная тема (по умолчанию — светлая)
         let selectedTheme = 'light';

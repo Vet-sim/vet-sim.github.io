@@ -459,11 +459,11 @@
                 <div class="settings-group">
                     <label for="authorInput">✍️ Автор тренажёра (ФИО):</label>
                     <input type="text" id="authorInput" class="author-input"
-                           placeholder="Например: Иванов Пётр Николаевич">
+                           placeholder="Например: Тераевич Алла Сергеевна">
                 </div>
 
                 <div class="settings-group">
-                    <label for="instructionInput">📝 Задание для обучающегося:</label>
+                    <label for="instructionInput">📝 Задание для ученика:</label>
                     <textarea id="instructionInput" rows="2" placeholder="Например: Найдите все спрятанные слова по теме 'Анатомия'."></textarea>
                 </div>
 
@@ -540,7 +540,7 @@
         //   1) к конструктору — для живого предпросмотра (applyThemePreview);
         //   2) к экспортируемому HTML — вставляются в :root (getThemeCss).
         // ============================================================
-       const THEMES = {
+        const THEMES = {
     light: {
         name: 'Светлая',
         vars: {
@@ -993,29 +993,215 @@
            Все цвета ниже привязаны к этим переменным через var(). */
 ${getThemeCssForExport(selectedTheme)}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-        body { background: var(--bg-main); font-family: 'Montserrat', system-ui, sans-serif; color: var(--text-dark); padding: 1.5rem; }
-        .container { max-width: 1100px; margin: auto; background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        h1 { font-size: 2rem; background: var(--title-grad); background-clip: text; -webkit-background-clip: text; color: transparent; text-align: center; margin-bottom: 0.3rem; }
-        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1rem; }
-        .instruction-box { background: var(--soft); border-radius: 1rem; padding: 10px 14px; margin-bottom: 1rem; border-left: 4px solid var(--accent-2); font-size: 0.95rem; color: var(--text-dark); }
+               * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background: var(--bg-gradient, var(--bg-main));
+            font-family: 'Montserrat', system-ui, sans-serif;
+            color: var(--text-dark);
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: var(--container-grad, var(--surface));
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: var(--shadow-soft, 0 4px 12px rgba(0,0,0,0.05));
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: var(--container-border, var(--accent));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        h1 {
+            font-size: 2.2rem;
+            background: var(--title-grad);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.5px;
+        }
+        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1rem; font-weight: 500; }
+        .instruction-box {
+            background: var(--soft);
+            border-radius: 1rem;
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            border-left: 5px solid var(--accent-2);
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
         .instruction-box strong { color: var(--accent-2); }
         .game-area { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: flex-start; }
-        #grid-container { display: grid; gap: 3px; background: var(--border-light); padding: 5px; border-radius: 1rem; max-width: 550px; width: 100%; }
-        .grid-cell { background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: background 0.2s; aspect-ratio: 1/1; color: var(--text-dark); }
-        .grid-cell.selected { background: var(--selected); }
+        #grid-container {
+            display: grid;
+            gap: 4px;
+            background: var(--border-light);
+            padding: 6px;
+            border-radius: 1rem;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
+        .grid-cell {
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            aspect-ratio: 1/1;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
+        .grid-cell:hover {
+            background: var(--cell-hover, var(--soft));
+            transform: translateY(-1px);
+        }
+        .grid-cell.selected {
+            background: var(--selected);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 2px var(--accent), var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
         .side-panel { flex: 1; min-width: 220px; }
         .progress-section { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; margin-bottom: 0.8rem; color: var(--text-dark); }
-        .progress-bar { width: 150px; height: 12px; background: var(--soft); border-radius: 2rem; overflow: hidden; }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--primary-light)); border-radius: 2rem; transition: width 0.3s ease; }
-        .btn { background: var(--btn-bg); border: none; padding: 6px 14px; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: filter 0.2s; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; color: var(--text-dark); }
-        .btn-success { background: var(--success); color: #fff; }
-        .btn-success:hover { filter: brightness(0.9); }
-        .btn-warning { background: var(--btn-bg); color: var(--text-dark); }
-        .btn-warning:hover { filter: brightness(0.92); }
-        .word-list { max-height: 350px; overflow-y: auto; background: var(--input-bg); border-radius: 1.2rem; padding: 0.4rem 0.2rem; margin: 0.6rem 0; }
-        .word-item { padding: 6px 12px; margin: 3px 4px; background: var(--soft); border-radius: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--text-dark); }
-        .word-item.found { background: var(--found-bg); text-decoration: line-through; opacity: 0.7; }
+        .progress-bar {
+            width: 150px;
+            height: 14px;
+            background: var(--soft);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--progress-grad, linear-gradient(90deg, var(--accent), var(--primary-light)));
+            border-radius: 2rem;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        .btn {
+            background: var(--btn-bg);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.2s, box-shadow 0.2s;
+            font-size: 0.8rem;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .btn-success {
+            background: var(--success-grad, var(--success));
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+        .btn-success:hover { filter: brightness(1.08); }
+        .btn-warning {
+            background: var(--warning-grad, var(--btn-bg));
+            color: var(--text-dark);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .btn-warning:hover { filter: brightness(1.05); }
+        .word-list {
+            max-height: 350px;
+            overflow-y: auto;
+            background: var(--input-bg);
+            border-radius: 1.2rem;
+            padding: 0.5rem 0.3rem;
+            margin: 0.6rem 0;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .word-item {
+            padding: 7px 14px;
+            margin: 3px 4px;
+            background: var(--soft);
+            border-radius: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            transition: background 0.2s;
+        }
+        .word-item.found {
+            background: var(--found-bg);
+            text-decoration: line-through;
+            opacity: 0.75;
+        }
+        .vetsim-credit {
+            margin-top: 1.5rem;
+            padding: 1rem 1.2rem;
+            background: var(--container-grad, linear-gradient(135deg, var(--soft), var(--bg-main)));
+            border-radius: 1rem;
+            border: 1px solid var(--border-light);
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
+        }
+        .vetsim-credit-title {
+            font-weight: 700;
+            color: var(--credit-title);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .vetsim-credit-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.2rem 0; }
+        .vetsim-credit-label { color: var(--text-muted); font-weight: 600; }
+        .vetsim-credit-value { color: var(--credit-value); font-weight: 700; }
+        footer {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: var(--footer-color);
+            border-top: 1px solid var(--border-light);
+            padding-top: 0.8rem;
+        }
+        #message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            padding: 15px 28px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: opacity 0.5s, transform 0.5s;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        #message-box.msg-success { background: var(--message-success-grad, var(--success)); }
+        #message-box.msg-info { background: var(--message-info-grad, var(--accent)); }
+        #message-box.hidden { opacity: 0; transform: translate(-50%, -100px); pointer-events: none; }
+        @media (max-width: 700px) {
+            .game-area { flex-direction: column; align-items: center; }
+            .side-panel { width: 100%; }
+            h1 { font-size: 1.6rem; }
+            .container { padding: 1.2rem; }
+        }
 
         /* ===== Блок подписи автора в экспортированном HTML ===== */
         .vetsim-credit {

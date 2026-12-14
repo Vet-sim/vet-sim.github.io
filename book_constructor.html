@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор интерактивных книг | ВетСим</title>
+<style>
+:root{
+  --bg:#FDF8F0; --ink:#3E5C4A; --head:#1F4E6E; --accent:#2C7DA0;
+  --accent-dark:#246585; --secondary:#A3B18A; --secondary-dark:#8A9A72;
+  --line:#E2EAD9; --soft:#F3F6EF; --muted:#7C8F7C; --warn:#BC5A3C;
+  --paper:#FFFEF7; --radius:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:var(--ink);padding:1.5rem;line-height:1.6;min-height:100vh}
+.container{max-width:1200px;margin:0 auto}
+h1{font-size:1.8rem;font-weight:600;color:var(--head);text-align:center;margin-bottom:.3rem}
+.sub{text-align:center;color:var(--muted);margin-bottom:1.8rem;font-size:.9rem}
+.hidden{display:none!important}
+
+/* Кнопки */
+.btn{border:none;padding:.7rem 1.6rem;border-radius:40px;font-weight:600;cursor:pointer;font-size:.92rem;font-family:inherit;transition:.2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-secondary{background:var(--secondary);color:#fff}
+.btn-secondary:hover{background:var(--secondary-dark)}
+.btn-ghost{background:var(--soft);color:var(--ink)}
+.btn-ghost:hover{background:var(--line)}
+.btn-danger{background:#FCA5A5;color:#7F1D1D}
+.btn-danger:hover{background:#F87171}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Стартовый экран */
+.start-screen{background:#fff;border-radius:var(--radius);padding:2rem;border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.03)}
+.start-screen h2{color:var(--head);font-size:1.25rem;margin-bottom:1rem;text-align:center}
+.templates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.template-card{background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:1rem;cursor:pointer;transition:.2s;text-align:center}
+.template-card:hover{border-color:var(--accent);transform:translateY(-2px);background:#fff}
+.template-card .t-icon{font-size:2rem;margin-bottom:.4rem}
+.template-card .t-name{font-weight:600;color:var(--head);font-size:.92rem;margin-bottom:.2rem}
+.template-card .t-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+.start-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.upload-btn{position:relative;overflow:hidden}
+.upload-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+/* Рабочая область */
+.workspace{background:#fff;border-radius:var(--radius);padding:1.5rem;border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.03)}
+.toolbar{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.toolbar .spacer{flex:1}
+
+/* Метаданные */
+.meta-block{background:var(--soft);border-radius:20px;padding:1rem 1.2rem;margin-bottom:1.2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.meta-block label{font-size:.78rem;color:var(--muted);font-weight:600;display:block;margin-bottom:.25rem}
+.meta-block input,.meta-block textarea{width:100%;padding:8px 14px;border:2px solid #D1DEC2;border-radius:14px;font-family:inherit;font-size:.88rem;background:var(--paper);color:var(--ink)}
+.meta-block input:focus,.meta-block textarea:focus{outline:none;border-color:var(--accent)}
+.meta-block .full{grid-column:1/-1}
+
+/* Сцена книги */
+.book-stage{display:grid;grid-template-columns:1fr 280px;gap:1.5rem;align-items:start}
+@media(max-width:900px){.book-stage{grid-template-columns:1fr}}
+.book-view{background:var(--soft);border-radius:20px;padding:1.5rem;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1600px}
+.book{position:relative;width:min(100%,520px);aspect-ratio:1/1.414;background:var(--paper);border-radius:6px;box-shadow:0 20px 40px rgba(31,78,110,.18);overflow:hidden;transition:transform .3s}
+.book.cover{background:linear-gradient(135deg,#FDF8F0 0%,#EAF2E8 100%);display:flex;flex-direction:column;justify-content:space-between;padding:2rem}
+.book.cover .logo{font-size:.9rem;color:var(--accent);font-weight:700}
+.book.cover .cover-title{font-size:1.6rem;color:var(--head);font-weight:700;line-height:1.25;text-align:center;flex:1;display:flex;align-items:center;justify-content:center}
+.book.cover .cover-meta{font-size:.78rem;color:var(--muted);text-align:center;line-height:1.6}
+.book img{width:100%;height:100%;object-fit:contain;display:block;background:var(--paper)}
+.book-nav{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:1rem}
+.book-nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:1rem;color:var(--accent);transition:.2s}
+.book-nav button:hover:not(:disabled){background:var(--accent);color:#fff}
+.book-nav button:disabled{opacity:.35;cursor:not-allowed}
+.page-counter{font-size:.85rem;color:var(--muted);min-width:70px;text-align:center;font-weight:600}
+
+/* Панель страниц */
+.pages-panel{background:var(--soft);border-radius:20px;padding:1rem}
+.pages-panel h3{font-size:.95rem;color:var(--head);margin-bottom:.6rem}
+.pages-list{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;max-height:400px;overflow-y:auto;padding:2px}
+.page-thumb{position:relative;aspect-ratio:1/1.414;border:2px solid var(--line);border-radius:8px;background:#fff center/cover no-repeat;cursor:pointer;transition:.2s;overflow:hidden}
+.page-thumb:hover{border-color:var(--accent)}
+.page-thumb.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(44,125,160,.18)}
+.page-thumb .thumb-num{position:absolute;right:4px;bottom:4px;background:rgba(31,78,110,.75);color:#fff;font-size:.62rem;padding:1px 6px;border-radius:8px;font-weight:600}
+.page-thumb .thumb-del{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:rgba(188,90,60,.85);color:#fff;border:none;cursor:pointer;font-size:.7rem;line-height:1;display:none}
+.page-thumb:hover .thumb-del{display:block}
+.page-thumb.cover-thumb{background:linear-gradient(135deg,#FDF8F0,#EAF2E8);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--accent)}
+.pages-hint{font-size:.72rem;color:var(--muted);margin-top:.5rem;line-height:1.4}
+
+/* Экспорт */
+.export-block{background:#fff;border:2px solid var(--line);border-radius:20px;padding:1.2rem;margin-top:1.5rem}
+.export-block h3{color:var(--head);font-size:1rem;margin-bottom:.6rem}
+.export-block .check-row{display:flex;gap:.6rem;align-items:flex-start;margin:.8rem 0;font-size:.85rem}
+.export-block input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;margin-top:2px}
+.export-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.export-note{font-size:.78rem;color:var(--muted);margin-top:.6rem;line-height:1.5}
+
+/* Прогресс */
+.progress{background:var(--soft);border-radius:14px;padding:.8rem 1rem;margin-top:1rem;font-size:.85rem;color:var(--head)}
+.progress .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:.5rem}
+.progress .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+
+/* Тосты */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--head);color:#fff;padding:.7rem 1.4rem;border-radius:40px;font-size:.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--warn)}
+
+/* Кредит */
+.vetsim-credit{margin-top:2rem;padding:1rem 1.2rem;background:linear-gradient(135deg,var(--soft),var(--bg));border-radius:var(--radius);border:1px solid var(--line);text-align:center;font-size:.82rem}
+.vetsim-credit-title{font-weight:700;color:#6B8E5C;font-size:.92rem;margin-bottom:.4rem}
+.vetsim-credit-row{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:.15rem 0}
+.vetsim-credit-label{color:var(--muted);font-weight:600}
+.vetsim-credit-value{color:var(--head);font-weight:700}
+footer{margin-top:1.5rem;text-align:center;font-size:.7rem;color:#A7B89A;border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:600px){
+  body{padding:1rem}
+  h1{font-size:1.4rem}
+  .book-stage{gap:1rem}
+  .pages-list{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📖✨ Конструктор интерактивных книг</h1>
+  <div class="sub">Создайте книгу с перелистыванием страниц из PDF или изображений. Экспортируйте автономный HTML — студенты откроют его офлайн.</div>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+  <div id="startScreen" class="start-screen">
+    <h2>С чего начнём?</h2>
+    <div class="templates">
+      <div class="template-card" data-template="method">
+        <div class="t-icon">📘</div>
+        <div class="t-name">Методическая разработка</div>
+        <div class="t-desc">Обложка + титул + теория</div>
+      </div>
+      <div class="template-card" data-template="workbook">
+        <div class="t-icon">📝</div>
+        <div class="t-name">Рабочая тетрадь</div>
+        <div class="t-desc">Задания для студентов</div>
+      </div>
+      <div class="template-card" data-template="case">
+        <div class="t-icon">🩺</div>
+        <div class="t-name">Клинический кейс</div>
+        <div class="t-desc">Ситуация + разбор</div>
+      </div>
+      <div class="template-card" data-template="diary">
+        <div class="t-icon">📔</div>
+        <div class="t-name">Дневник практики</div>
+        <div class="t-desc">Структура дневника</div>
+      </div>
+      <div class="template-card" data-template="empty">
+        <div class="t-icon">📄</div>
+        <div class="t-name">Пустая книга</div>
+        <div class="t-desc">Начну с нуля</div>
+      </div>
+    </div>
+    <div class="start-actions">
+      <div class="btn btn-primary upload-btn">
+        <span>📄 Загрузить PDF</span>
+        <input type="file" id="pdfInput" accept="application/pdf">
+      </div>
+      <div class="btn btn-secondary upload-btn">
+        <span>🖼️ Загрузить изображения</span>
+        <input type="file" id="imgInput" accept="image/*" multiple>
+      </div>
+    </div>
+    <div class="export-note" style="text-align:center;margin-top:1rem">
+      PDF обрабатывается в браузере (нужен интернет для pdf.js при первой загрузке). Изображения — полностью офлайн.
+    </div>
+  </div>
+
+  <!-- РАБОЧАЯ ОБЛАСТЬ -->
+  <div id="workspace" class="workspace hidden">
+    <div class="toolbar">
+      <button class="btn btn-ghost" id="backToStartBtn">← На старт</button>
+      <button class="btn btn-ghost" id="addImagesBtn">＋ Добавить страницы</button>
+      <input type="file" id="addImagesInput" accept="image/*" multiple class="hidden">
+      <button class="btn btn-ghost" id="addPdfBtn">＋ Добавить PDF</button>
+      <input type="file" id="addPdfInput" accept="application/pdf" class="hidden">
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="saveProjectBtn">💾 Проект</button>
+      <button class="btn btn-ghost" id="loadProjectBtn">📂 Загрузить</button>
+      <input type="file" id="loadProjectInput" accept=".json" class="hidden">
+    </div>
+
+    <!-- Метаданные -->
+    <div class="meta-block">
+      <div>
+        <label>Название книги</label>
+        <input type="text" id="metaTitle" placeholder="Например: Методическая разработка по терапии">
+      </div>
+      <div>
+        <label>Дисциплина</label>
+        <input type="text" id="metaDiscipline" placeholder="Ветеринарная терапия">
+      </div>
+      <div>
+        <label>Преподаватель</label>
+        <input type="text" id="metaAuthor" placeholder="Тераевич Алла Сергеевна">
+      </div>
+      <div>
+        <label>Колледж / организация</label>
+        <input type="text" id="metaCollege" placeholder="БПОУ ВО «Вологодский аграрно-экономический колледж»">
+      </div>
+      <div>
+        <label>Год</label>
+        <input type="text" id="metaYear" placeholder="2026">
+      </div>
+      <div>
+        <label>Теги (через запятую)</label>
+        <input type="text" id="metaTags" placeholder="терапия, кейс, методичка">
+      </div>
+    </div>
+
+    <!-- Сцена + панель -->
+    <div class="book-stage">
+      <div>
+        <div class="book-view">
+          <div class="book cover" id="bookView"></div>
+        </div>
+        <div class="book-nav">
+          <button id="prevBtn" disabled>←</button>
+          <div class="page-counter" id="pageCounter">Обложка</div>
+          <button id="nextBtn">→</button>
+        </div>
+      </div>
+      <div class="pages-panel">
+        <h3>Страницы книги</h3>
+        <div class="pages-list" id="pagesList"></div>
+        <div class="pages-hint">Наведи на страницу → ✕ удалить. Клик — открыть. Обложка всегда первая.</div>
+      </div>
+    </div>
+
+    <!-- Экспорт -->
+    <div class="export-block">
+      <h3>🚀 Экспорт автономного HTML-ридера</h3>
+      <div class="check-row">
+        <input type="checkbox" id="rightsCheck">
+        <label for="rightsCheck">Подтверждаю, что имею права на загруженные материалы (PDF, изображения) и их публикацию в образовательных целях.</label>
+      </div>
+      <div class="export-actions">
+        <button class="btn btn-primary" id="exportBtn" disabled>🚀 Экспортировать книгу</button>
+        <button class="btn btn-ghost" id="previewBtn">👁️ Предпросмотр</button>
+      </div>
+      <div class="export-note">
+        Экспортируется один HTML-файл. Все страницы вшиты внутрь. Открывается офлайн в любом браузере. Студенты листают стрелками или свайпами.
+      </div>
+    </div>
+  </div>
+
+  <!-- Прогресс -->
+  <div id="progress" class="progress hidden">
+    <div id="progressText">Обработка…</div>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+
+  <div class="vetsim-credit">
+    <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
+    <div class="vetsim-credit-row">
+      <span class="vetsim-credit-label">Автор проекта:</span>
+      <span class="vetsim-credit-value">Тераевич Алла Сергеевна</span>
+    </div>
+    <div class="vetsim-credit-row">
+      <span class="vetsim-credit-label">Автор книги:</span>
+      <span class="vetsim-credit-value" id="authorPreview">не указан</span>
+    </div>
+  </div>
+  <footer>© ВетСим — Конструктор интерактивных книг · этап 1 · CC BY-NC</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Константы =====
+const VETSIM_LOGO = '🐾 ВетСим';
+const STORAGE_KEY = 'vetsim_book_draft_v1';
+const MAX_SIDE = 1600;
+const JPEG_QUALITY = 0.8;
+
+// ===== Состояние =====
+let state = {
+  pages: [],        // массив {id, dataUrl}
+  cover: {},        // метаданные обложки
+  current: -1,      // -1 = обложка, 0..n = страница
+  nextId: 1
+};
+
+// ===== DOM =====
+const $ = id => document.getElementById(id);
+const startScreen = $('startScreen');
+const workspace = $('workspace');
+const bookView = $('bookView');
+const pagesList = $('pagesList');
+const pageCounter = $('pageCounter');
+const prevBtn = $('prevBtn');
+const nextBtn = $('nextBtn');
+const toastEl = $('toast');
+
+// ===== Утилиты =====
+function toast(msg, isError) {
+  toastEl.textContent = msg;
+  toastEl.classList.toggle('error', !!isError);
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function showProgress(text, pct) {
+  $('progress').classList.remove('hidden');
+  $('progressText').textContent = text;
+  $('progressBar').style.width = (pct || 0) + '%';
+}
+function hideProgress() { $('progress').classList.add('hidden'); }
+
+// ===== Стартовый экран =====
+document.querySelectorAll('.template-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const t = card.dataset.template;
+    state = { pages: [], cover: {}, current: -1, nextId: 1 };
+    if (t === 'method') {
+      $('metaTitle').value = 'Методическая разработка';
+    } else if (t === 'workbook') {
+      $('metaTitle').value = 'Рабочая тетрадь';
+    } else if (t === 'case') {
+      $('metaTitle').value = 'Клинический кейс';
+    } else if (t === 'diary') {
+      $('metaTitle').value = 'Дневник практики';
+    }
+    openWorkspace();
+  });
+});
+
+$('pdfInput').addEventListener('change', e => {
+  if (e.target.files[0]) { loadPdf(e.target.files[0]); e.target.value = ''; }
+});
+$('imgInput').addEventListener('change', e => {
+  if (e.target.files.length) { loadImages(e.target.files); e.target.value = ''; }
+});
+
+function openWorkspace() {
+  startScreen.classList.add('hidden');
+  workspace.classList.remove('hidden');
+  renderAll();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+$('backToStartBtn').addEventListener('click', () => {
+  if (state.pages.length && !confirm('Вернуться на старт? Несохранённые изменения могут потеряться.')) return;
+  workspace.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
+// ===== Загрузка изображений =====
+function loadImages(files) {
+  const arr = Array.from(files);
+  if (!arr.length) return;
+  showProgress('Обработка изображений…', 0);
+  let done = 0;
+  arr.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const processed = resizeImage(img);
+        state.pages.push({ id: state.nextId++, dataUrl: processed });
+        done++;
+        showProgress('Обработка изображений…', Math.round(done / arr.length * 100));
+        if (done === arr.length) {
+          hideProgress();
+          if (state.current === -1) state.current = 0;
+          openWorkspace();
+          saveDraft();
+          toast('Добавлено страниц: ' + arr.length);
+        }
+      };
+      img.onerror = () => { done++; if (done === arr.length) hideProgress(); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function resizeImage(img) {
+  let w = img.width, h = img.height;
+  const max = Math.max(w, h);
+  if (max > MAX_SIDE) {
+    const k = MAX_SIDE / max;
+    w = Math.round(w * k); h = Math.round(h * k);
+  }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', JPEG_QUALITY);
+}
+
+// ===== Загрузка PDF =====
+async function loadPdf(file) {
+  showProgress('Загрузка pdf.js…', 5);
+  try {
+    if (!window.pdfjsLib) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    showProgress('Чтение PDF…', 15);
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const total = pdf.numPages;
+    for (let i = 1; i <= total; i++) {
+      showProgress('Рендер страницы ' + i + ' из ' + total, 15 + Math.round(i / total * 80));
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+      state.pages.push({ id: state.nextId++, dataUrl });
+    }
+    hideProgress();
+    if (state.current === -1) state.current = 0;
+    openWorkspace();
+    saveDraft();
+    toast('PDF обработан: ' + total + ' стр.');
+  } catch (err) {
+    hideProgress();
+    toast('Ошибка PDF: ' + err.message, true);
+  }
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error('Не удалось загрузить pdf.js (нужен интернет)'));
+    document.head.appendChild(s);
+  });
+}
+
+// ===== Добавление страниц в рабочей области =====
+$('addImagesBtn').addEventListener('click', () => $('addImagesInput').click());
+$('addImagesInput').addEventListener('change', e => {
+  if (e.target.files.length) { loadImagesInWorkspace(e.target.files); e.target.value = ''; }
+});
+$('addPdfBtn').addEventListener('click', () => $('addPdfInput').click());
+$('addPdfInput').addEventListener('change', e => {
+  if (e.target.files[0]) { loadPdf(e.target.files[0]); e.target.value = ''; }
+});
+
+function loadImagesInWorkspace(files) {
+  const arr = Array.from(files);
+  showProgress('Обработка…', 0);
+  let done = 0;
+  arr.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        state.pages.push({ id: state.nextId++, dataUrl: resizeImage(img) });
+        done++;
+        showProgress('Обработка…', Math.round(done / arr.length * 100));
+        if (done === arr.length) {
+          hideProgress();
+          renderAll();
+          saveDraft();
+          toast('Добавлено страниц: ' + arr.length);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ===== Рендер =====
+function renderAll() {
+  renderBook();
+  renderPagesList();
+  updateNav();
+  updateAuthorPreview();
+}
+
+function renderBook() {
+  const c = getCoverData();
+  if (state.current === -1) {
+    bookView.className = 'book cover';
+    bookView.innerHTML =
+      '<div class="logo">' + VETSIM_LOGO + '</div>' +
+      '<div class="cover-title">' + esc(c.title || 'Название книги') + '</div>' +
+      '<div class="cover-meta">' +
+        (c.discipline ? '<div>' + esc(c.discipline) + '</div>' : '') +
+        (c.author ? '<div>' + esc(c.author) + '</div>' : '') +
+        (c.college ? '<div>' + esc(c.college) + '</div>' : '') +
+        (c.year ? '<div>' + esc(c.year) + '</div>' : '') +
+      '</div>';
+  } else {
+    const p = state.pages[state.current];
+    if (!p) return;
+    bookView.className = 'book';
+    bookView.innerHTML = '<img src="' + p.dataUrl + '" alt="Страница ' + (state.current + 1) + '">';
+  }
+}
+
+function renderPagesList() {
+  pagesList.innerHTML = '';
+  // Обложка
+  const coverThumb = document.createElement('div');
+  coverThumb.className = 'page-thumb cover-thumb' + (state.current === -1 ? ' active' : '');
+  coverThumb.innerHTML = '📖<div class="thumb-num">Обл.</div>';
+  coverThumb.addEventListener('click', () => { state.current = -1; renderAll(); });
+  pagesList.appendChild(coverThumb);
+  // Страницы
+  state.pages.forEach((p, i) => {
+    const th = document.createElement('div');
+    th.className = 'page-thumb' + (state.current === i ? ' active' : '');
+    th.style.backgroundImage = 'url(' + p.dataUrl + ')';
+    th.innerHTML = '<div class="thumb-num">' + (i + 1) + '</div>' +
+                   '<button class="thumb-del" title="Удалить">✕</button>';
+    th.addEventListener('click', ev => {
+      if (ev.target.classList.contains('thumb-del')) {
+        if (confirm('Удалить страницу ' + (i + 1) + '?')) {
+          state.pages.splice(i, 1);
+          if (state.current >= state.pages.length) state.current = state.pages.length - 1;
+          renderAll(); saveDraft();
+        }
+        return;
+      }
+      state.current = i;
+      renderAll();
+    });
+    pagesList.appendChild(th);
+  });
+}
+
+function updateNav() {
+  const total = state.pages.length;
+  if (state.current === -1) {
+    pageCounter.textContent = 'Обложка';
+    prevBtn.disabled = true;
+    nextBtn.disabled = total === 0;
+  } else {
+    pageCounter.textContent = (state.current + 1) + ' / ' + total;
+    prevBtn.disabled = false;
+    nextBtn.disabled = state.current >= total - 1;
+  }
+  $('exportBtn').disabled = !(total > 0);
+}
+
+prevBtn.addEventListener('click', () => {
+  if (state.current === -1) return;
+  state.current--;
+  renderAll();
+});
+nextBtn.addEventListener('click', () => {
+  if (state.current >= state.pages.length - 1) return;
+  state.current++;
+  renderAll();
+});
+
+document.addEventListener('keydown', e => {
+  if (workspace.classList.contains('hidden')) return;
+  if (e.key === 'ArrowLeft') prevBtn.click();
+  if (e.key === 'ArrowRight') nextBtn.click();
+});
+
+// ===== Метаданные =====
+function getCoverData() {
+  return {
+    title: $('metaTitle').value.trim(),
+    discipline: $('metaDiscipline').value.trim(),
+    author: $('metaAuthor').value.trim(),
+    college: $('metaCollege').value.trim(),
+    year: $('metaYear').value.trim(),
+    tags: $('metaTags').value.trim()
+  };
+}
+function updateAuthorPreview() {
+  $('authorPreview').textContent = $('metaAuthor').value.trim() || 'не указан';
+}
+['metaTitle','metaDiscipline','metaAuthor','metaCollege','metaYear','metaTags'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    renderBook();
+    updateAuthorPreview();
+    saveDraft();
+  });
+});
+
+// ===== Автосохранение =====
+let saveTimer = null;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const draft = {
+        pages: state.pages,
+        cover: getCoverData(),
+        nextId: state.nextId,
+        ts: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch(e) { /* переполнение — молча */ }
+  }, 800);
+}
+
+function tryRestoreDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d.pages || !d.pages.length) return false;
+    if (!confirm('Найден сохранённый черновик книги (' + d.pages.length + ' стр.). Восстановить?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      return false;
+    }
+    state = { pages: d.pages, cover: d.cover || {}, current: 0, nextId: d.nextId || (d.pages.length + 1) };
+    $('metaTitle').value = d.cover.title || '';
+    $('metaDiscipline').value = d.cover.discipline || '';
+    $('metaAuthor').value = d.cover.author || '';
+    $('metaCollege').value = d.cover.college || '';
+    $('metaYear').value = d.cover.year || '';
+    $('metaTags').value = d.cover.tags || '';
+    openWorkspace();
+    return true;
+  } catch(e) { return false; }
+}
+
+// ===== Проект .json =====
+$('saveProjectBtn').addEventListener('click', () => {
+  const proj = {
+    version: 1,
+    pages: state.pages,
+    cover: getCoverData(),
+    nextId: state.nextId
+  };
+  const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vetsim_book_project.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Проект сохранён');
+});
+
+$('loadProjectBtn').addEventListener('click', () => $('loadProjectInput').click());
+$('loadProjectInput').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const proj = JSON.parse(ev.target.result);
+      if (!proj.pages || !Array.isArray(proj.pages)) throw new Error('Нет страниц');
+      state = {
+        pages: proj.pages,
+        cover: proj.cover || {},
+        current: 0,
+        nextId: proj.nextId || (proj.pages.length + 1)
+      };
+      $('metaTitle').value = proj.cover?.title || '';
+      $('metaDiscipline').value = proj.cover?.discipline || '';
+      $('metaAuthor').value = proj.cover?.author || '';
+      $('metaCollege').value = proj.cover?.college || '';
+      $('metaYear').value = proj.cover?.year || '';
+      $('metaTags').value = proj.cover?.tags || '';
+      openWorkspace();
+      toast('Проект загружен');
+    } catch(err) {
+      toast('Ошибка загрузки: ' + err.message, true);
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+// ===== Права =====
+$('rightsCheck').addEventListener('change', () => {
+  $('exportBtn').disabled = !($('rightsCheck').checked && state.pages.length > 0);
+});
+
+// ===== Предпросмотр =====
+$('previewBtn').addEventListener('click', () => {
+  if (!state.pages.length) { toast('Добавьте страницы', true); return; }
+  const html = buildReaderHTML(false);
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+});
+
+// ===== Экспорт =====
+$('exportBtn').addEventListener('click', () => {
+  if (!state.pages.length) { toast('Добавьте страницы', true); return; }
+  if (!$('rightsCheck').checked) { toast('Подтвердите права на материалы', true); return; }
+  const html = buildReaderHTML(true);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (getCoverData().title || 'vetsim_book').replace(/[^\wа-яА-Я-]+/g,'_') + '.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Книга экспортирована');
+});
+
+// ===== Сборка HTML-ридера =====
+function buildReaderHTML(standalone) {
+  const c = getCoverData();
+  const pagesJson = JSON.stringify(state.pages.map(p => p.dataUrl));
+  const coverJson = JSON.stringify(c);
+  const logoJson = JSON.stringify(VETSIM_LOGO);
+  const titleSafe = esc(c.title || 'Интерактивная книга');
+  const authorSafe = esc(c.author || 'не указан');
+  const scriptClose = '</scr' + 'ipt>';
+
+  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+'<title>' + titleSafe + ' | ВетСим</title>\n' +
+'<style>\n' +
+'*{margin:0;padding:0;box-sizing:border-box}\n' +
+'body{background:#FDF8F0;font-family:system-ui,\'Segoe UI\',Roboto,sans-serif;color:#3E5C4A;line-height:1.6;min-height:100vh;overflow:hidden}\n' +
+'.reader{display:flex;flex-direction:column;height:100vh}\n' +
+'.topbar{background:#fff;border-bottom:1px solid #E2EAD9;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}\n' +
+'.topbar .t{font-weight:700;color:#1F4E6E;font-size:1rem}\n' +
+'.topbar .m{font-size:.78rem;color:#7C8F7C}\n' +
+'.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem;background:radial-gradient(circle at 50% 40%,#F3F6EF 0,#E8EFE2 70%,#DDE7D4 100%);position:relative;overflow:hidden}\n' +
+'.book{position:relative;max-width:min(92vw,720px);max-height:calc(100vh - 200px);aspect-ratio:1/1.414;background:#FFFEF7;border-radius:8px;box-shadow:0 24px 50px rgba(31,78,110,.22);overflow:hidden;transition:transform .3s,opacity .3s}\n' +
+'.book img{width:100%;height:100%;object-fit:contain;display:block;background:#FFFEF7}\n' +
+'.book.cover{background:linear-gradient(135deg,#FDF8F0 0%,#EAF2E8 100%);display:flex;flex-direction:column;justify-content:space-between;padding:2rem;aspect-ratio:1/1.414;width:min(92vw,560px);max-height:calc(100vh - 200px)}\n' +
+'.book.cover .logo{font-size:1rem;color:#2C7DA0;font-weight:700;text-align:center}\n' +
+'.book.cover .ct{font-size:1.8rem;color:#1F4E6E;font-weight:700;line-height:1.25;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;padding:1rem 0}\n' +
+'.book.cover .cm{font-size:.85rem;color:#7C8F7C;text-align:center;line-height:1.7}\n' +
+'.nav{background:#fff;border-top:1px solid #E2EAD9;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}\n' +
+'.nav button{width:44px;height:44px;border-radius:50%;border:1px solid #E2EAD9;background:#fff;cursor:pointer;font-size:1.1rem;color:#2C7DA0;transition:.2s}\n' +
+'.nav button:hover:not(:disabled){background:#2C7DA0;color:#fff}\n' +
+'.nav button:disabled{opacity:.3;cursor:not-allowed}\n' +
+'.nav .c{font-size:.9rem;color:#7C8F7C;font-weight:600;min-width:80px;text-align:center}\n' +
+'.hint{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);background:rgba(31,78,110,.82);color:#fff;font-size:.75rem;padding:.4rem 1rem;border-radius:20px;pointer-events:none;animation:fade 4s forwards}\n' +
+'@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}\n' +
+'.credit{position:fixed;bottom:0;left:0;right:0;background:rgba(253,248,240,.94);border-top:1px solid #E2EAD9;padding:.4rem 1rem;font-size:.7rem;color:#7C8F7C;text-align:center;backdrop-filter:blur(6px)}\n' +
+'@media(max-width:600px){.book.cover .ct{font-size:1.3rem}.nav button{width:40px;height:40px}}\n' +
+'</style>\n</head>\n<body>\n' +
+'<div class="reader">\n' +
+'  <div class="topbar">\n' +
+'    <div><div class="t">' + titleSafe + '</div><div class="m">' + authorSafe + (c.discipline ? ' · ' + esc(c.discipline) : '') + '</div></div>\n' +
+'    <div class="m" id="counter">Обложка</div>\n' +
+'  </div>\n' +
+'  <div class="stage">\n' +
+'    <div class="book cover" id="book"></div>\n' +
+'    <div class="hint">Листайте стрелками ← → или свайпами</div>\n' +
+'  </div>\n' +
+'  <div class="nav">\n' +
+'    <button id="prev">←</button>\n' +
+'    <div class="c" id="navCounter">Обложка</div>\n' +
+'    <button id="next">→</button>\n' +
+'  </div>\n' +
+'  <div class="credit">' + VETSIM_LOGO + ' · автор книги: ' + authorSafe + '</div>\n' +
+'</div>\n' +
+'<script>\n' +
+'const PAGES=' + pagesJson + ';\n' +
+'const COVER=' + coverJson + ';\n' +
+'const LOGO=' + logoJson + ';\n' +
+'let cur=-1;\n' +
+'const book=document.getElementById(\'book\');\n' +
+'const counter=document.getElementById(\'counter\');\n' +
+'const navCounter=document.getElementById(\'navCounter\');\n' +
+'const prev=document.getElementById(\'prev\');\n' +
+'const next=document.getElementById(\'next\');\n' +
+'function esc(s){return String(s||\'\').replace(/[&<>"\\\']/g,function(m){return {\'&\':\'&amp;\',\'<\':\'&lt;\',\'>\':\'&gt;\',\'"\':\'&quot;\',"\'":\'&#39;\'}[m]})}\n' +
+'function render(){\n' +
+'  if(cur===-1){\n' +
+'    book.className=\'book cover\';\n' +
+'    book.innerHTML=\'<div class="logo">\'+LOGO+\'</div><div class="ct">\'+esc(COVER.title||\'Интерактивная книга\')+\'</div><div class="cm">\'+\n' +
+'      (COVER.discipline?\'<div>\'+esc(COVER.discipline)+\'</div>\':\'\')+\n' +
+'      (COVER.author?\'<div>\'+esc(COVER.author)+\'</div>\':\'\')+\n' +
+'      (COVER.college?\'<div>\'+esc(COVER.college)+\'</div>\':\'\')+\n' +
+'      (COVER.year?\'<div>\'+esc(COVER.year)+\'</div>\':\'\')+\'</div>\';\n' +
+'  } else {\n' +
+'    book.className=\'book\';\n' +
+'    book.innerHTML=\'<img src="\'+PAGES[cur]+\'" alt="Страница \'+(cur+1)+\'">\';\n' +
+'  }\n' +
+'  const total=PAGES.length;\n' +
+'  if(cur===-1){counter.textContent=\'Обложка\';navCounter.textContent=\'Обложка\';prev.disabled=true;next.disabled=total===0;}\n' +
+'  else{counter.textContent=(cur+1)+\' / \'+total;navCounter.textContent=(cur+1)+\' / \'+total;prev.disabled=false;next.disabled=cur>=total-1;}\n' +
+'}\n' +
+'prev.onclick=function(){if(cur>-1){cur--;render();}};\n' +
+'next.onclick=function(){if(cur<PAGES.length-1){cur++;render();}};\n' +
+'document.addEventListener(\'keydown\',function(e){if(e.key===\'ArrowLeft\')prev.click();if(e.key===\'ArrowRight\')next.click();});\n' +
+'let tx=0;\n' +
+'document.addEventListener(\'touchstart\',function(e){tx=e.touches[0].clientX;});\n' +
+'document.addEventListener(\'touchend\',function(e){const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){if(dx>0)prev.click();else next.click();}});\n' +
+'render();\n' +
+scriptClose + '\n</body>\n</html>';
+}
+
+// ===== Инициализация =====
+tryRestoreDraft();
+</script>
+</body>
+</html>

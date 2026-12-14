@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Инструкция: Конструктор интерактивных книг | ВетСим</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== БАЗОВЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #FDF8F0;
+            font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+            color: #3E5C4A;
+            padding: 2rem 1.5rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            border: 1px solid #E7EDE2;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #E2EAD9;
+            padding-bottom: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1F4E6E;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #6B8C5C, #A38B60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .version {
+            font-size: 0.7rem;
+            background: #F0EEE5;
+            padding: 2px 12px;
+            border-radius: 20px;
+            color: #7B8D6E;
+        }
+
+        .subtitle {
+            width: 100%;
+            font-size: 0.9rem;
+            color: #5F7C62;
+            margin-top: 0.2rem;
+        }
+
+        .header-actions {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #EBE3D2;
+            padding: 6px 16px;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #3E5C4A;
+            text-decoration: none;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #2C7DA0;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #236B8A;
+        }
+
+        .btn-success {
+            background: #6B9E6B;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #5A865A;
+        }
+
+        /* ===== ОГЛАВЛЕНИЕ ===== */
+        .toc {
+            background: #F9F6EF;
+            border-radius: 1.2rem;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #A3B18A;
+        }
+
+        .toc h2 {
+            font-size: 1rem;
+            color: #1F4E6E;
+            margin-bottom: 0.5rem;
+        }
+
+        .toc ul {
+            list-style: none;
+            columns: 2;
+            column-gap: 2rem;
+        }
+
+        .toc ul li {
+            padding: 2px 0;
+            font-size: 0.85rem;
+        }
+
+        .toc ul li a {
+            color: #2C7DA0;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .toc ul li a:hover {
+            text-decoration: underline;
+            color: #1F4E6E;
+        }
+
+        /* ===== ЗАГОЛОВКИ ===== */
+        h1 {
+            font-size: 1.8rem;
+            color: #1F4E6E;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: #1F4E6E;
+            font-weight: 700;
+            margin: 2rem 0 1rem 0;
+            border-bottom: 2px solid #E2EAD9;
+            padding-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h2 .badge {
+            font-size: 0.6rem;
+            background: #2C7DA0;
+            color: white;
+            padding: 1px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            color: #2C7DA0;
+            font-weight: 600;
+            margin: 1.5rem 0 0.5rem 0;
+        }
+
+        h4 {
+            font-size: 0.95rem;
+            color: #3E5C4A;
+            font-weight: 600;
+            margin: 1rem 0 0.3rem 0;
+        }
+
+        p {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        /* ===== СПИСКИ ===== */
+        ul,
+        ol {
+            margin: 0.5rem 0 1rem 1.5rem;
+        }
+
+        ul li,
+        ol li {
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        /* ===== ВЫДЕЛЕНИЯ ===== */
+        .highlight {
+            background: #F0EEE5;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tag {
+            background: #E2EAD9;
+            color: #3E5C4A;
+            padding: 1px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0 2px;
+        }
+
+        /* ===== БЛОКИ ПРИМЕРОВ ===== */
+        .example-box {
+            background: #F9F6EF;
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid #A3B18A;
+            font-size: 0.9rem;
+        }
+
+        .example-box .label {
+            font-weight: 600;
+            color: #1F4E6E;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .example-box code {
+            background: #fff;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            border: 1px solid #E2EAD9;
+        }
+
+        /* ===== ТАБЛИЦЫ ===== */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            border-radius: 0.8rem;
+            overflow: hidden;
+            border: 1px solid #E2EAD9;
+        }
+
+        table th {
+            background: #1F4E6E;
+            color: #fff;
+            padding: 0.6rem 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #E2EAD9;
+            vertical-align: top;
+        }
+
+        table tr:nth-child(even) td {
+            background: #F9F6EF;
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ===== СХЕМА ===== */
+        .schema {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .schema .step {
+            background: #FDFCF9;
+            border: 2px solid #E2EAD9;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            text-align: center;
+            min-width: 100px;
+            flex: 1;
+            max-width: 180px;
+        }
+
+        .schema .step .step-icon {
+            font-size: 1.8rem;
+        }
+
+        .schema .step .step-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1F4E6E;
+            margin-top: 0.2rem;
+        }
+
+        .schema .arrow {
+            font-size: 1.5rem;
+            color: #A3B18A;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ===== БЛОКИ ВНИМАНИЯ ===== */
+        .note {
+            background: #F0F6FA;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            border-left: 4px solid #2C7DA0;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+        }
+
+        .note strong {
+            color: #1F4E6E;
+        }
+
+        .warning {
+            background: #FDE8E0;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            border-left: 4px solid #D47A6A;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+        }
+
+        .warning strong {
+            color: #D47A6A;
+        }
+
+        .tip {
+            background: #E8F5E8;
+            border-radius: 1rem;
+            padding: 0.8rem 1.2rem;
+            border-left: 4px solid #6B9E6B;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+        }
+
+        .tip strong {
+            color: #6B9E6B;
+        }
+
+        /* ===== ПОДВАЛ ===== */
+        .footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #E2EAD9;
+            font-size: 0.7rem;
+            color: #8A9B7A;
+        }
+
+        .footer a {
+            color: #2C7DA0;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 900px) {
+            .container {
+                padding: 1.5rem 1.2rem;
+            }
+
+            .toc ul {
+                columns: 1;
+            }
+
+            .schema {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .schema .step {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .schema .arrow {
+                transform: rotate(90deg);
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0.8rem;
+            }
+
+            .container {
+                padding: 1rem 0.8rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .header-actions {
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+            }
+
+            table {
+                font-size: 0.75rem;
+            }
+
+            table th,
+            table td {
+                padding: 0.4rem 0.6rem;
+            }
+        }
+
+        /* ===== ПЕЧАТЬ ===== */
+        @media print {
+            body {
+                padding: 0.5rem;
+                background: #fff;
+            }
+
+            .container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                padding: 1.5rem;
+            }
+
+            .toc {
+                break-inside: avoid;
+            }
+
+            .schema .step {
+                break-inside: avoid;
+            }
+
+            .example-box {
+                break-inside: avoid;
+            }
+
+            table {
+                break-inside: avoid;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== ШАПКА ===== -->
+        <div class="header">
+            <div class="logo">📖 <span>ВетСим</span> — Конструктор интерактивных книг</div>
+            <span class="version">v1.0 · этап 1</span>
+            <div class="subtitle">Инструкция по работе для преподавателей ветеринарных дисциплин</div>
+            <div class="header-actions no-print">
+                <a href="https://vet-sim.github.io/book_constructor.html" target="_blank" class="btn btn-primary">
+                    🚀 Перейти к конструктору
+                </a>
+                <button class="btn btn-success" onclick="window.print()">
+                    🖨️ Распечатать инструкцию
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== ВСТУПЛЕНИЕ ===== -->
+        <p>
+            <strong>Добро пожаловать!</strong> Конструктор интерактивных книг — это инструмент для создания книг с эффектом перелистывания страниц. Вы загружаете PDF или изображения, настраиваете обложку и метаданные, а на выходе получаете <strong>автономный HTML-файл</strong>, который студенты открывают офлайн в любом браузере. Идеально для методичек, рабочих тетрадей, клинических кейсов и дневников практики.
+        </p>
+
+        <div class="note">
+            <strong>💡 Главная идея:</strong> Книга — это последовательность страниц (изображений), которые студент листает стрелками или свайпами. Всё вшито в один HTML-файл — никаких дополнительных загрузок, интернета или установки.
+        </div>
+
+        <!-- ===== ОГЛАВЛЕНИЕ ===== -->
+        <div class="toc">
+            <h2>📋 Оглавление</h2>
+            <ul>
+                <li><a href="#s1">1. Что такое Конструктор интерактивных книг</a></li>
+                <li><a href="#s2">2. Интерфейс и инструменты</a></li>
+                <li><a href="#s3">3. Создание книги</a></li>
+                <li><a href="#s4">4. Обложка и метаданные</a></li>
+                <li><a href="#s5">5. Режим студента</a></li>
+                <li><a href="#s6">6. Экспорт книги</a></li>
+                <li><a href="#s7">7. Практические примеры</a></li>
+                <li><a href="#s8">8. Частые вопросы (FAQ)</a></li>
+            </ul>
+        </div>
+
+        <!-- ===== РАЗДЕЛ 1 ===== -->
+        <h2 id="s1">1. Что такое Конструктор интерактивных книг</h2>
+
+        <p>
+            Конструктор интерактивных книг — это инструмент для создания <strong>цифровых учебных книг</strong>. Он решает несколько задач преподавателя:
+        </p>
+        <ul>
+            <li><strong>Быстрое оформление</strong> — PDF методички превращается в интерактивную книгу за минуты.</li>
+            <li><strong>Единый стиль</strong> — обложка ВетСим с данными дисциплины, автора, колледжа.</li>
+            <li><strong>Автономность</strong> — один HTML-файл, работает офлайн.</li>
+            <li><strong>Удобство для студента</strong> — перелистывание стрелками или свайпами.</li>
+            <li><strong>Гибкость</strong> — подходит для любых дисциплин и форматов.</li>
+        </ul>
+
+        <div class="schema">
+            <div class="step">
+                <div class="step-icon">📄</div>
+                <div class="step-label">Загрузка</div>
+                <div style="font-size:0.65rem; color:#7B8D6E;">PDF или изображения</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">📖</div>
+                <div class="step-label">Книга</div>
+                <div style="font-size:0.65rem; color:#7B8D6E;">Обложка + страницы</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="step">
+                <div class="step-icon">🚀</div>
+                <div class="step-label">Экспорт</div>
+                <div style="font-size:0.65rem; color:#7B8D6E;">Автономный HTML</div>
+            </div>
+        </div>
+
+        <!-- ===== РАЗДЕЛ 2 ===== -->
+        <h2 id="s2">2. Интерфейс и инструменты</h2>
+
+        <p>Конструктор состоит из нескольких ключевых зон:</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Зона</th>
+                        <th>Что находится</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Стартовый экран</strong></td>
+                        <td>Шаблоны книг и кнопки загрузки</td>
+                        <td>Выбор шаблона, загрузка PDF или изображений</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Панель метаданных</strong></td>
+                        <td>Поля: название, дисциплина, автор, колледж, год, теги, обложка</td>
+                        <td>Заполнение данных книги</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Сцена книги</strong></td>
+                        <td>Просмотр обложки и страниц</td>
+                        <td>Перелистывание, навигация</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Панель страниц</strong></td>
+                        <td>Миниатюры всех страниц</td>
+                        <td>Переход, удаление страниц</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Блок экспорта</strong></td>
+                        <td>Чекбокс прав, кнопки экспорта и предпросмотра</td>
+                        <td>Экспорт готовой книги</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ===== РАЗДЕЛ 3 ===== -->
+        <h2 id="s3">3. Создание книги</h2>
+
+        <h3>3.1 С чего начать</h3>
+        <ol>
+            <li>На стартовом экране выберите <strong>шаблон</strong> (методичка, рабочая тетрадь, кейс, дневник, пустая книга) или сразу нажмите <span class="highlight">«Загрузить PDF»</span> / <span class="highlight">«Загрузить изображения»</span>.</li>
+            <li>Если выбрали шаблон — откроется рабочая область с готовым названием.</li>
+            <li>Загрузите страницы: PDF обрабатывается автоматически (каждая страница → изображение), изображения добавляются по одному.</li>
+        </ol>
+
+        <h3>3.2 Загрузка PDF</h3>
+        <ul>
+            <li>Нажмите <span class="highlight">«📄 Загрузить PDF»</span> и выберите файл.</li>
+            <li>Конструктор отрендерит каждую страницу PDF в изображение (JPEG, сжатие 80%, макс. сторона 1600 px).</li>
+            <li>Прогресс отображается внизу экрана.</li>
+            <li><strong>Важно:</strong> при первой загрузке PDF нужен интернет (подключается pdf.js). Дальше всё работает офлайн.</li>
+        </ul>
+
+        <h3>3.3 Загрузка изображений</h3>
+        <ul>
+            <li>Нажмите <span class="highlight">«🖼️ Загрузить изображения»</span> и выберите файлы (JPG, PNG).</li>
+            <li>Можно выбрать несколько файлов сразу.</li>
+            <li>Изображения автоматически сжимаются и добавляются в книгу.</li>
+        </ul>
+
+        <h3>3.4 Управление страницами</h3>
+        <ul>
+            <li><strong>Перелистывание:</strong> стрелки ← → на сцене или клавиатуре.</li>
+            <li><strong>Переход:</strong> клик по миниатюре в панели страниц.</li>
+            <li><strong>Удаление:</strong> наведите на миниатюру → нажмите <span class="highlight">✕</span>.</li>
+            <li><strong>Добавление:</strong> кнопки «＋ Добавить страницы» и «＋ Добавить PDF» в верхней панели.</li>
+        </ul>
+
+        <div class="tip">
+            <strong>💡 Совет:</strong> Начните с 5–10 страниц. Если PDF большой — разбейте на части или используйте сжатие.
+        </div>
+
+        <!-- ===== РАЗДЕЛ 4 ===== -->
+        <h2 id="s4">4. Обложка и метаданные</h2>
+
+        <h3>4.1 Метаданные</h3>
+        <p>В панели метаданных заполните поля:</p>
+        <ul>
+            <li><strong>Название книги</strong> — отображается на обложке и в заголовке ридера.</li>
+            <li><strong>Дисциплина</strong> — например, «Ветеринарная терапия».</li>
+            <li><strong>Преподаватель</strong> — ваше ФИО.</li>
+            <li><strong>Колледж / организация</strong> — например, «БПОУ ВО «Вологодский аграрно-экономический колледж»».</li>
+            <li><strong>Год</strong> — например, 2026.</li>
+            <li><strong>Теги</strong> — через запятую (пригодятся для будущей витрины книг).</li>
+        </ul>
+
+        <h3>4.2 Изображение на обложку</h3>
+        <ul>
+            <li>Нажмите <span class="highlight">«🖼️ Добавить изображение»</span> в блоке «Изображение на обложку».</li>
+            <li>Выберите файл — он станет фоном обложки.</li>
+            <li>Текст обложки останется поверх, с затемняющим слоем для читаемости.</li>
+            <li>Чтобы убрать — нажмите <span class="highlight">«✕ Убрать»</span>.</li>
+        </ul>
+
+        <div class="note">
+            <strong>📌 Важно:</strong> Обложка генерируется автоматически: логотип ВетСим (🐾), название, дисциплина, автор, колледж, год. Если задано изображение — оно становится фоном.
+        </div>
+
+        <!-- ===== РАЗДЕЛ 5 ===== -->
+        <h2 id="s5">5. Режим студента</h2>
+
+        <p>В экспортированном HTML-файле студент видит:</p>
+
+        <h3>5.1 Что видит студент</h3>
+        <ul>
+            <li><strong>Шапку</strong> — название книги, автор, дисциплина, счётчик страниц.</li>
+            <li><strong>Книгу</strong> — обложку и страницы.</li>
+            <li><strong>Навигацию</strong> — кнопки ← → и счётчик.</li>
+            <li><strong>Подсказку</strong> — «Листайте стрелками ← → или свайпами» (исчезает через несколько секунд).</li>
+            <li><strong>Кредит</strong> — внизу: «🐾 ВетСим · автор книги: …».</li>
+        </ul>
+
+        <h3>5.2 Как работает перелистывание</h3>
+        <ul>
+            <li>Клик по стрелкам ← → или нажатие клавиш клавиатуры.</li>
+            <li>Свайп влево/вправо на мобильном устройстве.</li>
+            <li>Обложка — первая «страница», стрелка ← с неё не работает.</li>
+            <li>Последняя страница — стрелка → не работает.</li>
+        </ul>
+
+        <div class="note">
+            <strong>📌 Важно:</strong> Ридер не требует интернета, установки и дополнительных файлов. Достаточно открыть HTML-файл в любом современном браузере.
+        </div>
+
+        <!-- ===== РАЗДЕЛ 6 ===== -->
+        <h2 id="s6">6. Экспорт книги</h2>
+
+        <p>Готовую книгу можно экспортировать в <strong>автономный HTML-файл</strong>.</p>
+
+        <h3>6.1 Как экспортировать</h3>
+        <ol>
+            <li>Убедитесь, что все страницы загружены, метаданные заполнены.</li>
+            <li>Поставьте чекбокс <span class="highlight">«Подтверждаю, что имею права на загруженные материалы…»</span>.</li>
+            <li>Нажмите <span class="highlight">«🚀 Экспортировать книгу»</span>.</li>
+            <li>Скачается файл с названием книги (например, <code>Методическая_разработка.html</code>).</li>
+        </ol>
+
+        <h3>6.2 Что получает студент</h3>
+        <ul>
+            <li><strong>Один HTML-файл</strong> — всё встроено, ничего не нужно скачивать дополнительно.</li>
+            <li><strong>Интерактивную книгу</strong> с перелистыванием.</li>
+            <li><strong>Работает офлайн</strong> — открывается в любом браузере без интернета.</li>
+            <li><strong>Мобильную адаптацию</strong> — свайпы, крупные кнопки.</li>
+        </ul>
+
+        <h3>6.3 Предпросмотр</h3>
+        <p>Кнопка <span class="highlight">«👁️ Предпросмотр»</span> открывает книгу в новой вкладке — можно проверить, как она выглядит, до экспорта.</p>
+
+        <h3>6.4 Сохранение проекта</h3>
+        <ul>
+            <li><strong>Автосохранение</strong> — черновик сохраняется в браузере (localStorage) каждые 0,8 сек. При следующем открытии конструктор предложит восстановить.</li>
+            <li><strong>Проект .json</strong> — кнопка «💾 Проект» скачивает файл со всеми страницами и метаданными. Кнопка «📂 Загрузить» — восстанавливает.</li>
+            <li>Это удобно для переноса между компьютерами и обмена с коллегами.</li>
+        </ul>
+
+        <div class="warning">
+            <strong>⚠️ Важно:</strong> Если книга большая (много страниц), HTML-файл может весить несколько мегабайт. Это нормально — все страницы вшиты внутрь. Для отправки студентам используйте облако или мессенджер.
+        </div>
+
+        <!-- ===== РАЗДЕЛ 7 ===== -->
+        <h2 id="s7">7. Практические примеры</h2>
+
+        <h3>Пример 1: Методическая разработка по терапии</h3>
+        <div class="example-box">
+            <div class="label">📘 Настройка книги</div>
+            <p><strong>Шаблон:</strong> Методическая разработка</p>
+            <p><strong>Метаданные:</strong></p>
+            <ul>
+                <li>Название: «Методическая разработка по ветеринарной терапии»</li>
+                <li>Дисциплина: «Ветеринарная терапия»</li>
+                <li>Преподаватель: «Тераевич Алла Сергеевна»</li>
+                <li>Колледж: «БПОУ ВО «Вологодский аграрно-экономический колледж»»</li>
+                <li>Год: 2026</li>
+                <li>Теги: «терапия, методичка, внутренние болезни»</li>
+            </ul>
+            <p><strong>Страницы:</strong> загрузите PDF методички — конструктор автоматически разобьёт на страницы.</p>
+        </div>
+
+        <h3>Пример 2: Клинический кейс</h3>
+        <div class="example-box">
+            <div class="label">📘 Настройка книги</div>
+            <p><strong>Шаблон:</strong> Клинический кейс</p>
+            <p><strong>Метаданные:</strong></p>
+            <ul>
+                <li>Название: «Клинический кейс: острое расширение желудка у собаки»</li>
+                <li>Дисциплина: «Хирургия»</li>
+                <li>Теги: «кейс, хирургия, собака»</li>
+            </ul>
+            <p><strong>Обложка:</strong> добавьте изображение (например, фото собаки или схему).</p>
+            <p><strong>Страницы:</strong> загрузите изображения — анамнез, осмотр, диагностика, лечение, исход.</p>
+        </div>
+
+        <h3>Пример 3: Рабочая тетрадь студента</h3>
+        <div class="example-box">
+            <div class="label">📘 Настройка книги</div>
+            <p><strong>Шаблон:</strong> Рабочая тетрадь</p>
+            <p><strong>Метаданные:</strong></p>
+            <ul>
+                <li>Название: «Рабочая тетрадь по анатомии»</li>
+                <li>Дисциплина: «Анатомия животных»</li>
+                <li>Теги: «анатомия, тетрадь, задания»</li>
+            </ul>
+            <p><strong>Страницы:</strong> загрузите PDF с заданиями или отдельные изображения страниц.</p>
+        </div>
+
+        <!-- ===== РАЗДЕЛ 8 ===== -->
+        <h2 id="s8">8. Частые вопросы (FAQ)</h2>
+
+        <h4>❓ Сколько страниц можно добавить?</h4>
+        <p>Количество страниц не ограничено. Рекомендуется 10–30 страниц для комфортного чтения. Если книга большая — HTML-файл будет весить больше.</p>
+
+        <h4>❓ Можно ли использовать PDF с текстом?</h4>
+        <p>Да. PDF рендерится в изображения — текст сохраняется как часть картинки. Это значит, что студент не сможет выделить текст, но книга будет выглядеть так же, как оригинал.</p>
+
+        <h4>❓ Работает ли книга без интернета?</h4>
+        <p>Да, экспортированный HTML-файл работает полностью офлайн. При первой загрузке PDF в конструкторе нужен интернет (подключается pdf.js), но дальше всё автономно.</p>
+
+        <h4>❓ Как студент может листать книгу?</h4>
+        <p>Стрелками ← → на экране, клавишами клавиатуры или свайпами на мобильном.</p>
+
+        <h4>❓ Можно ли добавить изображение на обложку?</h4>
+        <p>Да, в блоке «Изображение на обложку» нажмите «🖼️ Добавить изображение» и выберите файл. Он станет фоном обложки, текст останется поверх.</p>
+
+        <h4>❓ Что будет, если закрыть вкладку?</h4>
+        <p>Черновик сохраняется в браузере (localStorage). При следующем открытии конструктор предложит восстановить. Для надёжности сохраняйте проект в .json.</p>
+
+        <h4>❓ Можно ли использовать книгу в ВК или на сайте?</h4>
+        <p>Да, HTML-файл можно загрузить на GitHub Pages, сайт или отправить студентам. Для ВК — как файл или ссылку на облако.</p>
+
+        <div class="warning">
+            <strong>⚠️ Важно:</strong> Перед экспортом убедитесь, что у вас есть права на загруженные материалы (PDF, изображения). Чекбокс прав обязателен.
+        </div>
+
+        <!-- ===== ЗАКЛЮЧЕНИЕ ===== -->
+        <h2>🎯 Заключение</h2>
+
+        <p>
+            Конструктор интерактивных книг — это инструмент, который превращает ваши методички и материалы в <strong>интерактивные книги</strong> с перелистыванием страниц.
+        </p>
+
+        <p><strong>Ключевые преимущества:</strong></p>
+        <ul>
+            <li><strong>Быстро</strong> — PDF превращается в книгу за минуты.</li>
+            <li><strong>Единый стиль</strong> — обложка ВетСим с данными дисциплины и автора.</li>
+            <li><strong>Автономность</strong> — один HTML-файл, работает офлайн.</li>
+            <li><strong>Удобство</strong> — перелистывание стрелками и свайпами.</li>
+            <li><strong>Гибкость</strong> — подходит для любых дисциплин.</li>
+            <li><strong>Сохранение проекта</strong> — автосохранение и .json для переноса.</li>
+        </ul>
+
+        <div class="tip" style="text-align:center; margin: 1.5rem 0;">
+            <p style="font-size:1rem;"><strong>💡 Совет:</strong> Начните с одной методички. Загрузите PDF, заполните метаданные, экспортируйте — и отправьте студентам. Убедитесь, что всё работает, прежде чем делать большую книгу.</p>
+        </div>
+
+        <!-- ===== ПОДВАЛ ===== -->
+        <div class="footer">
+            <p>© 2026 VetSim — Интерактивные тренажёры для ветеринарного образования</p>
+            <p>Автор: Алла Сергеевна Тераевич, преподаватель ветеринарных дисциплин</p>
+            <p>Лицензия <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons BY‑NC 4.0</a> — свободное некоммерческое использование с указанием авторства.</p>
+            <p>💬 Сообщество: <a href="https://vk.ru/vetsimpros" target="_blank">ВКонтакте</a> | По вопросам: <a href="https://vk.ru/vet_sim" target="_blank">https://vk.ru/vet_sim</a></p>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Тренажёр «Меркурий.ГВЭ»: 10 заданий | ВетСим</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F0F4F8;font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#1F2A3A;padding:1.5rem;min-height:100vh}
+.container{max-width:1100px;margin:0 auto;background:white;border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,0.06);padding:2rem;border:1px solid #DCE4EC}
+h1{font-size:1.7rem;font-weight:700;color:#0B2B4A;text-align:center;margin-bottom:0.2rem}
+.sub{text-align:center;color:#5A6F84;font-size:0.9rem;margin-bottom:1.5rem}
+.header-info{display:flex;justify-content:space-between;align-items:center;background:#F7FAFC;padding:0.8rem 1.2rem;border-radius:16px;margin-bottom:1.5rem;border:1px solid #E2E8F0;flex-wrap:wrap;gap:0.5rem}
+.header-info .badge{background:#2C7DA0;color:white;padding:0.2rem 0.8rem;border-radius:30px;font-size:0.7rem;font-weight:600}
+.progress-bar{display:flex;align-items:center;justify-content:space-between;background:#F4F8FA;border-radius:40px;padding:0.3rem 1rem;margin-bottom:1.5rem;border:1px solid #E2E8F0}
+.progress-text{font-weight:600;font-size:0.85rem}
+.progress-counter{font-weight:600;font-size:0.85rem;color:#2C7DA0}
+.stage-block{margin-bottom:1.5rem}
+.stage-title{font-weight:700;font-size:1.05rem;color:#0B2B4A;margin-bottom:0.4rem}
+.stage-title .badge{display:inline-block;background:#E2E8F0;padding:0.1rem 0.8rem;border-radius:30px;font-size:0.68rem;color:#2C7DA0;margin-left:0.5rem;vertical-align:middle}
+.stage-description{font-size:0.88rem;line-height:1.5;margin-bottom:1rem;color:#4A5F73;background:#F7FAFC;padding:0.8rem 1rem;border-radius:12px;border-left:4px solid #2C7DA0}
+.field-group{margin-bottom:0.9rem}
+.field-group label{display:block;font-weight:600;font-size:0.83rem;color:#1F2A3A;margin-bottom:0.25rem}
+.field-group .hint{font-size:0.73rem;color:#6A7F94;margin-top:0.15rem}
+select,input{width:100%;padding:0.55rem 0.9rem;border-radius:12px;border:1px solid #D1DCE6;font-family:inherit;font-size:0.88rem;background:white;transition:0.15s}
+select:focus,input:focus{outline:none;border-color:#2C7DA0;box-shadow:0 0 0 3px rgba(44,125,160,0.15)}
+select:disabled,input:disabled{opacity:0.6;cursor:not-allowed}
+.info-area{background:#F7FAFC;border-radius:16px;padding:0.9rem;margin:0.9rem 0;border-left:4px solid #2C7DA0;font-size:0.86rem;color:#2C3E50;display:none}
+.info-area.show{display:block}
+.info-area .title{font-weight:600;color:#1F4E6E}
+.action-buttons{display:flex;flex-wrap:wrap;gap:0.8rem;justify-content:center;margin-top:1.2rem}
+.btn{background:#EEF2F6;border:none;padding:9px 22px;border-radius:40px;font-weight:600;font-size:0.86rem;cursor:pointer;transition:0.2s;font-family:inherit;color:#1F2A3A}
+.btn-primary{background:#2C7DA0;color:white}
+.btn-primary:hover{background:#236B8A}
+.btn-secondary{background:#6A8D9B;color:white}
+.btn-secondary:hover{background:#5A7B8A}
+.btn-success{background:#4CAF50;color:white}
+.btn-success:hover{background:#3D8B40}
+.btn:disabled{opacity:0.5;pointer-events:none}
+.result-summary{background:#F3F6EF;border-radius:24px;padding:1.5rem;text-align:center;display:none;margin-top:1.2rem}
+.result-summary.show{display:block}
+.result-summary .score{font-size:2.5rem;font-weight:700;color:#2C7DA0}
+.journal{background:#F7FAFC;border-radius:16px;padding:0.8rem 1rem;margin-top:1rem;font-size:0.78rem;border:1px solid #E2E8F0}
+.journal-item{padding:0.25rem 0;border-bottom:1px dashed #E2E8F0;display:flex;justify-content:space-between}
+.journal-item:last-child{border-bottom:none}
+.journal-item .ok{color:#2A6B2F;font-weight:600}
+.journal-item .pending{color:#6A7F94}
+.vsd-preview{background:white;border:2px solid #2C7DA0;border-radius:16px;padding:0.9rem 1.1rem;margin:0.9rem 0;font-size:0.83rem;display:none}
+.vsd-preview.show{display:block}
+.vsd-preview h4{color:#1F4E6E;margin-bottom:0.4rem;font-size:0.88rem}
+.vsd-preview .row{display:flex;justify-content:space-between;padding:0.2rem 0;border-bottom:1px dashed #E2E8F0}
+.vsd-preview .row:last-child{border-bottom:none}
+.vsd-preview .label{color:#6A7F94}
+.vsd-preview .value{font-weight:600;color:#1F2A3A}
+.vsd-preview .status{display:inline-block;padding:2px 10px;border-radius:12px;font-size:0.68rem;font-weight:600;margin-top:0.4rem}
+.vsd-preview .status.ok{background:#E8F5E8;color:#2A6B2F}
+.vsd-preview .status.return{background:#FFF3E0;color:#BC5A3C}
+.vsd-preview .status.wait{background:#E3F2FD;color:#1565C0}
+footer{text-align:center;font-size:0.68rem;color:#8A9BAE;margin-top:1.8rem;border-top:1px solid #E2E8F0;padding-top:0.9rem}
+@media(max-width:700px){.container{padding:1.2rem}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📋 Тренажёр «Меркурий.ГВЭ»: 10 заданий</h1>
+<div class="sub">Ситуационные задачи для государственных ветеринарных врачей</div>
+
+<div class="header-info">
+  <span class="badge">ГВЭ · Учебный режим</span>
+  <span style="font-size:0.78rem;color:#5A6F84;">🏷️ ФГИС «ВетИС» / Меркурий.ГВЭ</span>
+  <span style="font-size:0.78rem;color:#5A6F84;" id="scenarioCounter">Задание 1 из 10</span>
+</div>
+
+<div class="progress-bar">
+  <span class="progress-text" id="progressLabel">Задание 1</span>
+  <span class="progress-counter" id="progressCounter">✅ Выполнено: 0</span>
+</div>
+
+<div id="stageContainer"></div>
+
+<div class="action-buttons">
+  <button id="checkBtn" class="btn btn-primary">🔍 Проверить</button>
+  <button id="nextBtn" class="btn btn-success" disabled>➡️ Следующее задание</button>
+  <button id="resetBtn" class="btn btn-secondary" style="display:none;">🔄 Пройти заново</button>
+</div>
+
+<div class="result-summary" id="resultSummary">
+  <h2>🎉 Тренировка завершена!</h2>
+  <div class="score" id="finalScore">0/10</div>
+  <div class="message" id="finalMessage"></div>
+</div>
+
+<div class="journal" id="journalBox" style="display:none;">
+  <div style="font-weight:600;color:#1F4E6E;margin-bottom:0.4rem;">📜 Журнал операций</div>
+  <div id="journalList"></div>
+</div>
+
+<div class="vsd-preview" id="vsdPreview">
+  <h4>📄 Учебная ВСД (ГВЭ)</h4>
+  <div id="vsdContent"></div>
+  <button class="btn btn-secondary" style="margin-top:0.7rem;font-size:0.78rem;" onclick="window.print()">🖨️ Распечатать</button>
+</div>
+
+<footer>© ВетСим — учебный тренажёр по работе в ФГИС «Меркурий.ГВЭ»</footer>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ
+   ============================================================ */
+const COMPANIES = [
+  "ООО «АгроМолоко»", "ООО «Здоровая Ферма»", "ООО «Эко-Мясо»",
+  "ИП «Скотный Двор»", "ООО «ВетПродукт»"
+];
+
+const PRODUCTS_RAW = ["Молоко сырое", "Мясо говядины", "Свинина полутуша"];
+const PRODUCTS_READY = ["Кефир", "Творог", "Колбаса варёная", "Масло сливочное"];
+const VSD_TYPES = ["ВСД №1 (молоко)", "ВСД №2 (мясо)", "ВСД №3 (прочие)"];
+
+/* ============================================================
+   10 ЗАДАНИЙ ДЛЯ ГВЭ
+   ============================================================ */
+const SCENARIOS = [
+  {
+    id: 0,
+    title: "Задание 1: Первичное оформление ВСД на перемещение",
+    badge: "Перевозка со сменой владельца",
+    situation: "Госветврач получил заявку: ООО «Эко-Мясо» отгружает 80 кг говядины в ООО «Здоровая Ферма». Транспорт — рефрижератор № А123ВС. Нужно оформить ВСД.",
+    correctType: "Перевозка со сменой владельца",
+    fields: [
+      { label: "Отправитель", id: "sender", options: COMPANIES },
+      { label: "Получатель", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW },
+      { label: "Тип ВСД", id: "vsdType", options: VSD_TYPES }
+    ],
+    correct: { sender: "ООО «Эко-Мясо»", receiver: "ООО «Здоровая Ферма»", product: "Мясо говядины", vsdType: "ВСД №2 (мясо)" },
+    resultText: "✅ Транспортный ВСД №2 оформлен. Говядина списана у отправителя (100 → 20 кг). Ожидает гашения получателем.",
+    explanation: "При перевозке со сменой владельца оформляется транспортный ВСД. Для мяса — ВСД №2.",
+    stockEffect: (stocks) => { stocks["ООО «Эко-Мясо»"]["Мясо говядины"] -= 80; }
+  },
+  {
+    id: 1,
+    title: "Задание 2: Оформление ВСД на продукцию с истёкшим сроком",
+    badge: "Некачественный груз",
+    situation: "На складе ООО «Здоровая Ферма» обнаружено 10 кг кефира с истёкшим сроком годности. Продукцию нужно направить на утилизацию. Госветврач оформляет ВСД.",
+    correctType: "Перевозка со сменой владельца (некачественный груз)",
+    fields: [
+      { label: "Отправитель", id: "sender", options: COMPANIES },
+      { label: "Получатель (полигон)", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_READY },
+      { label: "Тип ВСД", id: "vsdType", options: ["ВСД №1 (молоко)", "ВСД №2 (мясо)", "ВСД №3 (прочие)"] }
+    ],
+    correct: { sender: "ООО «Здоровая Ферма»", receiver: "ООО «ВетПродукт»", product: "Кефир", vsdType: "ВСД №3 (прочие)" },
+    resultText: "✅ ВСД №3 оформлен с флагом «Некачественный груз». Продукция направлена на утилизацию.",
+    explanation: "Для некачественной продукции (биоотходов) оформляется ВСД формы №3. Необходимо установить флаг «Некачественный груз» и выбрать направление «утилизация».",
+    stockEffect: (stocks) => { stocks["ООО «Здоровая Ферма»"]["Кефир"] = 0; }
+  },
+  {
+    id: 2,
+    title: "Задание 3: Оформление ВСД на биоотходы (форма №3)",
+    badge: "ВСД №3 · утилизация",
+    situation: "ООО «Эко-Мясо» передаёт 50 кг просроченной свинины на предприятие по утилизации (ООО «ВетПродукт»). Госветврач оформляет ВСД.",
+    correctType: "Перевозка со сменой владельца (некачественный груз)",
+    fields: [
+      { label: "Отправитель", id: "sender", options: COMPANIES },
+      { label: "Получатель (утилизация)", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW },
+      { label: "Тип ВСД", id: "vsdType", options: ["ВСД №1 (молоко)", "ВСД №2 (мясо)", "ВСД №3 (прочие)"] }
+    ],
+    correct: { sender: "ООО «Эко-Мясо»", receiver: "ООО «ВетПродукт»", product: "Свинина полутуша", vsdType: "ВСД №3 (прочие)" },
+    resultText: "✅ ВСД №3 оформлен. Свинина направлена на утилизацию. Флаг «Некачественный груз» установлен.",
+    explanation: "Для биоотходов (некачественной продукции) оформляется ВСД формы №3. ВСД №1 и №2 для этого не подходят.",
+    stockEffect: (stocks) => { stocks["ООО «Эко-Мясо»"]["Свинина полутуша"] -= 50; }
+  },
+  {
+    id: 3,
+    title: "Задание 4: Перемещение без смены владельца",
+    badge: "Перевозка без смены владельца",
+    situation: "ООО «АгроМолоко» перемещает 20 кг кефира со склада готовой продукции в торговый зал (та же организация). Госветврач оформляет ВСД.",
+    correctType: "Перевозка без смены владельца",
+    fields: [
+      { label: "Предприятие", id: "company", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_READY }
+    ],
+    correct: { company: "ООО «АгроМолоко»", product: "Кефир" },
+    resultText: "✅ Транспортный ВСД оформлен. Владелец не меняется, продукция перемещается внутри предприятия.",
+    explanation: "При перемещении без смены владельца оформляется транспортный ВСД, но право собственности остаётся у того же лица.",
+    stockEffect: (stocks) => { /* остатки не меняются */ }
+  },
+  {
+    id: 4,
+    title: "Задание 5: Оформление ВСД на экспорт в СНГ",
+    badge: "Экспорт · защищённый бланк",
+    situation: "ООО «АгроМолоко» отгружает 100 кг сухого молока в Казахстан. Госветврач оформляет ВСД. Требуется защищённый бланк.",
+    correctType: "Перевозка со сменой владельца (экспорт)",
+    fields: [
+      { label: "Отправитель", id: "sender", options: COMPANIES },
+      { label: "Получатель (Казахстан)", id: "receiver", options: ["ТОО «Астана-Молоко»", "ТОО «Алма-Молоко»"] },
+      { label: "Продукция", id: "product", options: ["Сухое молоко"] },
+      { label: "Тип ВСД", id: "vsdType", options: ["ВСД №1 (молоко)", "ВСД №2 (мясо)", "ВСД №3 (прочие)"] }
+    ],
+    correct: { sender: "ООО «АгроМолоко»", receiver: "ТОО «Астана-Молоко»", product: "Сухое молоко", vsdType: "ВСД №1 (молоко)" },
+    resultText: "✅ ВСД №1 оформлен на защищённом бланке. Бланк учтён в ФГИС «Меркурий».",
+    explanation: "При экспорте в страны СНГ ВСД оформляется на защищённом бланке с последующим учётом в ФГИС. Оформление эВСД в этом случае не допускается.",
+    stockEffect: (stocks) => { /* экспорт */ }
+  },
+  {
+    id: 5,
+    title: "Задание 6: Продукция с интервальными сроками годности",
+    badge: "Два срока годности",
+    situation: "ООО «Эко-Мясо» отгружает 60 кг охлаждённой говядины. На упаковке указаны два срока: 30 дней (охлаждённая) и 180 дней (замороженная). Госветврач оформляет ВСД.",
+    correctType: "Перевозка со сменой владельца",
+    fields: [
+      { label: "Отправитель", id: "sender", options: COMPANIES },
+      { label: "Получатель", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW },
+      { label: "Тип ВСД", id: "vsdType", options: VSD_TYPES }
+    ],
+    correct: { sender: "ООО «Эко-Мясо»", receiver: "ООО «Здоровая Ферма»", product: "Мясо говядины", vsdType: "ВСД №2 (мясо)" },
+    resultText: "✅ ВСД №2 оформлен. В документе указаны оба срока годности (30 и 180 дней).",
+    explanation: "При интервальных сроках годности в ВСД указываются оба срока — для разных термических состояний продукции.",
+    stockEffect: (stocks) => { stocks["ООО «Эко-Мясо»"]["Мясо говядины"] -= 60; }
+  },
+  {
+    id: 6,
+    title: "Задание 7: Гашение входящего ВСД (приёмка)",
+    badge: "Гашение · приёмка",
+    situation: "ООО «Здоровая Ферма» получила 80 кг говядины от ООО «Эко-Мясо». ВСД поступил в систему. Госветврач подтверждает приёмку.",
+    correctType: "Гашение входящего ВСД",
+    fields: [
+      { label: "Получатель", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW }
+    ],
+    correct: { receiver: "ООО «Здоровая Ферма»", product: "Мясо говядины" },
+    resultText: "✅ Входящий ВСД погашен. Запись о поступлении создана во входном журнале. Говядина добавлена на склад получателя (0 → 80 кг).",
+    explanation: "Гашение подтверждает факт приёмки. После гашения продукция ставится на учёт предприятия-получателя. Гашение — в течение 24 часов после фактической приёмки.",
+    stockEffect: (stocks) => { stocks["ООО «Здоровая Ферма»"]["Мясо говядины"] = (stocks["ООО «Здоровая Ферма»"]["Мясо говядины"] || 0) + 80; }
+  },
+  {
+    id: 7,
+    title: "Задание 8: Частичная приёмка + возвратный ВСД",
+    badge: "Разделение партии",
+    situation: "ООО «Здоровая Ферма» получила 80 кг говядины, но фактически приняла только 60 кг. Остальные 20 кг возвращаются поставщику.",
+    correctType: "Гашение с разделением партии",
+    fields: [
+      { label: "Получатель", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW },
+      { label: "Принятый объём (кг)", id: "acceptedVolume", options: ["20", "60", "80"] }
+    ],
+    correct: { receiver: "ООО «Здоровая Ферма»", product: "Мясо говядины", acceptedVolume: "60" },
+    resultText: "✅ Частичная приёмка: 60 кг принято, на 20 кг автоматически оформлен возвратный ВСД в адрес ООО «Эко-Мясо».",
+    explanation: "При частичной приёмке указывается объём принятой части. На остаток система автоматически формирует возвратный ВСД.",
+    stockEffect: (stocks) => { stocks["ООО «Здоровая Ферма»"]["Мясо говядины"] = (stocks["ООО «Здоровая Ферма»"]["Мясо говядины"] || 0) + 60; }
+  },
+  {
+    id: 8,
+    title: "Задание 9: Отказ от всей партии (возврат)",
+    badge: "Полный возврат",
+    situation: "ООО «Здоровая Ферма» получила 80 кг говядины, но вся партия не соответствует заказу. Получатель отказывается от всей партии.",
+    correctType: "Гашение с объёмом 0",
+    fields: [
+      { label: "Получатель", id: "receiver", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_RAW },
+      { label: "Принятый объём (кг)", id: "acceptedVolume", options: ["0", "40", "80"] }
+    ],
+    correct: { receiver: "ООО «Здоровая Ферма»", product: "Мясо говядины", acceptedVolume: "0" },
+    resultText: "✅ Входящий ВСД погашен. На весь объём (80 кг) автоматически оформлен возвратный ВСД в адрес ООО «Эко-Мясо».",
+    explanation: "При отказе от всей партии указывается объём 0. Система автоматически оформляет возвратный ВСД на весь объём.",
+    stockEffect: (stocks) => { /* продукция не принята */ }
+  },
+  {
+    id: 9,
+    title: "Задание 10: Инвентаризация — списание просрочки",
+    badge: "Инвентаризация → удаление",
+    situation: "На складе ООО «Здоровая Ферма» осталось 10 кг кефира с истёкшим сроком годности. Госветврач оформляет списание.",
+    correctType: "Инвентаризация → удаление",
+    fields: [
+      { label: "Предприятие", id: "company", options: COMPANIES },
+      { label: "Продукция", id: "product", options: PRODUCTS_READY },
+      { label: "Причина списания", id: "reason", options: ["Истек срок годности", "Порча", "Технологические потери"] }
+    ],
+    correct: { company: "ООО «Здоровая Ферма»", product: "Кефир", reason: "Истек срок годности" },
+    resultText: "✅ Акт инвентаризации оформлен. Остатки кефира списаны (10 → 0 кг).",
+    explanation: "Списание просрочки выполняется через инвентаризацию с операцией «Удаление». Причина указывается в акте.",
+    stockEffect: (stocks) => { stocks["ООО «Здоровая Ферма»"]["Кефир"] = 0; }
+  }
+];
+
+/* ============================================================
+   ЛОГИКА
+   ============================================================ */
+let currentScenario = 0;
+let completed = 0;
+let isAnswered = false;
+let journal = [];
+
+const container = document.getElementById('stageContainer');
+const checkBtn = document.getElementById('checkBtn');
+const nextBtn = document.getElementById('nextBtn');
+const resetBtn = document.getElementById('resetBtn');
+const progressLabel = document.getElementById('progressLabel');
+const progressCounter = document.getElementById('progressCounter');
+const resultSummary = document.getElementById('resultSummary');
+const finalScore = document.getElementById('finalScore');
+const finalMessage = document.getElementById('finalMessage');
+const journalBox = document.getElementById('journalBox');
+const journalList = document.getElementById('journalList');
+const vsdPreview = document.getElementById('vsdPreview');
+const vsdContent = document.getElementById('vsdContent');
+
+function renderJournal() {
+  if (journal.length === 0) { journalBox.style.display = 'none'; return; }
+  journalBox.style.display = 'block';
+  journalList.innerHTML = journal.map(j =>
+    `<div class="journal-item"><span>${j.text}</span><span class="${j.ok ? 'ok' : 'pending'}">${j.ok ? '✅' : '⏳'}</span></div>`
+  ).join('');
+}
+
+function renderScenario(index) {
+  const s = SCENARIOS[index];
+  let html = `
+    <div class="stage-block">
+      <div class="stage-title">${s.title} <span class="badge">${s.badge}</span></div>
+      <div class="stage-description">${s.situation}</div>
+      <div class="field-group">
+        <label>Тип транзакции</label>
+        <select id="transactionType">
+          <option value="">-- Выберите тип транзакции --</option>
+          <option value="Перевозка со сменой владельца">Перевозка со сменой владельца</option>
+          <option value="Перевозка без смены владельца">Перевозка без смены владельца</option>
+          <option value="Перевозка со сменой владельца (некачественный груз)">Перевозка со сменой владельца (некачественный груз)</option>
+          <option value="Перевозка со сменой владельца (экспорт)">Перевозка со сменой владельца (экспорт)</option>
+          <option value="Гашение входящего ВСД">Гашение входящего ВСД</option>
+          <option value="Гашение с разделением партии">Гашение с разделением партии</option>
+          <option value="Гашение с объёмом 0">Гашение с объёмом 0</option>
+          <option value="Инвентаризация → удаление">Инвентаризация → удаление</option>
+        </select>
+        <div class="hint">💡 Выберите операцию, которая соответствует ситуации</div>
+      </div>
+  `;
+
+  s.fields.forEach(f => {
+    html += `
+      <div class="field-group">
+        <label for="${f.id}">${f.label}</label>
+        <select id="${f.id}">
+          <option value="">-- Выберите --</option>
+          ${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  });
+
+  html += `<div class="info-area" id="feedbackArea"><div class="title" id="verdict"></div><div id="explanation"></div></div></div>`;
+  container.innerHTML = html;
+  resultSummary.style.display = 'none';
+  resetBtn.style.display = 'none';
+  checkBtn.disabled = false;
+  nextBtn.disabled = true;
+  isAnswered = false;
+  progressLabel.textContent = s.title;
+  progressCounter.textContent = `✅ Выполнено: ${completed}`;
+  document.getElementById('scenarioCounter').textContent = `Задание ${index+1} из ${SCENARIOS.length}`;
+  renderJournal();
+}
+
+function checkAnswer() {
+  if (isAnswered) return;
+  const s = SCENARIOS[currentScenario];
+  const typeSelect = document.getElementById('transactionType');
+  const selectedType = typeSelect.value;
+  let allCorrect = true;
+
+  if (selectedType !== s.correctType) {
+    allCorrect = false;
+    typeSelect.style.borderColor = '#D47A6A';
+    typeSelect.style.backgroundColor = '#FDE8E0';
+  } else {
+    typeSelect.style.borderColor = '#6B9E6B';
+    typeSelect.style.backgroundColor = '#E4F2DF';
+  }
+
+  s.fields.forEach(f => {
+    const sel = document.getElementById(f.id);
+    if (sel.value !== s.correct[f.id]) {
+      allCorrect = false;
+      sel.style.borderColor = '#D47A6A';
+      sel.style.backgroundColor = '#FDE8E0';
+    } else {
+      sel.style.borderColor = '#6B9E6B';
+      sel.style.backgroundColor = '#E4F2DF';
+    }
+  });
+
+  const fb = document.getElementById('feedbackArea');
+  const verdict = document.getElementById('verdict');
+  const explanation = document.getElementById('explanation');
+  fb.classList.add('show');
+
+  if (allCorrect) {
+    completed++;
+    verdict.textContent = '✅ Верно!';
+    verdict.style.color = '#2A6B2F';
+    journal.push({ text: s.title, ok: true });
+    showVsdPreview(s);
+  } else {
+    verdict.textContent = '❌ Не все поля заполнены верно. Проверьте выделенные поля.';
+    verdict.style.color = '#BC5A3C';
+    journal.push({ text: s.title, ok: false });
+  }
+  explanation.textContent = s.explanation;
+
+  s.fields.forEach(f => document.getElementById(f.id).disabled = true);
+  typeSelect.disabled = true;
+  isAnswered = true;
+  checkBtn.disabled = true;
+  nextBtn.disabled = false;
+  progressCounter.textContent = `✅ Выполнено: ${completed}`;
+  renderJournal();
+}
+
+function showVsdPreview(s) {
+  vsdPreview.classList.add('show');
+  vsdContent.innerHTML = `
+    <div class="row"><span class="label">Задание</span><span class="value">${s.title}</span></div>
+    <div class="row"><span class="label">Тип транзакции</span><span class="value">${s.correctType}</span></div>
+    ${s.fields.map(f => `<div class="row"><span class="label">${f.label}</span><span class="value">${s.correct[f.id]}</span></div>`).join('')}
+    <div class="row"><span class="label">Результат</span><span class="value">${s.resultText}</span></div>
+    <div class="status ok">✅ Учебная ВСД (ГВЭ) сформирована</div>
+  `;
+}
+
+function nextScenario() {
+  if (!isAnswered) return;
+  if (currentScenario + 1 < SCENARIOS.length) {
+    currentScenario++;
+    vsdPreview.classList.remove('show');
+    renderScenario(currentScenario);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  container.innerHTML = '';
+  vsdPreview.classList.remove('show');
+  checkBtn.style.display = 'none';
+  nextBtn.style.display = 'none';
+  resetBtn.style.display = 'inline-block';
+  resultSummary.classList.add('show');
+  finalScore.textContent = `${completed}/${SCENARIOS.length}`;
+  if (completed === SCENARIOS.length) finalMessage.textContent = '🌟 Отлично! Вы освоили все 10 заданий ГВЭ!';
+  else if (completed >= 7) finalMessage.textContent = '👏 Хороший результат! Повторите задания, где были ошибки.';
+  else finalMessage.textContent = '📖 Рекомендуем пройти тренажёр ещё раз для закрепления.';
+  progressLabel.textContent = 'Тренировка завершена';
+  progressCounter.textContent = `✅ Выполнено: ${completed}`;
+}
+
+function resetAll() {
+  currentScenario = 0;
+  completed = 0;
+  journal = [];
+  vsdPreview.classList.remove('show');
+  checkBtn.style.display = 'inline-block';
+  nextBtn.style.display = 'inline-block';
+  resetBtn.style.display = 'none';
+  resultSummary.classList.remove('show');
+  renderScenario(0);
+}
+
+checkBtn.addEventListener('click', checkAnswer);
+nextBtn.addEventListener('click', nextScenario);
+resetBtn.addEventListener('click', resetAll);
+
+renderScenario(0);
+</script>
+</body>
+</html>

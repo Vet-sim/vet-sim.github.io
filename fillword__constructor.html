@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-     <!-- Yandex.Metrika counter -->
+  <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
         (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -24,28 +24,29 @@
         /* ===== ДОБАВЛЕНО: переменные тем оформления ===== */
         /* Исходные значения = оригинальная тёплая палитра; при выборе темы
            они переопределяются функцией applyThemePreview() для живого предпросмотра. */
+        /* ===== ОБНОВЛЕНО: палитра приведена в соответствие с конструктором «Квест-комната» ===== */
         :root {
-            --bg-main: #FDF8F0;
-            --text-dark: #3E5C4A;
+            --bg-main: #F4F7F9;
+            --text-dark: #1A2A3A;
             --text-muted: #7B8D6E;
             --surface: #FFFFFF;
-            --border-light: #E5DDCF;
-            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --border-light: #E7EDE2;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
             --radius: 16px;
             --font: 'Montserrat', system-ui, 'Segoe UI', sans-serif;
-            --primary: #6B8C5C;
-            --primary-light: #A3B18A;
+            --primary: #2C7DA0;
+            --primary-light: #6B9E6B;
             --accent: #2C7DA0;
             /* НОВЫЕ семантические переменные для полного тематирования */
             --soft: #F4EFE4;          /* мягкий фон блоков (списки, сообщения) */
             --input-bg: #FEFAF2;      /* фон полей ввода */
             --btn-bg: #EBE3D2;        /* нейтральный фон кнопок */
             --btn-danger-bg: #D4A373; /* фон «опасной» кнопки */
-            --found-bg: #CBE0C0;      /* фон найденных слов */
-            --credit-title: #6B8C5C;  /* заголовок подписи */
+            --found-bg: #D4E8D4;      /* фон найденных слов */
+            --credit-title: #2C7DA0;  /* заголовок подписи */
             --credit-value: #1F4E6E;  /* значение в подписи */
-            --footer-color: #B0BC9C;  /* цвет подвала */
-            --title-grad: linear-gradient(135deg, #6B8C5C, #A38B60); /* градиент заголовка */
+            --footer-color: #7B8D6E;  /* цвет подвала */
+            --title-grad: linear-gradient(135deg, #2C7DA0, #6B9E6B); /* градиент заголовка */
         }
 
         * {
@@ -437,19 +438,19 @@
                     <label>🎨 Тема оформления:</label>
                     <div class="theme-cards" id="themeCards">
                         <div class="theme-card" data-theme="light">
-                            <div class="swatch" style="background:linear-gradient(90deg,#F4F9F5 0 50%,#2E7D54 50% 100%);"></div>
+                            <div class="swatch" style="background:linear-gradient(90deg,#F4F7F9 0 50%,#2C7DA0 50% 100%);"></div>
                             <span class="theme-name">Светлая</span>
                         </div>
                         <div class="theme-card" data-theme="dark">
-                            <div class="swatch" style="background:linear-gradient(90deg,#1A2A3A 0 50%,#D4A64E 50% 100%);"></div>
+                            <div class="swatch" style="background:linear-gradient(90deg,#1A2A3A 0 50%,#5AB0D0 50% 100%);"></div>
                             <span class="theme-name">Тёмная</span>
                         </div>
                         <div class="theme-card" data-theme="bright">
-                            <div class="swatch" style="background:linear-gradient(90deg,#FFFFFF 0 50%,#9B7EBD 50% 100%);"></div>
+                            <div class="swatch" style="background:linear-gradient(90deg,#FFFFFF 0 50%,#008080 50% 100%);"></div>
                             <span class="theme-name">Яркая</span>
                         </div>
                         <div class="theme-card" data-theme="vet">
-                            <div class="swatch" style="background:linear-gradient(90deg,#F0F7FA 0 50%,#2C7DA0 50% 100%);"></div>
+                            <div class="swatch" style="background:linear-gradient(90deg,#F0F7F2 0 50%,#2E7D54 50% 100%);"></div>
                             <span class="theme-name">Ветеринарная</span>
                         </div>
                     </div>
@@ -459,12 +460,12 @@
                 <div class="settings-group">
                     <label for="authorInput">✍️ Автор тренажёра (ФИО):</label>
                     <input type="text" id="authorInput" class="author-input"
-                           placeholder="Например: Смирнов Сергей Николаевич">
+                           placeholder="Например: Тераевич Алла Сергеевна">
                 </div>
 
                 <div class="settings-group">
-                    <label for="instructionInput">📝 Задание для обучающегося:</label>
-                    <textarea id="instructionInput" rows="2" placeholder="Например: Найдите все спрятанные слова по дисциплине 'Анатомия'."></textarea>
+                    <label for="instructionInput">📝 Задание для ученика:</label>
+                    <textarea id="instructionInput" rows="2" placeholder="Например: Найдите все спрятанные слова по теме 'Анатомия'."></textarea>
                 </div>
 
                 <div class="settings-group">
@@ -540,156 +541,109 @@
         //   1) к конструктору — для живого предпросмотра (applyThemePreview);
         //   2) к экспортируемому HTML — вставляются в :root (getThemeCss).
         // ============================================================
+        /* ===== ОБНОВЛЕНО: все 4 темы переведены в палитру «Квест-комнаты» ===== */
         const THEMES = {
-    light: {
-        name: 'Светлая',
-        vars: {
-            '--bg-main': '#F4F9F5',
-            '--text-dark': '#1A2A3A',
-            '--text-muted': '#5A7A6A',
-            '--surface': '#FFFFFF',
-            '--border-light': '#D5E8DC',
-            '--primary': '#2E7D54',
-            '--primary-light': '#4A9A74',
-            '--accent': '#2E7D54',
-            '--soft': '#E8F3EC',
-            '--input-bg': '#F0F7F2',
-            '--btn-bg': '#DCEAE0',
-            '--btn-danger-bg': '#D4A373',
-            '--found-bg': '#CBE0C0',
-            '--credit-title': '#2E7D54',
-            '--credit-value': '#2C7DA0',
-            '--footer-color': '#8AA098',
-            '--title-grad': 'linear-gradient(135deg, #2E7D54, #2C7DA0)',
-            '--accent-2': '#2C7DA0',
-            '--success': '#2E7D54',
-            '--selected': '#C8E6D0',
-            // НОВЫЕ переменные для «вовлекающего» оформления экспорта
-            '--bg-gradient': 'linear-gradient(135deg, #F4F9F5 0%, #E8F3EC 50%, #F0F7F2 100%)',
-            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #F4F9F5 100%)',
-            '--container-border': 'linear-gradient(135deg, #4A9A74, #2C7DA0)',
-            '--cell-hover': '#D8EFE0',
-            '--progress-grad': 'linear-gradient(90deg, #2E7D54, #4A9A74, #2C7DA0)',
-            '--success-grad': 'linear-gradient(135deg, #2E7D54, #4A9A74)',
-            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
-            '--message-success-grad': 'linear-gradient(135deg, #2E7D54, #4A9A74)',
-            '--message-info-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
-            '--shadow-soft': '0 4px 20px rgba(46, 125, 84, 0.12)',
-            '--shadow-cell': '0 2px 6px rgba(46, 125, 84, 0.08)'
-        }
-    },
-    dark: {
-        name: 'Тёмная',
-        vars: {
-            '--bg-main': '#1A2A3A',
-            '--text-dark': '#FFFFFF',
-            '--text-muted': '#A8B5C6',
-            '--surface': '#24384C',
-            '--border-light': '#34506B',
-            '--primary': '#D4A64E',
-            '--primary-light': '#C9963E',
-            '--accent': '#D4A64E',
-            '--soft': '#2A3F54',
-            '--input-bg': '#2A3F54',
-            '--btn-bg': '#2A3F54',
-            '--btn-danger-bg': '#A05050',
-            '--found-bg': '#3A5A4A',
-            '--credit-title': '#D4A64E',
-            '--credit-value': '#E8C87A',
-            '--footer-color': '#7A8DA0',
-            '--title-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
-            '--accent-2': '#D4A64E',
-            '--success': '#6BA06B',
-            '--selected': '#3A5468',
-            // НОВЫЕ переменные
-            '--bg-gradient': 'linear-gradient(135deg, #1A2A3A 0%, #24384C 50%, #1F3044 100%)',
-            '--container-grad': 'linear-gradient(135deg, #24384C 0%, #1F3044 100%)',
-            '--container-border': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
-            '--cell-hover': '#34506B',
-            '--progress-grad': 'linear-gradient(90deg, #D4A64E, #E8C87A, #F0D89A)',
-            '--success-grad': 'linear-gradient(135deg, #6BA06B, #8BC08B)',
-            '--warning-grad': 'linear-gradient(135deg, #A05050, #C97B63)',
-            '--message-success-grad': 'linear-gradient(135deg, #6BA06B, #8BC08B)',
-            '--message-info-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
-            '--shadow-soft': '0 4px 20px rgba(212, 166, 78, 0.15)',
-            '--shadow-cell': '0 2px 6px rgba(0, 0, 0, 0.3)'
-        }
-    },
-    bright: {
-        name: 'Яркая',
-        vars: {
-            '--bg-main': '#FFFFFF',
-            '--text-dark': '#2D2640',
-            '--text-muted': '#8A7FA0',
-            '--surface': '#FFFFFF',
-            '--border-light': '#E8DEF5',
-            '--primary': '#9B7EBD',
-            '--primary-light': '#B19CD9',
-            '--accent': '#9B7EBD',
-            '--soft': '#F5EFFA',
-            '--input-bg': '#FAF7FD',
-            '--btn-bg': '#EDE5F5',
-            '--btn-danger-bg': '#D4A373',
-            '--found-bg': '#D8C8E8',
-            '--credit-title': '#9B7EBD',
-            '--credit-value': '#7B5BA6',
-            '--footer-color': '#B0A8C0',
-            '--title-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
-            '--accent-2': '#C8A8D8',
-            '--success': '#7EB06B',
-            '--selected': '#E0D0F0',
-            // НОВЫЕ переменные — лавандово-сиреневый с розовым акцентом
-            '--bg-gradient': 'linear-gradient(135deg, #FFFFFF 0%, #F5EFFA 50%, #EDE5F5 100%)',
-            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #FAF7FD 100%)',
-            '--container-border': 'linear-gradient(135deg, #9B7EBD, #C8A8D8, #E8B4D4)',
-            '--cell-hover': '#E8DEF5',
-            '--progress-grad': 'linear-gradient(90deg, #9B7EBD, #C8A8D8, #E8B4D4)',
-            '--success-grad': 'linear-gradient(135deg, #7EB06B, #A0D08B)',
-            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
-            '--message-success-grad': 'linear-gradient(135deg, #7EB06B, #A0D08B)',
-            '--message-info-grad': 'linear-gradient(135deg, #9B7EBD, #C8A8D8)',
-            '--shadow-soft': '0 4px 20px rgba(155, 126, 189, 0.15)',
-            '--shadow-cell': '0 2px 6px rgba(155, 126, 189, 0.1)'
-        }
-    },
-    vet: {
-        name: 'Ветеринарная',
-        vars: {
-            '--bg-main': '#F0F7FA',
-            '--text-dark': '#1A3A4A',
-            '--text-muted': '#5A7A8A',
-            '--surface': '#FFFFFF',
-            '--border-light': '#D0E5F0',
-            '--primary': '#2C7DA0',
-            '--primary-light': '#4A9BBE',
-            '--accent': '#2C7DA0',
-            '--soft': '#E5F0F5',
-            '--input-bg': '#EFF7FA',
-            '--btn-bg': '#D5E8F0',
-            '--btn-danger-bg': '#D4A373',
-            '--found-bg': '#C0DDE8',
-            '--credit-title': '#2C7DA0',
-            '--credit-value': '#1A5A7A',
-            '--footer-color': '#8AA0AA',
-            '--title-grad': 'linear-gradient(135deg, #2C7DA0, #1A5A7A)',
-            '--accent-2': '#1A5A7A',
-            '--success': '#2C7DA0',
-            '--selected': '#C0DDE8',
-            // НОВЫЕ переменные — голубо-бирюзовый с коралловым акцентом
-            '--bg-gradient': 'linear-gradient(135deg, #F0F7FA 0%, #E5F0F5 50%, #D5E8F0 100%)',
-            '--container-grad': 'linear-gradient(135deg, #FFFFFF 0%, #F0F7FA 100%)',
-            '--container-border': 'linear-gradient(135deg, #2C7DA0, #4A9BBE, #6BC4D8)',
-            '--cell-hover': '#D5E8F0',
-            '--progress-grad': 'linear-gradient(90deg, #2C7DA0, #4A9BBE, #6BC4D8)',
-            '--success-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
-            '--warning-grad': 'linear-gradient(135deg, #E8C87A, #D4A373)',
-            '--message-success-grad': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
-            '--message-info-grad': 'linear-gradient(135deg, #1A5A7A, #2C7DA0)',
-            '--shadow-soft': '0 4px 20px rgba(44, 125, 160, 0.15)',
-            '--shadow-cell': '0 2px 6px rgba(44, 125, 160, 0.1)'
-        }
-    }
-};
+            light: {
+                name: 'Светлая',
+                vars: {
+                    '--bg-main': '#F4F7F9',
+                    '--text-dark': '#1A2A3A',
+                    '--text-muted': '#7B8D6E',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#E7EDE2',
+                    '--primary': '#2C7DA0',
+                    '--primary-light': '#6B9E6B',
+                    '--accent': '#2C7DA0',
+                    '--soft': '#F4EFE4',
+                    '--input-bg': '#FEFAF2',
+                    '--btn-bg': '#EBE3D2',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#D4E8D4',
+                    '--credit-title': '#2C7DA0',
+                    '--credit-value': '#1F4E6E',
+                    '--footer-color': '#7B8D6E',
+                    '--title-grad': 'linear-gradient(135deg, #2C7DA0, #6B9E6B)',
+                    '--accent-2': '#6B9E6B',
+                    '--success': '#6B9E6B',
+                    '--selected': '#D4E3ED'
+                }
+            },
+            dark: {
+                name: 'Тёмная',
+                vars: {
+                    '--bg-main': '#1A2A3A',
+                    '--text-dark': '#FFFFFF',
+                    '--text-muted': '#A8B5C6',
+                    '--surface': '#24384C',
+                    '--border-light': '#34506B',
+                    '--primary': '#5AB0D0',
+                    '--primary-light': '#8ABE8A',
+                    '--accent': '#5AB0D0',
+                    '--soft': '#2A3F54',
+                    '--input-bg': '#2A3F54',
+                    '--btn-bg': '#2A3F54',
+                    '--btn-danger-bg': '#C97840',
+                    '--found-bg': '#2A4A3A',
+                    '--credit-title': '#5AB0D0',
+                    '--credit-value': '#A0C8D8',
+                    '--footer-color': '#7A8DA0',
+                    '--title-grad': 'linear-gradient(135deg, #5AB0D0, #8ABE8A)',
+                    '--accent-2': '#8ABE8A',
+                    '--success': '#6BA06B',
+                    '--selected': '#2A4A5E'
+                }
+            },
+            bright: {
+                name: 'Яркая',
+                vars: {
+                    '--bg-main': '#FFFFFF',
+                    '--text-dark': '#1A2A3A',
+                    '--text-muted': '#5F7C62',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#B8D8E8',
+                    '--primary': '#008080',
+                    '--primary-light': '#4ECDC4',
+                    '--accent': '#008080',
+                    '--soft': '#E8F4F8',
+                    '--input-bg': '#F0F7FA',
+                    '--btn-bg': '#B8D8E8',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#C8E8D4',
+                    '--credit-title': '#008080',
+                    '--credit-value': '#008080',
+                    '--footer-color': '#5F7C62',
+                    '--title-grad': 'linear-gradient(135deg, #008080, #4ECDC4)',
+                    '--accent-2': '#4ECDC4',
+                    '--success': '#6B9E6B',
+                    '--selected': '#C8E8F0'
+                }
+            },
+            vet: {
+                name: 'Ветеринарная',
+                vars: {
+                    '--bg-main': '#F0F7F2',
+                    '--text-dark': '#1A2A3A',
+                    '--text-muted': '#5A7A6A',
+                    '--surface': '#FFFFFF',
+                    '--border-light': '#D5E8DC',
+                    '--primary': '#2E7D54',
+                    '--primary-light': '#6B9E6B',
+                    '--accent': '#2E7D54',
+                    '--soft': '#E8F3EC',
+                    '--input-bg': '#F0F7F2',
+                    '--btn-bg': '#DCEAE0',
+                    '--btn-danger-bg': '#D4A373',
+                    '--found-bg': '#CBE0C0',
+                    '--credit-title': '#2E7D54',
+                    '--credit-value': '#2C7DA0',
+                    '--footer-color': '#5A7A6A',
+                    '--title-grad': 'linear-gradient(135deg, #2E7D54, #6B9E6B)',
+                    '--accent-2': '#6B9E6B',
+                    '--success': '#2E7D54',
+                    '--selected': '#C8E6D0'
+                }
+            }
+        };
 
         // Выбранная тема (по умолчанию — светлая)
         let selectedTheme = 'light';
@@ -993,215 +947,29 @@
            Все цвета ниже привязаны к этим переменным через var(). */
 ${getThemeCssForExport(selectedTheme)}
 
-               * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-        body {
-            background: var(--bg-gradient, var(--bg-main));
-            font-family: 'Montserrat', system-ui, sans-serif;
-            color: var(--text-dark);
-            padding: 1.5rem;
-            min-height: 100vh;
-        }
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: var(--container-grad, var(--surface));
-            border-radius: 20px;
-            padding: 1.8rem;
-            box-shadow: var(--shadow-soft, 0 4px 12px rgba(0,0,0,0.05));
-            border: 2px solid transparent;
-            background-clip: padding-box;
-            position: relative;
-        }
-        .container::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 20px;
-            padding: 2px;
-            background: var(--container-border, var(--accent));
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            opacity: 0.5;
-        }
-        h1 {
-            font-size: 2.2rem;
-            background: var(--title-grad);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            text-align: center;
-            margin-bottom: 0.3rem;
-            letter-spacing: 0.5px;
-        }
-        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1rem; font-weight: 500; }
-        .instruction-box {
-            background: var(--soft);
-            border-radius: 1rem;
-            padding: 12px 16px;
-            margin-bottom: 1rem;
-            border-left: 5px solid var(--accent-2);
-            font-size: 0.95rem;
-            color: var(--text-dark);
-            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { background: var(--bg-main); font-family: 'Montserrat', system-ui, sans-serif; color: var(--text-dark); padding: 1.5rem; }
+        .container { max-width: 1100px; margin: auto; background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { font-size: 2rem; background: var(--title-grad); background-clip: text; -webkit-background-clip: text; color: transparent; text-align: center; margin-bottom: 0.3rem; }
+        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1rem; }
+        .instruction-box { background: var(--soft); border-radius: 1rem; padding: 10px 14px; margin-bottom: 1rem; border-left: 4px solid var(--accent-2); font-size: 0.95rem; color: var(--text-dark); }
         .instruction-box strong { color: var(--accent-2); }
         .game-area { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: flex-start; }
-        #grid-container {
-            display: grid;
-            gap: 4px;
-            background: var(--border-light);
-            padding: 6px;
-            border-radius: 1rem;
-            max-width: 550px;
-            width: 100%;
-            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
-        .grid-cell {
-            background: var(--surface);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            text-transform: uppercase;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-            aspect-ratio: 1/1;
-            color: var(--text-dark);
-            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
-        .grid-cell:hover {
-            background: var(--cell-hover, var(--soft));
-            transform: translateY(-1px);
-        }
-        .grid-cell.selected {
-            background: var(--selected);
-            transform: scale(1.05);
-            box-shadow: 0 0 0 2px var(--accent), var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
+        #grid-container { display: grid; gap: 3px; background: var(--border-light); padding: 5px; border-radius: 1rem; max-width: 550px; width: 100%; }
+        .grid-cell { background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: background 0.2s; aspect-ratio: 1/1; color: var(--text-dark); }
+        .grid-cell.selected { background: var(--selected); }
         .side-panel { flex: 1; min-width: 220px; }
         .progress-section { display: flex; align-items: center; gap: 0.8rem; font-weight: 600; font-size: 0.9rem; flex-wrap: wrap; margin-bottom: 0.8rem; color: var(--text-dark); }
-        .progress-bar {
-            width: 150px;
-            height: 14px;
-            background: var(--soft);
-            border-radius: 2rem;
-            overflow: hidden;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--progress-grad, linear-gradient(90deg, var(--accent), var(--primary-light)));
-            border-radius: 2rem;
-            transition: width 0.4s ease;
-            box-shadow: 0 0 10px rgba(255,255,255,0.3);
-        }
-        .btn {
-            background: var(--btn-bg);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 2rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.15s, filter 0.2s, box-shadow 0.2s;
-            font-size: 0.8rem;
-            font-family: 'Montserrat', sans-serif;
-            color: var(--text-dark);
-            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
-        .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
-        .btn-success {
-            background: var(--success-grad, var(--success));
-            color: #fff;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-        }
-        .btn-success:hover { filter: brightness(1.08); }
-        .btn-warning {
-            background: var(--warning-grad, var(--btn-bg));
-            color: var(--text-dark);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-        }
-        .btn-warning:hover { filter: brightness(1.05); }
-        .word-list {
-            max-height: 350px;
-            overflow-y: auto;
-            background: var(--input-bg);
-            border-radius: 1.2rem;
-            padding: 0.5rem 0.3rem;
-            margin: 0.6rem 0;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
-        }
-        .word-item {
-            padding: 7px 14px;
-            margin: 3px 4px;
-            background: var(--soft);
-            border-radius: 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.9rem;
-            color: var(--text-dark);
-            transition: background 0.2s;
-        }
-        .word-item.found {
-            background: var(--found-bg);
-            text-decoration: line-through;
-            opacity: 0.75;
-        }
-        .vetsim-credit {
-            margin-top: 1.5rem;
-            padding: 1rem 1.2rem;
-            background: var(--container-grad, linear-gradient(135deg, var(--soft), var(--bg-main)));
-            border-radius: 1rem;
-            border: 1px solid var(--border-light);
-            text-align: center;
-            font-size: 0.82rem;
-            color: var(--text-dark);
-            box-shadow: var(--shadow-cell, 0 2px 6px rgba(0,0,0,0.05));
-        }
-        .vetsim-credit-title {
-            font-weight: 700;
-            color: var(--credit-title);
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-        }
-        .vetsim-credit-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.2rem 0; }
-        .vetsim-credit-label { color: var(--text-muted); font-weight: 600; }
-        .vetsim-credit-value { color: var(--credit-value); font-weight: 700; }
-        footer {
-            text-align: center;
-            margin-top: 1rem;
-            font-size: 0.7rem;
-            color: var(--footer-color);
-            border-top: 1px solid var(--border-light);
-            padding-top: 0.8rem;
-        }
-        #message-box {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #fff;
-            padding: 15px 28px;
-            border-radius: 12px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-            z-index: 1000;
-            transition: opacity 0.5s, transform 0.5s;
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-        #message-box.msg-success { background: var(--message-success-grad, var(--success)); }
-        #message-box.msg-info { background: var(--message-info-grad, var(--accent)); }
-        #message-box.hidden { opacity: 0; transform: translate(-50%, -100px); pointer-events: none; }
-        @media (max-width: 700px) {
-            .game-area { flex-direction: column; align-items: center; }
-            .side-panel { width: 100%; }
-            h1 { font-size: 1.6rem; }
-            .container { padding: 1.2rem; }
-        }
+        .progress-bar { width: 150px; height: 12px; background: var(--soft); border-radius: 2rem; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--primary-light)); border-radius: 2rem; transition: width 0.3s ease; }
+        .btn { background: var(--btn-bg); border: none; padding: 6px 14px; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: filter 0.2s; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; color: var(--text-dark); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { filter: brightness(0.9); }
+        .btn-warning { background: var(--btn-bg); color: var(--text-dark); }
+        .btn-warning:hover { filter: brightness(0.92); }
+        .word-list { max-height: 350px; overflow-y: auto; background: var(--input-bg); border-radius: 1.2rem; padding: 0.4rem 0.2rem; margin: 0.6rem 0; }
+        .word-item { padding: 6px 12px; margin: 3px 4px; background: var(--soft); border-radius: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--text-dark); }
+        .word-item.found { background: var(--found-bg); text-decoration: line-through; opacity: 0.7; }
 
         /* ===== Блок подписи автора в экспортированном HTML ===== */
         .vetsim-credit {

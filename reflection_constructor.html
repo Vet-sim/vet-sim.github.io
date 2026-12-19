@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m,e,t,r,i,k,a){
+            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109912710', 'ym');
+        ym(109912710, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/109912710" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Конструктор рефлексии | ВетСим</title>
+    <style>
+        /* ===== Темы оформления задаются CSS-переменными (см. THEMES в JS).
+           Значения ниже — светлая тема по умолчанию; при выборе темы
+           они переопределяются функцией applyThemePreview(). ===== */
+        :root {
+            --bg-main: #F4F9F5;
+            --bg-gradient: linear-gradient(135deg, #F4F9F5 0%, #E8F3EC 50%, #F0F7F2 100%);
+            --text-dark: #1A2A3A;
+            --text-muted: #5A7A6A;
+            --surface: #FFFFFF;
+            --border-light: #D5E8DC;
+            --soft: #E8F3EC;
+            --input-bg: #F0F7F2;
+            --btn-bg: #DCEAE0;
+            --btn-danger-bg: #D4A373;
+            --primary: #2E7D54;
+            --primary-light: #4A9A74;
+            --primary-contrast: #FFFFFF;
+            --accent: #2E7D54;
+            --accent-2: #2C7DA0;
+            --title-grad: linear-gradient(135deg, #2E7D54, #2C7DA0);
+            --selected: #C8E6D0;
+            --success: #2E7D54;
+            --credit-title: #2E7D54;
+            --credit-value: #2C7DA0;
+            --footer-color: #8AA098;
+            --container-grad: linear-gradient(135deg, #FFFFFF, #F4F9F5);
+            --container-border: linear-gradient(135deg, #4A9A74, #2C7DA0);
+            --shadow-soft: 0 4px 20px rgba(46, 125, 84, 0.12);
+            --shadow-cell: 0 2px 6px rgba(46, 125, 84, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', 'PT Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background: var(--bg-gradient, var(--bg-main));
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .main-container { max-width: 1200px; margin: 0 auto; }
+
+        h1 {
+            font-size: 2.1rem; font-weight: 700; text-align: center;
+            background: var(--title-grad);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            margin-bottom: 0.3rem;
+        }
+        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1.4rem; font-weight: 500; }
+
+        /* ===== Панель инструментов ===== */
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 10px; background: var(--surface);
+            padding: 0.8rem 1.2rem; border-radius: 2rem; margin-bottom: 1.2rem;
+            align-items: center; justify-content: center; box-shadow: var(--shadow-cell);
+        }
+        .btn {
+            background: var(--btn-bg); border: none; padding: 8px 18px; border-radius: 2rem;
+            font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.85rem;
+            white-space: nowrap; font-family: inherit; color: var(--text-dark);
+        }
+        .btn:hover { filter: brightness(0.94); transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--primary-light); color: var(--primary-contrast); }
+        .btn-accent { background: var(--accent); color: var(--primary-contrast); }
+        .btn-danger { background: var(--btn-danger-bg); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-light); }
+        .btn-big { padding: 12px 28px; font-size: 0.95rem; }
+        .file-label {
+            background: var(--btn-bg); padding: 8px 18px; border-radius: 2rem; cursor: pointer;
+            font-weight: 600; font-size: 0.85rem; color: var(--text-dark);
+        }
+        .file-label:hover { filter: brightness(0.94); }
+
+        /* ===== Индикатор шагов ===== */
+        .steps-bar { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+        .step-pill {
+            display: flex; align-items: center; gap: 7px; background: var(--btn-bg); color: var(--text-muted);
+            padding: 7px 16px; border-radius: 2rem; font-weight: 600; font-size: 0.8rem;
+            cursor: pointer; transition: 0.18s; user-select: none;
+        }
+        .step-pill:hover { filter: brightness(0.96); }
+        .step-pill .sp-num {
+            width: 22px; height: 22px; border-radius: 50%; background: var(--surface);
+            display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700;
+        }
+        .step-pill.active { background: var(--primary); color: var(--primary-contrast); }
+        .step-pill.active .sp-num { background: rgba(255,255,255,.22); }
+
+        /* ===== Карточка шага ===== */
+        .card {
+            background: var(--surface); border-radius: var(--container-border, 18px);
+            border-radius: 18px; box-shadow: var(--shadow-soft); padding: 22px 24px; margin-bottom: 18px;
+        }
+        .step-head h2 { font-size: 1.15rem; margin-bottom: 4px; color: var(--text-dark); }
+        .step-head p { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
+
+        /* ===== Шаг 1: выбор приёмов ===== */
+        .sel-counter {
+            display: inline-block; background: var(--soft); border-radius: 2rem; padding: 6px 16px;
+            font-size: 0.8rem; font-weight: 700; color: var(--text-dark); margin-bottom: 12px;
+        }
+        .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 12px; }
+        .tech-card {
+            position: relative; background: var(--surface); border: 2px solid var(--border-light);
+            border-radius: 18px; padding: 16px 14px 14px; cursor: pointer; transition: 0.18s;
+            display: flex; flex-direction: column; gap: 4px; min-height: 132px;
+        }
+        .tech-card:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+        .tech-card.picked { border-color: var(--primary); background: var(--soft); }
+        .tech-card.locked { opacity: 0.42; cursor: not-allowed; }
+        .tech-card.locked:hover { transform: none; border-color: var(--border-light); }
+        .tc-icon { font-size: 1.55rem; }
+        .tc-name { font-weight: 700; font-size: 0.93rem; padding-right: 26px; }
+        .tc-desc { font-size: 0.77rem; color: var(--text-muted); line-height: 1.4; flex: 1; }
+        .tc-check {
+            position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%;
+            background: var(--border-light); color: transparent; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 0.8rem; transition: 0.15s;
+        }
+        .tech-card.picked .tc-check { background: var(--primary); color: var(--primary-contrast); }
+
+        .nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+        /* ===== Шаг 2: настройка приёмов ===== */
+        .cfg-card { background: var(--soft); border: 1px solid var(--border-light); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+        .cfg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .cfg-icon { font-size: 1.3rem; }
+        .cfg-name {
+            flex: 1; font-size: 0.95rem; font-weight: 700; padding: 8px 16px; background: var(--input-bg);
+            border: 2px solid var(--border-light); border-radius: 2rem; color: var(--text-dark); font-family: inherit;
+        }
+        .cfg-name:focus { outline: none; border-color: var(--accent); }
+        .cfg-row { margin-bottom: 10px; }
+        .cfg-label { display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 4px; }
+        .cfg-instr {
+            width: 100%; border-radius: 1rem; padding: 9px 14px; background: var(--input-bg);
+            border: 1px solid var(--border-light); font-family: inherit; font-size: 0.85rem;
+            color: var(--text-dark); resize: vertical;
+        }
+        .cfg-instr:focus { outline: none; border-color: var(--accent); }
+        .cfg-subhead { font-weight: 700; font-size: 0.8rem; margin: 12px 0 7px; }
+        .cfg-opt-row, .cfg-field-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; flex-wrap: wrap; }
+        .cfg-emoji { font-size: 1.1rem; min-width: 26px; text-align: center; }
+        .cfg-dot { width: 16px; height: 16px; min-width: 16px; border-radius: 50%; border: 1px solid var(--border-light); }
+        .cfg-input {
+            flex: 1; min-width: 150px; padding: 7px 14px; background: var(--input-bg);
+            border: 1px solid var(--border-light); border-radius: 2rem; font-family: inherit;
+            font-size: 0.84rem; color: var(--text-dark);
+        }
+        .cfg-input:focus { outline: none; border-color: var(--accent); }
+        .btn-sm { padding: 5px 14px; font-size: 0.78rem; }
+        .hint { color: var(--text-muted); font-size: 0.84rem; padding: 8px 0; }
+
+        /* ===== Шаг 3: общие настройки ===== */
+        .settings-group { margin-bottom: 0.9rem; }
+        .settings-group label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 5px; }
+        .wide-input {
+            width: 100%; padding: 9px 16px; background: var(--input-bg); border: 2px solid var(--border-light);
+            border-radius: 2rem; font-family: inherit; font-size: 0.88rem; color: var(--text-dark); transition: 0.2s;
+        }
+        .wide-input:focus { outline: none; border-color: var(--accent); }
+        .settings-group textarea {
+            width: 100%; border-radius: 1rem; padding: 9px 14px; background: var(--input-bg);
+            border: 2px solid var(--border-light); font-family: inherit; font-size: 0.88rem;
+            color: var(--text-dark); resize: vertical;
+        }
+        .settings-group textarea:focus { outline: none; border-color: var(--accent); }
+
+        .theme-selector-group {
+            margin: 1rem 0; padding: 0.8rem; background: var(--soft); border-radius: 1rem;
+            border: 1px solid var(--border-light);
+        }
+        .theme-selector-group > label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.6rem; }
+        .theme-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .theme-card {
+            cursor: pointer; border: 2px solid var(--border-light); border-radius: 0.8rem; padding: 7px 4px 6px;
+            text-align: center; transition: 0.18s; background: var(--surface);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+        }
+        .theme-card:hover { filter: brightness(0.97); }
+        .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(44,125,164,.25); }
+        .theme-card .swatch { width: 100%; height: 18px; border-radius: 5px; border: 1px solid rgba(0,0,0,.08); }
+        .theme-card .theme-name { font-size: 0.72rem; font-weight: 600; line-height: 1.1; }
+
+        /* ===== Шаг 4: экспорт ===== */
+        .summary-box { background: var(--soft); border-radius: 16px; padding: 16px 18px; margin: 10px 0 14px; }
+        .summary-row { display: flex; gap: 10px; padding: 5px 0; font-size: 0.88rem; flex-wrap: wrap; align-items: baseline; }
+        .summary-row .s-label { font-weight: 700; color: var(--text-muted); min-width: 150px; }
+        .export-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+        .info-msg {
+            font-size: 0.78rem; margin-top: 10px; background: var(--input-bg);
+            padding: 10px 14px; border-radius: 1rem; color: var(--text-muted);
+        }
+
+        /* ===== Подпись автора ===== */
+        .vetsim-credit {
+            margin-top: 1.2rem; padding: 0.9rem 1.2rem; text-align: center; font-size: 0.8rem;
+            background: linear-gradient(135deg, var(--soft), var(--bg-main));
+            border-radius: 1rem; border: 1px solid var(--border-light); color: var(--text-dark);
+        }
+        .vetsim-credit-title { font-weight: 700; color: var(--credit-title); font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .vetsim-credit-row { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin: 0.15rem 0; font-size: 0.78rem; }
+        .vetsim-credit-label { color: var(--text-muted); font-weight: 600; }
+        .vetsim-credit-value { color: var(--credit-value); font-weight: 700; }
+
+        footer {
+            text-align: center; margin-top: 2rem; font-size: 0.7rem; color: var(--footer-color);
+            border-top: 1px solid var(--border-light); padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 10px; }
+            .card { padding: 14px 14px; }
+            h1 { font-size: 1.6rem; }
+            .btn { padding: 7px 13px; font-size: 0.78rem; }
+            .tech-grid { grid-template-columns: 1fr 1fr; }
+            .theme-cards { grid-template-columns: 1fr 1fr; }
+            .summary-row .s-label { min-width: 110px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>🎓 Конструктор рефлексии</h1>
+        <div class="sub">Выберите приёмы, настройте и экспортируйте интерактивную рефлексию для студентов</div>
+
+        <div class="toolbar">
+            <button id="saveJsonBtn" class="btn btn-primary">💾 Сохранить JSON</button>
+            <label class="file-label">📂 Загрузить JSON<input type="file" id="loadJsonInput" accept=".json" style="display:none;"></label>
+            <button id="previewBtn" class="btn">👁 Предпросмотр</button>
+            <button id="exportHtmlBtn" class="btn btn-accent">📥 Экспорт HTML</button>
+            <button id="resetBtn" class="btn btn-danger">🗑 Очистить</button>
+        </div>
+
+        <div class="steps-bar" id="stepsBar">
+            <div class="step-pill active" data-step="1"><span class="sp-num">1</span>Выбор приёмов</div>
+            <div class="step-pill" data-step="2"><span class="sp-num">2</span>Настройка</div>
+            <div class="step-pill" data-step="3"><span class="sp-num">3</span>Общие настройки</div>
+            <div class="step-pill" data-step="4"><span class="sp-num">4</span>Экспорт</div>
+        </div>
+
+        <!-- ===== ШАГ 1. ВЫБОР ПРИЁМОВ ===== -->
+        <div class="card" id="stepCard1">
+            <div class="step-head">
+                <h2>Шаг 1. Выберите приёмы рефлексии</h2>
+                <p>Отметьте от 1 до 3 приёмов. Для короткой рефлексии достаточно одного, для полноценной — двух-трёх.</p>
+            </div>
+            <div class="sel-counter" id="selCounter">Выбрано: 0 из 3</div>
+            <div class="tech-grid" id="techGrid"></div>
+            <div class="nav-btns">
+                <span></span>
+                <button class="btn btn-accent" id="next1Btn" disabled>Настроить →</button>
+            </div>
+        </div>
+
+        <!-- ===== ШАГ 2. НАСТРОЙКА ПРИЁМОВ ===== -->
+        <div class="card" id="stepCard2" hidden>
+            <div class="step-head">
+                <h2>Шаг 2. Настройте выбранные приёмы</h2>
+                <p>Можно изменить название, инструкцию, подписи полей, варианты ответов и фразы для продолжения.</p>
+            </div>
+            <div id="configArea"></div>
+            <div class="nav-btns">
+                <button class="btn" id="back2Btn">← Назад</button>
+                <button class="btn btn-accent" id="next2Btn">Общие настройки →</button>
+            </div>
+        </div>
+
+        <!-- ===== ШАГ 3. ОБЩИЕ НАСТРОЙКИ ===== -->
+        <div class="card" id="stepCard3" hidden>
+            <div class="step-head">
+                <h2>Шаг 3. Общие настройки</h2>
+                <p>Название, автор, тема занятия и оформление экспортируемого тренажёра.</p>
+            </div>
+            <div class="settings-group">
+                <label for="titleInput">📌 Название тренажёра (если пусто — «Рефлексия по теме «…»»):</label>
+                <input type="text" id="titleInput" class="wide-input" placeholder="Например: Рефлексия по теме «Система мочеотделения»">
+            </div>
+            <div class="settings-group">
+                <label for="topicInput">📖 Тема занятия:</label>
+                <input type="text" id="topicInput" class="wide-input" placeholder="Например: Система мочеотделения">
+            </div>
+            <div class="settings-group">
+                <label for="authorInput">✍️ Автор тренажёра (ФИО):</label>
+                <input type="text" id="authorInput" class="wide-input" placeholder="Например: Тераевич Алла Сергеевна">
+            </div>
+            <div class="settings-group">
+                <label for="genInstrInput">📝 Общая инструкция для студента:</label>
+                <textarea id="genInstrInput" rows="2">Ответьте на вопросы — это поможет вам осмыслить занятие.</textarea>
+            </div>
+            <div class="theme-selector-group">
+                <label>🎨 Тема оформления:</label>
+                <div class="theme-cards" id="themeCards">
+                    <div class="theme-card active" data-theme="light">
+                        <div class="swatch" style="background:linear-gradient(90deg,#F4F9F5 0 50%,#2E7D54 50% 100%);"></div>
+                        <span class="theme-name">Светлая</span>
+                    </div>
+                    <div class="theme-card" data-theme="dark">
+                        <div class="swatch" style="background:linear-gradient(90deg,#1A2A3A 0 50%,#D4A64E 50% 100%);"></div>
+                        <span class="theme-name">Тёмная</span>
+                    </div>
+                    <div class="theme-card" data-theme="bright">
+                        <div class="swatch" style="background:linear-gradient(90deg,#F7F2FC 0 50%,#7B4FB5 50% 100%);"></div>
+                        <span class="theme-name">Фиолетовая</span>
+                    </div>
+                    <div class="theme-card" data-theme="vet">
+                        <div class="swatch" style="background:linear-gradient(90deg,#F0F7FA 0 50%,#2C7DA0 50% 100%);"></div>
+                        <span class="theme-name">Ветеринарная</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-btns">
+                <button class="btn" id="back3Btn">← Назад</button>
+                <button class="btn btn-accent" id="next3Btn">К экспорту →</button>
+            </div>
+        </div>
+
+        <!-- ===== ШАГ 4. ЭКСПОРТ ===== -->
+        <div class="card" id="stepCard4" hidden>
+            <div class="step-head">
+                <h2>Шаг 4. Экспорт</h2>
+                <p>Проверьте настройки и получите готовые файлы.</p>
+            </div>
+            <div class="summary-box" id="summaryBox"></div>
+            <div class="export-actions">
+                <button class="btn btn-accent btn-big" id="exportBtn2">📥 Экспортировать HTML</button>
+                <button class="btn btn-primary btn-big" id="saveJsonBtn2">💾 Сохранить JSON</button>
+                <button class="btn btn-big" id="previewBtn2">👁 Предпросмотр</button>
+            </div>
+            <div class="info-msg">
+                💡 Экспортированный HTML работает офлайн. Ответы студента сохраняются в браузере (localStorage) и скачиваются в JSON или TXT, чтобы отправить преподавателю.
+            </div>
+            <div class="nav-btns">
+                <button class="btn" id="back4Btn">← Назад</button>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="vetsim-credit">
+            <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
+            <div class="vetsim-credit-row">
+                <span class="vetsim-credit-label">Автор проекта:</span>
+                <span class="vetsim-credit-value">Тераевич Алла Сергеевна</span>
+            </div>
+            <div class="vetsim-credit-row">
+                <span class="vetsim-credit-label">Автор тренажёра:</span>
+                <span class="vetsim-credit-value" id="authorPreview">не указан</span>
+            </div>
+        </div>
+
+        <footer>© ВетСим, 2026. CC BY-NC. Конструктор рефлексии для образовательных целей.</footer>
+    </div>
+
+<script>
+/* ============================================================
+   КОНСТРУКТОР РЕФЛЕКСИИ «ВЕТСИМ»
+   Один файл: выбор 1–3 приёмов → настройка → экспорт
+   автономного HTML для студентов + JSON проекта.
+   ============================================================ */
+
+/* ===DATA_START=== */
+
+/* ---------- Темы оформления (4 шт., «яркая» заменена фиолетовой) ---------- */
+var THEMES = {
+    light: {
+        name: 'Светлая',
+        vars: {
+            '--bg-main': '#F4F9F5',
+            '--bg-gradient': 'linear-gradient(135deg, #F4F9F5 0%, #E8F3EC 50%, #F0F7F2 100%)',
+            '--text-dark': '#1A2A3A',
+            '--text-muted': '#5A7A6A',
+            '--surface': '#FFFFFF',
+            '--border-light': '#D5E8DC',
+            '--soft': '#E8F3EC',
+            '--input-bg': '#F0F7F2',
+            '--btn-bg': '#DCEAE0',
+            '--btn-danger-bg': '#D4A373',
+            '--primary': '#2E7D54',
+            '--primary-light': '#4A9A74',
+            '--primary-contrast': '#FFFFFF',
+            '--accent': '#2E7D54',
+            '--accent-2': '#2C7DA0',
+            '--title-grad': 'linear-gradient(135deg, #2E7D54, #2C7DA0)',
+            '--selected': '#C8E6D0',
+            '--success': '#2E7D54',
+            '--credit-title': '#2E7D54',
+            '--credit-value': '#2C7DA0',
+            '--footer-color': '#8AA098',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF, #F4F9F5)',
+            '--container-border': 'linear-gradient(135deg, #4A9A74, #2C7DA0)',
+            '--shadow-soft': '0 4px 20px rgba(46, 125, 84, 0.12)',
+            '--shadow-cell': '0 2px 6px rgba(46, 125, 84, 0.08)'
+        }
+    },
+    dark: {
+        name: 'Тёмная',
+        vars: {
+            '--bg-main': '#1A2A3A',
+            '--bg-gradient': 'linear-gradient(135deg, #1A2A3A 0%, #24384C 50%, #1F3044 100%)',
+            '--text-dark': '#E9EFF6',
+            '--text-muted': '#A8B5C6',
+            '--surface': '#24384C',
+            '--border-light': '#34506B',
+            '--soft': '#2A3F54',
+            '--input-bg': '#2A3F54',
+            '--btn-bg': '#2A3F54',
+            '--btn-danger-bg': '#A05050',
+            '--primary': '#D4A64E',
+            '--primary-light': '#C9963E',
+            '--primary-contrast': '#1A2A3A',
+            '--accent': '#D4A64E',
+            '--accent-2': '#E8C87A',
+            '--title-grad': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+            '--selected': '#3A5468',
+            '--success': '#6BA06B',
+            '--credit-title': '#D4A64E',
+            '--credit-value': '#E8C87A',
+            '--footer-color': '#7A8DA0',
+            '--container-grad': 'linear-gradient(135deg, #24384C, #1F3044)',
+            '--container-border': 'linear-gradient(135deg, #D4A64E, #E8C87A)',
+            '--shadow-soft': '0 4px 20px rgba(0, 0, 0, 0.3)',
+            '--shadow-cell': '0 2px 6px rgba(0, 0, 0, 0.3)'
+        }
+    },
+    bright: {
+        name: 'Фиолетовая',
+        vars: {
+            '--bg-main': '#F7F2FC',
+            '--bg-gradient': 'linear-gradient(135deg, #F7F2FC 0%, #EFE6FA 50%, #E8DCF5 100%)',
+            '--text-dark': '#2A1E3C',
+            '--text-muted': '#7A6B92',
+            '--surface': '#FFFFFF',
+            '--border-light': '#E0D4F0',
+            '--soft': '#F0E8FA',
+            '--input-bg': '#FBF8FE',
+            '--btn-bg': '#E8DDF5',
+            '--btn-danger-bg': '#D4A373',
+            '--primary': '#7B4FB5',
+            '--primary-light': '#9B6BD0',
+            '--primary-contrast': '#FFFFFF',
+            '--accent': '#7B4FB5',
+            '--accent-2': '#6B3FA0',
+            '--title-grad': 'linear-gradient(135deg, #7B4FB5, #B080E0)',
+            '--selected': '#E4D2F5',
+            '--success': '#5B9B6B',
+            '--credit-title': '#7B4FB5',
+            '--credit-value': '#5B3A8A',
+            '--footer-color': '#A898C0',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF, #F7F2FC)',
+            '--container-border': 'linear-gradient(135deg, #7B4FB5, #B080E0)',
+            '--shadow-soft': '0 4px 20px rgba(123, 79, 181, 0.15)',
+            '--shadow-cell': '0 2px 6px rgba(123, 79, 181, 0.1)'
+        }
+    },
+    vet: {
+        name: 'Ветеринарная',
+        vars: {
+            '--bg-main': '#F0F7FA',
+            '--bg-gradient': 'linear-gradient(135deg, #F0F7FA 0%, #E5F0F5 50%, #D5E8F0 100%)',
+            '--text-dark': '#1A3A4A',
+            '--text-muted': '#5A7A8A',
+            '--surface': '#FFFFFF',
+            '--border-light': '#D0E5F0',
+            '--soft': '#E5F0F5',
+            '--input-bg': '#EFF7FA',
+            '--btn-bg': '#D5E8F0',
+            '--btn-danger-bg': '#D4A373',
+            '--primary': '#2C7DA0',
+            '--primary-light': '#4A9BBE',
+            '--primary-contrast': '#FFFFFF',
+            '--accent': '#2C7DA0',
+            '--accent-2': '#1A5A7A',
+            '--title-grad': 'linear-gradient(135deg, #2C7DA0, #1A5A7A)',
+            '--selected': '#C0DDE8',
+            '--success': '#2C7DA0',
+            '--credit-title': '#2C7DA0',
+            '--credit-value': '#1A5A7A',
+            '--footer-color': '#8AA0AA',
+            '--container-grad': 'linear-gradient(135deg, #FFFFFF, #F0F7FA)',
+            '--container-border': 'linear-gradient(135deg, #2C7DA0, #4A9BBE)',
+            '--shadow-soft': '0 4px 20px rgba(44, 125, 160, 0.15)',
+            '--shadow-cell': '0 2px 6px rgba(44, 125, 160, 0.1)'
+        }
+    }
+};
+
+/* ---------- Каталог из 10 приёмов рефлексии ---------- */
+/* layout: stack | choice | multi | ladder | columns3 | hats
+   fields  — редактируемые поля (label, placeholder)
+   options — редактируемые варианты/ступени/шляпы        */
+var TECHNIQUES = [
+    {
+        id: 'exit_ticket', icon: '🎫', name: 'Билет на выход',
+        desc: 'Что узнал / что непонятно / что хочу узнать',
+        layout: 'stack',
+        instruction: 'Ответьте коротко на три вопроса — это ваш «билет на выход» с урока.',
+        fields: [
+            { key: 'learned', label: 'Что я узнал?', placeholder: 'Сегодня я узнал…' },
+            { key: 'unclear', label: 'Что осталось непонятным?', placeholder: 'Мне осталось непонятно…' },
+            { key: 'want', label: 'Что я хочу узнать?', placeholder: 'Мне интересно узнать больше о…' }
+        ]
+    },
+    {
+        id: 'traffic_light', icon: '🚦', name: 'Светофор',
+        desc: 'Оценка понимания: зелёный / жёлтый / красный',
+        layout: 'choice',
+        instruction: 'Выберите сигнал, который лучше всего отражает ваше понимание темы.',
+        options: [
+            { key: 'green', label: 'Понял', emoji: '🟢' },
+            { key: 'yellow', label: 'Сомневаюсь', emoji: '🟡' },
+            { key: 'red', label: 'Не понял', emoji: '🔴' }
+        ],
+        fields: [
+            { key: 'comment', label: 'Комментарий (необязательно)', placeholder: 'Что именно было понятно или трудно…' }
+        ]
+    },
+    {
+        id: 'ladder', icon: '🪜', name: 'Лестница успеха',
+        desc: 'Понял → могу объяснить → могу применить → могу научить',
+        layout: 'ladder',
+        instruction: 'Выберите ступень, на которой вы сейчас находитесь.',
+        options: [
+            { key: 'l1', label: 'Понял' },
+            { key: 'l2', label: 'Могу объяснить' },
+            { key: 'l3', label: 'Могу применить' },
+            { key: 'l4', label: 'Могу научить' }
+        ]
+    },
+    {
+        id: 'cinquain', icon: '✍️', name: 'Синквейн',
+        desc: '5 строк: существительное, прилагательные, глаголы, фраза, вывод',
+        layout: 'stack',
+        instruction: 'Составьте синквейн о теме урока — следуйте подсказкам в полях.',
+        fields: [
+            { key: 'sq1', label: '1. Существительное — тема', placeholder: 'например: Сердце' },
+            { key: 'sq2', label: '2. Два прилагательных', placeholder: 'например: Могучее, неутомимое' },
+            { key: 'sq3', label: '3. Три глагола', placeholder: 'например: Сокращается, работает, питает' },
+            { key: 'sq4', label: '4. Фраза — отношение к теме', placeholder: 'например: Двигатель всего организма' },
+            { key: 'sq5', label: '5. Вывод — слово-резюме', placeholder: 'например: Жизнь' }
+        ]
+    },
+    {
+        id: 'unfinished', icon: '💭', name: 'Незаконченное предложение',
+        desc: 'Продолжите фразы: «Я узнал…», «Мне было трудно…» и другие',
+        layout: 'stack',
+        instruction: 'Продолжите каждую фразу одним-двумя предложениями.',
+        fields: [
+            { key: 'p1', label: 'Я узнал…', placeholder: '' },
+            { key: 'p2', label: 'Мне было трудно…', placeholder: '' },
+            { key: 'p3', label: 'Я хочу узнать…', placeholder: '' }
+        ]
+    },
+    {
+        id: 'my_state', icon: '🎭', name: 'Моё состояние',
+        desc: 'Выберите слова, характеризующие состояние после урока',
+        layout: 'multi',
+        instruction: 'Выберите одно или несколько слов, описывающих ваше состояние после занятия.',
+        options: [
+            { key: 'well', label: 'Хорошо', emoji: '😊' },
+            { key: 'confident', label: 'Уверенно', emoji: '💪' },
+            { key: 'brave', label: 'Смело', emoji: '🦁' },
+            { key: 'comfort', label: 'Комфортно', emoji: '😌' },
+            { key: 'hard', label: 'Трудно', emoji: '😓' },
+            { key: 'unsure', label: 'Неуверенно', emoji: '😟' },
+            { key: 'scared', label: 'Испуганно', emoji: '😨' },
+            { key: 'angry', label: 'Сердито', emoji: '😠' },
+            { key: 'sad', label: 'Грустно', emoji: '😢' }
+        ],
+        fields: [
+            { key: 'comment', label: 'Комментарий (необязательно)', placeholder: 'Что повлияло на ваше состояние?' }
+        ]
+    },
+    {
+        id: 'kwl', icon: '📋', name: 'Знаю / Хочу / Узнал',
+        desc: 'Три колонки: что знал, что хотел узнать, что узнал',
+        layout: 'columns3',
+        instruction: 'Заполните три колонки: что вы знали до урока, что хотели узнать и что узнали.',
+        fields: [
+            { key: 'know', label: 'Знаю (до урока)', placeholder: 'Я уже знал(а), что…' },
+            { key: 'want', label: 'Хочу узнать', placeholder: 'Мне хотелось узнать…' },
+            { key: 'learned', label: 'Узнал (после урока)', placeholder: 'Теперь я знаю…' }
+        ]
+    },
+    {
+        id: 'six_hats', icon: '🎩', name: 'Шесть шляп мышления',
+        desc: 'Факты, эмоции, плюсы, минусы, предложения, модератор',
+        layout: 'hats',
+        instruction: 'Выберите одну или несколько шляп и напишите свои мысли с этой точки зрения.',
+        options: [
+            { key: 'white', label: 'Белая — факты', hint: 'Факты: что я узнал?', color: '#F2F2F2' },
+            { key: 'black', label: 'Чёрная — слабые стороны', hint: 'Слабые стороны: что было трудно?', color: '#3A3A3A' },
+            { key: 'green', label: 'Зелёная — предложения', hint: 'Предложения: что бы я изменил?', color: '#4CAF50' },
+            { key: 'yellow', label: 'Жёлтая — плюсы', hint: 'Плюсы: что понравилось?', color: '#FFD54F' },
+            { key: 'blue', label: 'Синяя — модератор', hint: 'Модератор: что я понял о процессе?', color: '#42A5F5' },
+            { key: 'red', label: 'Красная — эмоции', hint: 'Эмоции: что я почувствовал?', color: '#EF5350' }
+        ]
+    },
+    {
+        id: 'suitcase', icon: '🧳', name: 'Чемодан / Мясорубка / Корзина',
+        desc: 'Что взять с собой, что переработать, что выбросить',
+        layout: 'columns3',
+        instruction: 'Распределите впечатления от урока по трём колонкам.',
+        fields: [
+            { key: 'suitcase', label: '🧳 Чемодан — возьму с собой', placeholder: 'Знания и умения, которые пригодятся…' },
+            { key: 'grinder', label: '⚙️ Мясорубка — надо переработать', placeholder: 'То, что нужно ещё осмыслить…' },
+            { key: 'basket', label: '🗑️ Корзина — выброшу', placeholder: 'Что оказалось не нужным…' }
+        ]
+    },
+    {
+        id: 'lesson_eval', icon: '⭐', name: 'Оценка урока (5 вопросов)',
+        desc: 'Что понравилось, что нет, что изменить, что важно, кто помог',
+        layout: 'stack',
+        instruction: 'Ответьте на пять вопросов о прошедшем занятии.',
+        fields: [
+            { key: 'liked', label: 'Что понравилось?', placeholder: '' },
+            { key: 'disliked', label: 'Что не понравилось?', placeholder: '' },
+            { key: 'change', label: 'Что хотелось бы изменить?', placeholder: '' },
+            { key: 'important', label: 'Что было самым важным?', placeholder: '' },
+            { key: 'helped', label: 'Кто (или что) тебе помог?', placeholder: '' }
+        ]
+    }
+];
+
+var TECH_MAP = {};
+TECHNIQUES.forEach(function (t) { TECH_MAP[t.id] = t; });
+
+/* ---------- Состояние конструктора ---------- */
+function defaultSettings() {
+    return {
+        title: '',
+        topic: '',
+        author: '',
+        generalInstruction: 'Ответьте на вопросы — это поможет вам осмыслить занятие.',
+        theme: 'light'
+    };
+}
+
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+
+function defaultConfig(id) {
+    var def = TECH_MAP[id];
+    var cfg = { name: def.name, instruction: def.instruction, fields: deepCopy(def.fields || []) };
+    if (def.options) cfg.options = deepCopy(def.options);
+    return cfg;
+}
+
+var state = { selected: [], config: {}, settings: defaultSettings() };
+
+/* ===DATA_END=== */
+
+/* ===BUILDER_START=== */
+
+/* ---------- Сборка данных экспорта ---------- */
+function buildExportData() {
+    var s = state.settings;
+    var topic = (s.topic || '').trim();
+    var title = (s.title || '').trim() || ('Рефлексия' + (topic ? ' по теме «' + topic + '»' : ''));
+    return {
+        title: title,
+        topic: topic,
+        author: (s.author || '').trim(),
+        generalInstruction: (s.generalInstruction || '').trim(),
+        techniques: state.selected.map(function (id) {
+            var def = TECH_MAP[id];
+            var cfg = state.config[id];
+            return {
+                id: id,
+                name: cfg.name,
+                icon: def.icon,
+                instruction: cfg.instruction,
+                layout: def.layout,
+                fields: cfg.fields,
+                options: cfg.options || []
+            };
+        })
+    };
+}
+
+/* ---------- CSS-переменные выбранной темы (для экспорта) ---------- */
+function getThemeVarsCss(themeKey) {
+    var theme = THEMES[themeKey] || THEMES.light;
+    var lines = Object.keys(theme.vars).map(function (k) {
+        return '            ' + k + ': ' + theme.vars[k] + ';';
+    }).join('\n');
+    return '        :root {\n' + lines + '\n        }';
+}
+
+/* ---------- CSS студенческого файла ---------- */
+var STUDENT_CSS = `
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { background: var(--bg-gradient, var(--bg-main)); font-family: 'Montserrat', 'PT Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; color: var(--text-dark); padding: 1.5rem; min-height: 100vh; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--container-grad, var(--surface)); border: 1px solid var(--border-light); border-radius: 22px; padding: 1.8rem 1.6rem; box-shadow: var(--shadow-soft); }
+        h1 { font-size: 1.9rem; background: var(--title-grad); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; margin-bottom: 0.35rem; }
+        .sub { text-align: center; color: var(--text-muted); margin-bottom: 1.1rem; font-weight: 600; font-size: 0.9rem; }
+        .instruction-box { background: var(--soft); border-left: 5px solid var(--accent-2, var(--accent)); border-radius: 0 1rem 1rem 0; padding: 12px 16px; margin-bottom: 1.2rem; font-size: 0.95rem; }
+        .draft-note { background: var(--input-bg); border: 1px dashed var(--border-light); border-radius: 1rem; padding: 10px 14px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+        .tech-block { background: var(--surface); border: 1px solid var(--border-light); border-radius: 18px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; box-shadow: var(--shadow-cell); }
+        .tech-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+        .tech-icon { font-size: 1.4rem; }
+        .tech-name { font-size: 1.12rem; font-weight: 700; color: var(--text-dark); }
+        .tech-instruction { color: var(--text-muted); font-size: 0.84rem; font-style: italic; margin-bottom: 14px; }
+        .field { margin-bottom: 13px; }
+        .field-label { display: block; font-weight: 600; font-size: 0.86rem; margin-bottom: 5px; }
+        .field-input { width: 100%; background: var(--input-bg); border: 2px solid var(--border-light); border-radius: 14px; padding: 10px 14px; font-family: inherit; font-size: 0.92rem; color: var(--text-dark); resize: vertical; transition: border-color .15s; }
+        .field-input:focus { outline: none; border-color: var(--accent); }
+        .field-input::placeholder { color: var(--text-muted); opacity: .65; }
+        .tl-options { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+        .tl-btn { flex: 1; min-width: 130px; background: var(--surface); border: 2px solid var(--border-light); border-radius: 16px; padding: 14px 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: inherit; transition: .15s; }
+        .tl-btn:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+        .tl-btn.active { border-color: var(--primary); background: var(--selected); box-shadow: var(--shadow-cell); }
+        .tl-emoji { font-size: 2rem; }
+        .tl-label { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); }
+        .choice-feedback { margin: 10px 0 4px; padding: 9px 14px; background: var(--soft); border-left: 4px solid var(--accent); border-radius: 0 1rem 1rem 0; font-size: 0.85rem; font-weight: 600; }
+        .opt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+        .opt-btn { border: 2px solid var(--border-light); background: var(--surface); border-radius: 2rem; padding: 8px 16px; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); transition: .15s; }
+        .opt-btn:hover { border-color: var(--primary-light); }
+        .opt-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-contrast); transform: translateY(-1px); }
+        .ladder { display: flex; gap: 8px; align-items: flex-end; margin: 10px 0 6px; }
+        .step-btn { flex: 1; min-width: 70px; border: 2px solid var(--border-light); background: var(--surface); border-radius: 12px 12px 8px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 10px 6px; font-family: inherit; transition: .15s; }
+        .step-btn[data-n="1"] { min-height: 58px; } .step-btn[data-n="2"] { min-height: 76px; } .step-btn[data-n="3"] { min-height: 94px; } .step-btn[data-n="4"] { min-height: 112px; }
+        .step-btn:hover { border-color: var(--primary-light); }
+        .step-btn.active { border-color: var(--primary); background: var(--selected); transform: translateY(-3px); box-shadow: var(--shadow-cell); }
+        .step-num { font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+        .step-label { font-size: 0.72rem; font-weight: 600; text-align: center; line-height: 1.25; color: var(--text-dark); }
+        .hats-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+        .hat-btn { border: 2px solid var(--border-light); background: var(--surface); border-radius: 2rem; padding: 8px 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--text-dark); transition: .15s; }
+        .hat-btn:hover { border-color: var(--primary-light); }
+        .hat-btn.active { border-color: var(--primary); background: var(--selected); }
+        .hat-dot { width: 14px; height: 14px; min-width: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); }
+        .hat-field { margin: 10px 0; border-left: 5px solid var(--accent); border-radius: 0 10px 10px 0; padding: 4px 0 4px 12px; }
+        .hat-label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; }
+        .cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        .col-card { background: var(--soft); border: 1px solid var(--border-light); border-radius: 14px; padding: 12px; }
+        .col-label { font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+        .submit-area { text-align: center; margin: 1.6rem 0 0.4rem; }
+        .submit-btn { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: var(--primary-contrast); border: none; padding: 14px 44px; border-radius: 2.5rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-soft); transition: .2s; font-family: inherit; }
+        .submit-btn:hover { transform: translateY(-2px); }
+        .submit-btn:disabled { opacity: .55; cursor: default; transform: none; }
+        .warn-box { background: #C0564A; color: #fff; border-radius: 14px; padding: 12px 16px; font-size: 0.88rem; font-weight: 600; text-align: center; margin: 10px 0; }
+        .success-box { background: var(--soft); border: 2px solid var(--primary-light); border-radius: 18px; padding: 1.4rem 1rem; text-align: center; margin: 1.2rem 0; }
+        .success-icon { font-size: 2.4rem; }
+        .success-title { font-weight: 700; font-size: 1.15rem; color: var(--primary); margin: 8px 0 4px; }
+        .success-text { color: var(--text-muted); font-size: 0.88rem; }
+        .dl-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+        .sbtn { background: var(--btn-bg); border: none; padding: 10px 22px; border-radius: 2rem; font-weight: 700; cursor: pointer; font-size: 0.86rem; font-family: inherit; color: var(--text-dark); transition: .15s; }
+        .sbtn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+        .sbtn.primary { background: var(--primary); color: var(--primary-contrast); }
+        .vetsim-credit { margin-top: 1.6rem; padding: 1rem 1.2rem; background: linear-gradient(135deg, var(--soft), var(--bg-main)); border-radius: 1rem; border: 1px solid var(--border-light); text-align: center; font-size: 0.82rem; }
+        .vetsim-credit-title { font-weight: 700; color: var(--credit-title); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .vetsim-credit-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.2rem 0; }
+        .vetsim-credit-label { color: var(--text-muted); font-weight: 600; }
+        .vetsim-credit-value { color: var(--credit-value); font-weight: 700; }
+        footer { text-align: center; margin-top: 1rem; font-size: 0.7rem; color: var(--footer-color); border-top: 1px solid var(--border-light); padding-top: 0.8rem; }
+        @media (max-width: 700px) {
+            body { padding: 0.8rem; }
+            .container { padding: 1.1rem 0.9rem; }
+            h1 { font-size: 1.5rem; }
+            .ladder { flex-wrap: wrap; align-items: stretch; }
+            .step-btn { min-height: 64px !important; }
+            .tl-btn { min-width: 100%; }
+        }
+`;
+
+/* ---------- JS студенческого файла (без backtick и ${) ---------- */
+var STUDENT_JS = `
+var DATA = null; /* подставляется при генерации */
+
+var answers = {};
+var hatTexts = {};
+
+function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+function techById(id) { for (var i = 0; i < DATA.techniques.length; i++) { if (DATA.techniques[i].id === id) return DATA.techniques[i]; } return null; }
+
+/* ---------- Рендер приёмов ---------- */
+function buildBlock(t, idx) {
+    var sec = el('section', 'tech-block');
+    sec.dataset.tech = t.id;
+    var head = el('div', 'tech-head');
+    var ic = el('span', 'tech-icon'); ic.textContent = t.icon;
+    var nm = el('h2', 'tech-name'); nm.textContent = (idx + 1) + '. ' + t.name;
+    head.appendChild(ic); head.appendChild(nm);
+    sec.appendChild(head);
+    var instr = el('p', 'tech-instruction'); instr.textContent = t.instruction;
+    sec.appendChild(instr);
+    var body = el('div', 'tech-body');
+    sec.appendChild(body);
+    if (t.layout === 'choice') buildChoice(body, t);
+    else if (t.layout === 'multi') buildMulti(body, t);
+    else if (t.layout === 'ladder') buildLadder(body, t);
+    else if (t.layout === 'hats') buildHats(body, t);
+    else if (t.layout === 'columns3') buildColumns(body, t);
+    else buildStack(body, t);
+    return sec;
+}
+
+function addFields(body, t) {
+    (t.fields || []).forEach(function (f) {
+        var w = el('div', 'field');
+        var lab = el('label', 'field-label'); lab.textContent = f.label;
+        var ta = el('textarea', 'field-input');
+        ta.rows = 3; ta.dataset.field = f.key; ta.placeholder = f.placeholder || '';
+        w.appendChild(lab); w.appendChild(ta);
+        body.appendChild(w);
+    });
+}
+
+function buildStack(body, t) { addFields(body, t); }
+
+function buildColumns(body, t) {
+    var grid = el('div', 'cols3');
+    (t.fields || []).forEach(function (f) {
+        var col = el('div', 'col-card');
+        var lab = el('div', 'col-label'); lab.textContent = f.label;
+        var ta = el('textarea', 'field-input');
+        ta.rows = 4; ta.dataset.field = f.key; ta.placeholder = f.placeholder || '';
+        col.appendChild(lab); col.appendChild(ta);
+        grid.appendChild(col);
+    });
+    body.appendChild(grid);
+}
+
+function buildChoice(body, t) {
+    var box = el('div', 'tl-options');
+    var fb = el('div', 'choice-feedback'); fb.hidden = true;
+    (t.options || []).forEach(function (o) {
+        var b = el('button', 'tl-btn'); b.type = 'button';
+        b.dataset.opt = o.key; b.dataset.label = o.label;
+        var em = el('span', 'tl-emoji'); em.textContent = o.emoji || '';
+        var lb = el('span', 'tl-label'); lb.textContent = o.label;
+        b.appendChild(em); b.appendChild(lb);
+        b.addEventListener('click', function () {
+            box.querySelectorAll('.tl-btn').forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            fb.textContent = 'Ваш выбор: ' + o.label;
+            fb.hidden = false;
+        });
+        box.appendChild(b);
+    });
+    body.appendChild(box);
+    body.appendChild(fb);
+    addFields(body, t);
+}
+
+function buildMulti(body, t) {
+    var row = el('div', 'opt-row');
+    (t.options || []).forEach(function (o) {
+        var b = el('button', 'opt-btn'); b.type = 'button';
+        b.dataset.opt = o.key; b.dataset.label = o.label;
+        b.textContent = (o.emoji ? o.emoji + ' ' : '') + o.label;
+        b.addEventListener('click', function () { b.classList.toggle('active'); });
+        row.appendChild(b);
+    });
+    body.appendChild(row);
+    addFields(body, t);
+}
+
+function buildLadder(body, t) {
+    var ladder = el('div', 'ladder');
+    var fb = el('div', 'choice-feedback'); fb.hidden = true;
+    (t.options || []).forEach(function (o, i) {
+        var b = el('button', 'step-btn'); b.type = 'button';
+        b.dataset.n = (i + 1); b.dataset.opt = o.key; b.dataset.label = o.label;
+        var num = el('span', 'step-num'); num.textContent = (i + 1);
+        var lb = el('span', 'step-label'); lb.textContent = o.label;
+        b.appendChild(num); b.appendChild(lb);
+        b.addEventListener('click', function () {
+            ladder.querySelectorAll('.step-btn').forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            fb.textContent = 'Ступень ' + (i + 1) + ' из ' + t.options.length + ': ' + o.label;
+            fb.hidden = false;
+        });
+        ladder.appendChild(b);
+    });
+    body.appendChild(ladder);
+    body.appendChild(fb);
+}
+
+function buildHats(body, t) {
+    var grid = el('div', 'hats-grid');
+    var fieldsBox = el('div', 'hats-fields');
+    function sync() {
+        fieldsBox.querySelectorAll('textarea').forEach(function (ta) {
+            hatTexts[t.id + ':' + ta.dataset.hat] = ta.value;
+        });
+        fieldsBox.innerHTML = '';
+        grid.querySelectorAll('.hat-btn.active').forEach(function (btn) {
+            var key = btn.dataset.opt;
+            var o = null;
+            (t.options || []).forEach(function (x) { if (x.key === key) o = x; });
+            if (!o) return;
+            var hf = el('div', 'hat-field');
+            hf.style.borderLeftColor = o.color;
+            var lab = el('label', 'hat-label'); lab.textContent = o.label;
+            var ta = el('textarea', 'field-input');
+            ta.rows = 3; ta.dataset.field = o.key; ta.dataset.hat = o.key;
+            ta.placeholder = o.hint || '';
+            ta.value = hatTexts[t.id + ':' + o.key] || '';
+            hf.appendChild(lab); hf.appendChild(ta);
+            fieldsBox.appendChild(hf);
+        });
+    }
+    (t.options || []).forEach(function (o) {
+        var b = el('button', 'hat-btn'); b.type = 'button';
+        b.dataset.opt = o.key;
+        var dot = el('span', 'hat-dot'); dot.style.background = o.color;
+        var lb = el('span'); lb.textContent = o.label;
+        b.appendChild(dot); b.appendChild(lb);
+        b.addEventListener('click', function () { b.classList.toggle('active'); sync(); });
+        grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    body.appendChild(fieldsBox);
+}
+
+/* ---------- Сбор ответов ---------- */
+function collect() {
+    var res = {};
+    document.querySelectorAll('.tech-block').forEach(function (sec) {
+        var t = techById(sec.dataset.tech);
+        if (!t) return;
+        var a = {};
+        if (t.layout === 'choice') {
+            var b = sec.querySelector('.tl-btn.active');
+            if (b) { a._selected = b.dataset.opt; a._selectedLabel = b.dataset.label; }
+        } else if (t.layout === 'multi') {
+            var keys = [], labels = [];
+            sec.querySelectorAll('.opt-btn.active').forEach(function (btn) {
+                keys.push(btn.dataset.opt); labels.push(btn.dataset.label);
+            });
+            if (keys.length) { a._selected = keys; a._selectedLabel = labels.join(', '); }
+        } else if (t.layout === 'ladder') {
+            var st = sec.querySelector('.step-btn.active');
+            if (st) { a._selected = st.dataset.opt; a._selectedLabel = st.dataset.label; }
+        }
+        sec.querySelectorAll('[data-field]').forEach(function (inp) {
+            var v = inp.value.trim();
+            if (v) a[inp.dataset.field] = v;
+        });
+        if (Object.keys(a).length) res[t.id] = a;
+    });
+    return res;
+}
+
+function onSubmit() {
+    answers = collect();
+    var hasAny = false;
+    Object.keys(answers).forEach(function (k) { if (Object.keys(answers[k]).length) hasAny = true; });
+    var warn = document.getElementById('warnBox');
+    if (!hasAny) {
+        warn.textContent = 'Пожалуйста, заполните хотя бы одно поле или выберите вариант ответа.';
+        warn.hidden = false;
+        return;
+    }
+    warn.hidden = true;
+    try {
+        localStorage.setItem(storageKey(), JSON.stringify({ date: new Date().toISOString(), answers: answers }));
+    } catch (e) {}
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Рефлексия сдана ✅';
+    var sb = document.getElementById('successBox');
+    sb.hidden = false;
+    if (sb.scrollIntoView) sb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function storageKey() {
+    return 'vetsim_reflection_' + String(DATA.topic || DATA.title || 'urok').replace(/\\s+/g, '_').slice(0, 60);
+}
+
+function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(storageKey()); } catch (e) { return; }
+    if (!raw) return;
+    try {
+        var saved = JSON.parse(raw);
+        if (!saved || !saved.answers) return;
+        Object.keys(saved.answers).forEach(function (tid) {
+            var sec = document.querySelector('.tech-block[data-tech="' + tid + '"]');
+            if (!sec) return;
+            var a = saved.answers[tid];
+            if (a._selected) {
+                var arr = Array.isArray(a._selected) ? a._selected : [a._selected];
+                arr.forEach(function (key) {
+                    var btn = sec.querySelector('[data-opt="' + key + '"]');
+                    if (btn && !btn.classList.contains('active')) btn.click();
+                });
+            }
+            Object.keys(a).forEach(function (k) {
+                if (k === '_selected' || k === '_selectedLabel') return;
+                var inp = sec.querySelector('[data-field="' + k + '"]');
+                if (inp) { inp.value = a[k]; return; }
+                var hbtn = sec.querySelector('.hat-btn[data-opt="' + k + '"]');
+                if (hbtn && !hbtn.classList.contains('active')) {
+                    hbtn.click();
+                    var hf = sec.querySelector('[data-field="' + k + '"]');
+                    if (hf) hf.value = a[k];
+                }
+            });
+        });
+        var dn = document.getElementById('draftNote');
+        dn.textContent = 'Найдены ваши ответы от ' + new Date(saved.date).toLocaleString('ru-RU') + '. Можно изменить их и сдать рефлексию снова.';
+        dn.hidden = false;
+    } catch (e) {}
+}
+
+/* ---------- Скачивание ответов ---------- */
+function fileName() {
+    var s = String(DATA.topic || DATA.title || 'urok').replace(/\\s+/g, '_').slice(0, 40);
+    return 'refleksia-' + s;
+}
+
+function payload() {
+    return {
+        title: DATA.title,
+        topic: DATA.topic,
+        author: DATA.author,
+        date: new Date().toLocaleString('ru-RU'),
+        answers: answers
+    };
+}
+
+function buildTxt() {
+    var L = [];
+    L.push('РЕФЛЕКСИЯ: ' + DATA.title);
+    if (DATA.topic) L.push('Тема занятия: ' + DATA.topic);
+    if (DATA.author) L.push('Автор тренажёра: ' + DATA.author);
+    L.push('Дата: ' + new Date().toLocaleString('ru-RU'));
+    L.push('');
+    DATA.techniques.forEach(function (t, i) {
+        L.push('------------------------------------------');
+        L.push((i + 1) + '. ' + t.name);
+        L.push('------------------------------------------');
+        var a = answers[t.id];
+        if (!a) { L.push('(не заполнено)'); L.push(''); return; }
+        if (a._selectedLabel) { L.push('Выбор: ' + a._selectedLabel); L.push(''); }
+        (t.fields || []).forEach(function (f) {
+            if (a[f.key]) { L.push(f.label + ':'); L.push(a[f.key]); L.push(''); }
+        });
+        if (t.layout === 'hats') {
+            (t.options || []).forEach(function (o) {
+                if (a[o.key]) { L.push(o.label + ':'); L.push(a[o.key]); L.push(''); }
+            });
+        }
+    });
+    return L.join('\\n');
+}
+
+function downloadFile(name, content, type) {
+    var blob = new Blob([content], { type: type + ';charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+}
+
+/* ---------- Инициализация ---------- */
+(function init() {
+    document.getElementById('mainTitle').textContent = DATA.title;
+    var topicLine = document.getElementById('topicLine');
+    if (DATA.topic) topicLine.textContent = 'Тема занятия: ' + DATA.topic;
+    else topicLine.style.display = 'none';
+    document.getElementById('genInstr').textContent = DATA.generalInstruction || '';
+    document.getElementById('creditAuthor').textContent = DATA.author || 'не указан';
+    var root = document.getElementById('techRoot');
+    DATA.techniques.forEach(function (t, i) { root.appendChild(buildBlock(t, i)); });
+    document.getElementById('submitBtn').addEventListener('click', onSubmit);
+    document.getElementById('dlJson').addEventListener('click', function () {
+        downloadFile(fileName() + '.json', JSON.stringify(payload(), null, 2), 'application/json');
+    });
+    document.getElementById('dlTxt').addEventListener('click', function () {
+        downloadFile(fileName() + '.txt', buildTxt(), 'text/plain');
+    });
+    restoreDraft();
+})();
+`;
+
+/* ---------- Генерация студенческого HTML ---------- */
+function buildStudentHtml() {
+    var varsCss = getThemeVarsCss(state.settings.theme);
+    var dataJson = JSON.stringify(buildExportData()).replace(/</g, '\\u003c');
+    var studentJs = STUDENT_JS.replace('var DATA = null; /* подставляется при генерации */',
+        'var DATA = ' + dataJson + ';');
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рефлексия | ВетСим</title>
+<style>
+${varsCss}
+${STUDENT_CSS}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1 id="mainTitle"></h1>
+    <div class="sub" id="topicLine"></div>
+    <div class="instruction-box" id="genInstr"></div>
+    <div class="draft-note" id="draftNote" hidden></div>
+    <div id="techRoot"></div>
+    <div class="submit-area">
+        <button class="submit-btn" id="submitBtn" type="button">Сдать рефлексию</button>
+    </div>
+    <div class="warn-box" id="warnBox" hidden></div>
+    <div class="success-box" id="successBox" hidden>
+        <div class="success-icon">✅</div>
+        <div class="success-title">Спасибо! Ваша рефлексия сохранена.</div>
+        <p class="success-text">Скачайте файл с ответами и отправьте преподавателю.</p>
+        <div class="dl-btns">
+            <button class="sbtn primary" id="dlJson" type="button">📄 Скачать JSON</button>
+            <button class="sbtn" id="dlTxt" type="button">📝 Скачать TXT</button>
+        </div>
+    </div>
+    <div class="vetsim-credit">
+        <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
+        <div class="vetsim-credit-row">
+            <span class="vetsim-credit-label">Автор тренажёра:</span>
+            <span class="vetsim-credit-value" id="creditAuthor"></span>
+        </div>
+    </div>
+    <footer>© ВетСим, 2026. CC BY-NC. Рефлексия занятия.</footer>
+</div>
+<script>
+${studentJs}
+<\/script>
+</body>
+</html>`;
+}
+
+/* ===BUILDER_END=== */
+
+/* ============================================================
+   ИНТЕРФЕЙС КОНСТРУКТОРА
+   ============================================================ */
+function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+
+var currentStep = 1;
+
+function goToStep(n) {
+    if (n === 2 && !state.selected.length) {
+        alert('Сначала выберите хотя бы один приём на шаге 1.');
+        return;
+    }
+    currentStep = n;
+    for (var i = 1; i <= 4; i++) document.getElementById('stepCard' + i).hidden = (i !== n);
+    document.querySelectorAll('.step-pill').forEach(function (p) {
+        p.classList.toggle('active', +p.dataset.step === n);
+    });
+    if (n === 2) renderStep2();
+    if (n === 4) renderSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Предпросмотр темы в конструкторе ---------- */
+function applyThemePreview(key) {
+    var theme = THEMES[key];
+    if (!theme) return;
+    state.settings.theme = key;
+    var root = document.documentElement;
+    Object.keys(theme.vars).forEach(function (prop) {
+        root.style.setProperty(prop, theme.vars[prop]);
+    });
+    document.querySelectorAll('.theme-card').forEach(function (card) {
+        card.classList.toggle('active', card.dataset.theme === key);
+    });
+}
+
+/* ---------- Шаг 1: выбор приёмов ---------- */
+function renderStep1() {
+    var grid = document.getElementById('techGrid');
+    grid.innerHTML = '';
+    TECHNIQUES.forEach(function (def) {
+        var picked = state.selected.indexOf(def.id) >= 0;
+        var locked = !picked && state.selected.length >= 3;
+        var card = el('div', 'tech-card' + (picked ? ' picked' : '') + (locked ? ' locked' : ''));
+        card.dataset.id = def.id;
+        var ic = el('div', 'tc-icon'); ic.textContent = def.icon;
+        var nm = el('div', 'tc-name'); nm.textContent = def.name;
+        var ds = el('div', 'tc-desc'); ds.textContent = def.desc;
+        var cb = el('div', 'tc-check'); cb.textContent = '✓';
+        card.appendChild(ic); card.appendChild(nm); card.appendChild(ds); card.appendChild(cb);
+        card.addEventListener('click', function () { toggleTech(def.id); });
+        grid.appendChild(card);
+    });
+    document.getElementById('selCounter').textContent =
+        'Выбрано: ' + state.selected.length + ' из 3 максимум';
+    document.getElementById('next1Btn').disabled = state.selected.length === 0;
+}
+
+function toggleTech(id) {
+    var i = state.selected.indexOf(id);
+    if (i >= 0) {
+        state.selected.splice(i, 1);
+        delete state.config[id];
+    } else {
+        if (state.selected.length >= 3) return;
+        state.selected.push(id);
+        state.config[id] = defaultConfig(id);
+    }
+    renderStep1();
+}
+
+/* ---------- Шаг 2: настройка приёмов ---------- */
+function renderStep2() {
+    var area = document.getElementById('configArea');
+    area.innerHTML = '';
+    if (!state.selected.length) {
+        var p = el('p', 'hint'); p.textContent = 'Сначала выберите приёмы на шаге 1.';
+        area.appendChild(p);
+        return;
+    }
+    state.selected.forEach(function (id) { area.appendChild(buildConfigCard(id)); });
+}
+
+function buildConfigCard(id) {
+    var def = TECH_MAP[id];
+    var cfg = state.config[id];
+    var card = el('div', 'cfg-card');
+
+    /* Заголовок: иконка + редактируемое название */
+    var head = el('div', 'cfg-head');
+    var ic = el('span', 'cfg-icon'); ic.textContent = def.icon;
+    var nameInp = el('input', 'cfg-name');
+    nameInp.type = 'text'; nameInp.value = cfg.name;
+    nameInp.addEventListener('input', function () { cfg.name = nameInp.value; });
+    head.appendChild(ic); head.appendChild(nameInp);
+    card.appendChild(head);
+
+    /* Инструкция */
+    var row = el('div', 'cfg-row');
+    var ilab = el('label', 'cfg-label'); ilab.textContent = 'Инструкция для студента:';
+    var ita = el('textarea', 'cfg-instr'); ita.rows = 2; ita.value = cfg.instruction;
+    ita.addEventListener('input', function () { cfg.instruction = ita.value; });
+    row.appendChild(ilab); row.appendChild(ita);
+    card.appendChild(row);
+
+    /* Варианты ответа / ступени / шляпы */
+    if (cfg.options && cfg.options.length) {
+        var obox = el('div', 'cfg-section');
+        var oh = el('div', 'cfg-subhead');
+        oh.textContent = def.layout === 'hats'
+            ? 'Шляпы — название и подсказка:'
+            : 'Варианты ответа (подписи кнопок):';
+        obox.appendChild(oh);
+        cfg.options.forEach(function (o) {
+            var orow = el('div', 'cfg-opt-row');
+            if (o.emoji) { var em = el('span', 'cfg-emoji'); em.textContent = o.emoji; orow.appendChild(em); }
+            if (o.color) { var dot = el('span', 'cfg-dot'); dot.style.background = o.color; orow.appendChild(dot); }
+            var lab = el('input', 'cfg-input'); lab.type = 'text'; lab.value = o.label;
+            lab.addEventListener('input', function () { o.label = lab.value; });
+            orow.appendChild(lab);
+            if (def.layout === 'hats') {
+                var hint = el('input', 'cfg-input'); hint.type = 'text'; hint.value = o.hint || '';
+                hint.placeholder = 'Подсказка (placeholder)';
+                hint.addEventListener('input', function () { o.hint = hint.value; });
+                orow.appendChild(hint);
+            }
+            obox.appendChild(orow);
+        });
+        card.appendChild(obox);
+    }
+
+    /* Поля приёма */
+    var fbox = el('div', 'cfg-section');
+    var fh = el('div', 'cfg-subhead');
+    fh.textContent = def.id === 'unfinished' ? 'Фразы для продолжения:' : 'Поля приёма (подпись и подсказка):';
+    fbox.appendChild(fh);
+    renderFieldRows(fbox, def, cfg);
+    if (def.id === 'unfinished') {
+        var addBtn = el('button', 'btn btn-outline btn-sm');
+        addBtn.type = 'button'; addBtn.textContent = '+ Добавить фразу';
+        addBtn.addEventListener('click', function () {
+            if (cfg.fields.length >= 8) { alert('Максимум 8 фраз.'); return; }
+            cfg.fields.push({ key: 'p' + Date.now(), label: '', placeholder: '' });
+            renderStep2();
+        });
+        fbox.appendChild(addBtn);
+    }
+    card.appendChild(fbox);
+    return card;
+}
+
+function renderFieldRows(box, def, cfg) {
+    cfg.fields.forEach(function (f, idx) {
+        var row = el('div', 'cfg-field-row');
+        var lab = el('input', 'cfg-input');
+        lab.type = 'text'; lab.value = f.label;
+        lab.placeholder = def.id === 'unfinished' ? 'Фраза, например: Я узнал…' : 'Подпись поля';
+        lab.addEventListener('input', function () { f.label = lab.value; });
+        row.appendChild(lab);
+        if (def.id !== 'unfinished') {
+            var ph = el('input', 'cfg-input');
+            ph.type = 'text'; ph.value = f.placeholder || '';
+            ph.placeholder = 'Подсказка в поле';
+            ph.addEventListener('input', function () { f.placeholder = ph.value; });
+            row.appendChild(ph);
+        } else {
+            var del = el('button', 'btn btn-danger btn-sm');
+            del.type = 'button'; del.textContent = '✕';
+            del.title = 'Удалить фразу';
+            del.addEventListener('click', function () {
+                if (cfg.fields.length <= 1) { alert('Должна остаться хотя бы одна фраза.'); return; }
+                cfg.fields.splice(idx, 1);
+                renderStep2();
+            });
+            row.appendChild(del);
+        }
+        box.appendChild(row);
+    });
+}
+
+/* ---------- Шаг 3: общие настройки ---------- */
+function syncSettingsInputs() {
+    document.getElementById('titleInput').value = state.settings.title;
+    document.getElementById('topicInput').value = state.settings.topic;
+    document.getElementById('authorInput').value = state.settings.author;
+    document.getElementById('genInstrInput').value = state.settings.generalInstruction;
+}
+
+function bindStep3() {
+    document.getElementById('titleInput').addEventListener('input', function () {
+        state.settings.title = this.value;
+    });
+    document.getElementById('topicInput').addEventListener('input', function () {
+        state.settings.topic = this.value;
+    });
+    document.getElementById('authorInput').addEventListener('input', function () {
+        state.settings.author = this.value;
+        document.getElementById('authorPreview').textContent = this.value.trim() || 'не указан';
+    });
+    document.getElementById('genInstrInput').addEventListener('input', function () {
+        state.settings.generalInstruction = this.value;
+    });
+    document.querySelectorAll('.theme-card').forEach(function (card) {
+        card.addEventListener('click', function () { applyThemePreview(card.dataset.theme); });
+    });
+}
+
+/* ---------- Шаг 4: сводка ---------- */
+function renderSummary() {
+    var box = document.getElementById('summaryBox');
+    box.innerHTML = '';
+    var s = state.settings;
+    var topic = s.topic.trim();
+    var title = s.title.trim() || ('Рефлексия' + (topic ? ' по теме «' + topic + '»' : ''));
+
+    function addRow(label, value) {
+        var row = el('div', 'summary-row');
+        var l = el('span', 's-label'); l.textContent = label;
+        var v = el('span', 's-value'); v.textContent = value;
+        row.appendChild(l); row.appendChild(v);
+        box.appendChild(row);
+    }
+    addRow('Название:', title);
+    addRow('Тема занятия:', topic || '—');
+    addRow('Автор:', s.author.trim() || 'не указан');
+    addRow('Приёмы:', state.selected.map(function (id) {
+        return TECH_MAP[id].icon + ' ' + state.config[id].name;
+    }).join('  •  '));
+    addRow('Оформление:', THEMES[s.theme].name);
+    addRow('Инструкция:', s.generalInstruction.trim());
+}
+
+/* ---------- Скачивание / файлы ---------- */
+function downloadFile(name, content, type) {
+    var blob = new Blob([content], { type: type + ';charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+}
+
+function slug(s) {
+    return String(s).trim().replace(/[^0-9A-Za-zа-яА-ЯёЁ-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'urok';
+}
+
+function guardSelected() {
+    if (!state.selected.length) {
+        alert('Сначала выберите хотя бы один приём рефлексии (шаг 1).');
+        goToStep(1);
+        return false;
+    }
+    return true;
+}
+
+function exportHtml() {
+    if (!guardSelected()) return;
+    var data = buildExportData();
+    var name = 'refleksia-' + slug(data.topic || data.title) + '.html';
+    downloadFile(name, buildStudentHtml(), 'text/html');
+}
+
+function exportProjectJson() {
+    if (!guardSelected()) return;
+    var project = {
+        app: 'vetsim-reflection-constructor',
+        version: 1,
+        techniques: state.selected.map(function (id) {
+            var cfg = state.config[id];
+            return { id: id, name: cfg.name, instruction: cfg.instruction,
+                     fields: cfg.fields, options: cfg.options || [] };
+        }),
+        settings: state.settings
+    };
+    downloadFile('refleksia-proekt.json', JSON.stringify(project, null, 2), 'application/json');
+}
+
+function importProjectJson(file) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            var p = JSON.parse(e.target.result);
+            if (p.app !== 'vetsim-reflection-constructor') {
+                throw new Error('Это не проект конструктора рефлексии.');
+            }
+            state.selected = [];
+            state.config = {};
+            (p.techniques || []).forEach(function (t) {
+                if (!TECH_MAP[t.id]) return;
+                state.selected.push(t.id);
+                var def = TECH_MAP[t.id];
+                state.config[t.id] = {
+                    name: t.name || def.name,
+                    instruction: t.instruction || def.instruction,
+                    fields: (t.fields && t.fields.length) ? t.fields : deepCopy(def.fields || []),
+                    options: (t.options && t.options.length) ? t.options : (def.options ? deepCopy(def.options) : [])
+                };
+            });
+            state.settings = defaultSettings();
+            ['title', 'topic', 'author', 'generalInstruction', 'theme'].forEach(function (k) {
+                if (typeof p.settings[k] === 'string') state.settings[k] = p.settings[k];
+            });
+            if (!THEMES[state.settings.theme]) state.settings.theme = 'light';
+            renderStep1();
+            syncSettingsInputs();
+            applyThemePreview(state.settings.theme);
+            document.getElementById('authorPreview').textContent =
+                state.settings.author.trim() || 'не указан';
+            goToStep(1);
+            alert('Проект загружен: ' + state.selected.length + ' приём(ов).');
+        } catch (err) {
+            alert('Ошибка загрузки: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function previewStudent() {
+    if (!guardSelected()) return;
+    var html = buildStudentHtml();
+    var blob = new Blob([html], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    var w = window.open(url, '_blank');
+    if (!w) alert('Браузер заблокировал открытие окна. Разрешите всплывающие окна или используйте «Экспорт HTML».');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+
+function resetAll() {
+    if (!confirm('Очистить все настройки и начать заново?')) return;
+    state.selected = [];
+    state.config = {};
+    state.settings = defaultSettings();
+    renderStep1();
+    syncSettingsInputs();
+    applyThemePreview('light');
+    goToStep(1);
+}
+
+/* ---------- Инициализация ---------- */
+function init() {
+    renderStep1();
+
+    document.getElementById('next1Btn').addEventListener('click', function () { goToStep(2); });
+    document.getElementById('back2Btn').addEventListener('click', function () { goToStep(1); });
+    document.getElementById('next2Btn').addEventListener('click', function () { goToStep(3); });
+    document.getElementById('back3Btn').addEventListener('click', function () { goToStep(2); });
+    document.getElementById('next3Btn').addEventListener('click', function () { goToStep(4); });
+    document.getElementById('back4Btn').addEventListener('click', function () { goToStep(3); });
+
+    document.querySelectorAll('.step-pill').forEach(function (p) {
+        p.addEventListener('click', function () { goToStep(+p.dataset.step); });
+    });
+
+    bindStep3();
+
+    document.getElementById('saveJsonBtn').addEventListener('click', exportProjectJson);
+    document.getElementById('saveJsonBtn2').addEventListener('click', exportProjectJson);
+    document.getElementById('exportHtmlBtn').addEventListener('click', exportHtml);
+    document.getElementById('exportBtn2').addEventListener('click', exportHtml);
+    document.getElementById('previewBtn').addEventListener('click', previewStudent);
+    document.getElementById('previewBtn2').addEventListener('click', previewStudent);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('loadJsonInput').addEventListener('change', function () {
+        if (this.files && this.files[0]) importProjectJson(this.files[0]);
+        this.value = '';
+    });
+
+    applyThemePreview('light');
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+<script src="https://vet-sim.github.io/footer.js" defer></script>
+</body>
+</html>

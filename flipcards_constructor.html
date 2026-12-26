@@ -16,35 +16,206 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Конструктор Flip‑карточки | ВетСим</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* ===== ТЕМЫ ОФОРМЛЕНИЯ: светлая / тёмная / яркая / ветеринарная =====
+           (этот же блок уходит в экспортируемый тренажёр — темы идентичны) */
+        :root {
+            --bg: #FDF8F0;
+            --text: #3E5C4A;
+            --title: #1F4E6E;
+            --muted: #7C8F7C;
+            --surface: #FFFFFF;
+            --surface-soft: #FEFCF9;
+            --border: #E7EDE2;
+            --border-soft: #E2EAD9;
+            --soft: #F3F6EF;
+            --soft-2: #EEF2E9;
+            --input-bg: #FFFEF7;
+            --input-border: #D1DEC2;
+            --accent: #2C7DA0;
+            --accent-hover: #236B8A;
+            --on-accent: #FFFFFF;
+            --secondary: #A3B18A;
+            --secondary-hover: #93A17A;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(44, 125, 160, 0.12);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --preview-bg: #F9FBF8;
+            --preview-color: #8BA47B;
+            --flip-front-border: #A3B18A;
+            --flip-front-text: #2C7DA0;
+            --flip-back-bg: #2C7DA0;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #7C8F7C;
+            --credit-value: #1F4E6E;
+            --credit-title: #6B8E5C;
+            --footer-color: #A7B89A;
+            --panel-overlay: rgba(31, 78, 110, 0.35);
+        }
+        [data-theme="dark"] {
+            --bg: #1A2A3A;
+            --text: #DCE6EE;
+            --title: #A0C8D8;
+            --muted: #A8B5C6;
+            --surface: #24384C;
+            --surface-soft: #223648;
+            --border: #34506B;
+            --border-soft: #3A5266;
+            --soft: #2A3F54;
+            --soft-2: #2E4258;
+            --input-bg: #2A3F54;
+            --input-border: #34506B;
+            --accent: #5AB0D0;
+            --accent-hover: #7AC4DE;
+            --on-accent: #0F1B26;
+            --secondary: #3D5A73;
+            --secondary-hover: #4A6A88;
+            --secondary-text: #D8E4EC;
+            --danger: #C97840;
+            --danger-bg: #4A3828;
+            --danger-hover: #5A4632;
+            --focus-ring: rgba(90, 176, 208, 0.2);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --preview-bg: #2A3F54;
+            --preview-color: #8FA6BC;
+            --flip-front-border: #3D5A73;
+            --flip-front-text: #7AC4DE;
+            --flip-back-bg: #2E4A63;
+            --know: #8ABE8A;
+            --dont: #E08A6A;
+            --credit-label: #A8B5C6;
+            --credit-value: #A0C8D8;
+            --credit-title: #8ABE8A;
+            --footer-color: #7A8FA3;
+            --panel-overlay: rgba(10, 20, 30, 0.6);
+        }
+        [data-theme="bright"] {
+            --bg: #FDF8F0;
+            --text: #5C4A66;
+            --title: #6E3A59;
+            --muted: #9A7B8E;
+            --surface: #FFFFFF;
+            --surface-soft: #FEFCF9;
+            --border: #EDE0E8;
+            --border-soft: #E8D8E2;
+            --soft: #F6ECF4;
+            --soft-2: #F1E3EE;
+            --input-bg: #FFFCF8;
+            --input-border: #DCC8D8;
+            --accent: #8E5A7E;
+            --accent-hover: #7B4A68;
+            --on-accent: #FFFFFF;
+            --secondary: #7B5EA7;
+            --secondary-hover: #6A4F92;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(142, 90, 126, 0.14);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            --preview-bg: #FAF4F8;
+            --preview-color: #A98BA3;
+            --flip-front-border: #B99AC8;
+            --flip-front-text: #8E5A7E;
+            --flip-back-bg: #7B5EA7;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #9A7B8E;
+            --credit-value: #6E3A59;
+            --credit-title: #8E5A7E;
+            --footer-color: #B8A3B0;
+            --panel-overlay: rgba(110, 58, 89, 0.35);
+        }
+        [data-theme="vet"] {
+            --bg: #F0F7F2;
+            --text: #2E4A3A;
+            --title: #1E5C43;
+            --muted: #7C8F7C;
+            --surface: #FFFFFF;
+            --surface-soft: #FCFEFC;
+            --border: #DCE9DF;
+            --border-soft: #D4E4D9;
+            --soft: #E6F2EA;
+            --soft-2: #DFEEE6;
+            --input-bg: #FBFFFC;
+            --input-border: #C4D9CB;
+            --accent: #2E7D54;
+            --accent-hover: #266A47;
+            --on-accent: #FFFFFF;
+            --secondary: #6B9E6B;
+            --secondary-hover: #5A8A5A;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(46, 125, 84, 0.12);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --preview-bg: #F5FAF6;
+            --preview-color: #7FA38B;
+            --flip-front-border: #8FBF9F;
+            --flip-front-text: #2E7D54;
+            --flip-back-bg: #2E7D54;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #7C8F7C;
+            --credit-value: #1E5C43;
+            --credit-title: #6B8E5C;
+            --footer-color: #9FB8A7;
+            --panel-overlay: rgba(30, 92, 67, 0.35);
+        }
+
+        /* ===== ОСНОВНОЙ ИНТЕРФЕЙС КОНСТРУКТОРА ===== */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: #FDF8F0;
-            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
-            color: #3E5C4A;
+            background: var(--bg);
+            font-family: 'Montserrat', system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            color: var(--text);
             padding: 1.5rem;
         }
         .container { max-width: 1300px; margin: 0 auto; }
-        h1 { font-size: 1.8rem; font-weight: 600; color: #1F4E6E; text-align: center; margin-bottom: 0.3rem; }
-        .sub { text-align: center; color: #7C8F7C; margin-bottom: 1.5rem; }
+        h1 { font-size: 1.8rem; font-weight: 600; color: var(--title); text-align: center; margin-bottom: 0.3rem; }
+        .sub { text-align: center; color: var(--muted); margin-bottom: 1.5rem; }
         .tabs { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
-        .tab-btn { background: #EEF2E9; border: none; padding: 0.6rem 1.8rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .tab-btn.active { background: #2C7DA0; color: white; }
-        .tab-pane { display: none; background: white; border-radius: 28px; padding: 1.5rem; border: 1px solid #E7EDE2; }
+        .tab-btn { background: var(--soft-2); color: var(--text); border: 1px solid var(--border); padding: 0.6rem 1.8rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit; }
+        .tab-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .tab-pane { display: none; background: var(--surface); border-radius: 28px; padding: 1.5rem; border: 1px solid var(--border); }
         .tab-pane.active { display: block; }
-        .toolbar { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #E2EAD9; align-items: center; }
-        .btn { background: #EEF2E9; border: none; padding: 0.5rem 1.2rem; border-radius: 40px; font-weight: 500; cursor: pointer; font-size: 0.85rem; transition: 0.2s; font-family: inherit; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-soft); align-items: center; }
+        .btn { background: var(--soft-2); color: var(--text); border: 1px solid var(--border); padding: 0.5rem 1.2rem; border-radius: 40px; font-weight: 500; cursor: pointer; font-size: 0.85rem; transition: 0.2s; font-family: inherit; }
         .btn:hover { opacity: 0.85; transform: translateY(-1px); }
-        .btn-primary { background: #2C7DA0; color: white; }
-        .btn-primary:hover { background: #236B8A; }
-        .btn-secondary { background: #A3B18A; color: white; }
-        .btn-outline { background: transparent; border: 2px solid #A3B18A; color: #3E5C4A; }
-        .btn-outline:hover { background: #F0EEE5; }
-        .btn-small { padding: 0.35rem 0.8rem; font-size: 0.75rem; }
+        .btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: var(--secondary); color: var(--secondary-text); border-color: var(--secondary); }
+        .btn-secondary:hover { background: var(--secondary-hover); }
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--text); }
+        .btn-outline:hover { background: var(--soft); }
+
+        /* ===== ПАНЕЛЬ ВЫБОРА ТЕМЫ (уходит в тренажёр по умолчанию) ===== */
+        .theme-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        .theme-panel-title { font-weight: 600; font-size: 0.95rem; color: var(--title); margin-bottom: 0.6rem; }
+        .theme-panel-title .hint { font-size: 0.72rem; font-weight: 400; color: var(--muted); margin-left: 6px; }
+        .theme-cards { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .theme-card { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--soft-2); border: 2px solid var(--border); border-radius: 30px; padding: 0.45rem 0.9rem; cursor: pointer; transition: 0.15s; font-family: inherit; color: var(--text); font-size: 0.82rem; font-weight: 600; }
+        .theme-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .theme-card.active { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); }
+        .theme-card .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-soft); flex-shrink: 0; }
 
         /* ===== Поле автора ===== */
         .author-block {
-            background: #F3F6EF;
+            background: var(--soft);
             border-radius: 24px;
             padding: 1rem 1.2rem;
             margin-bottom: 1.2rem;
@@ -52,28 +223,28 @@
             flex-wrap: wrap;
             gap: 0.8rem;
             align-items: center;
-            border: 2px solid #E2EAD9;
+            border: 2px solid var(--border-soft);
         }
-        .author-block label { font-weight: 600; font-size: 0.9rem; color: #1F4E6E; white-space: nowrap; }
+        .author-block label { font-weight: 600; font-size: 0.9rem; color: var(--title); white-space: nowrap; }
         .author-input {
             flex: 1;
             min-width: 220px;
             padding: 8px 16px;
-            border: 2px solid #D1DEC2;
+            border: 2px solid var(--input-border);
             border-radius: 30px;
             font-family: inherit;
             font-size: 0.9rem;
-            background: #FFFEF7;
-            color: #3E5C4A;
+            background: var(--input-bg);
+            color: var(--text);
             transition: 0.2s;
         }
-        .author-input:focus { outline: none; border-color: #2C7DA0; box-shadow: 0 0 0 3px rgba(44,125,160,0.12); background: white; }
+        .author-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
 
         /* ===== Редактор карточек ===== */
         .cards-editor { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
         .card-row {
-            background: #FEFCF9;
-            border: 1px solid #E2EAD9;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-soft);
             border-radius: 24px;
             padding: 1rem;
             display: flex;
@@ -86,7 +257,7 @@
         .card-label {
             font-weight: 600;
             font-size: 0.78rem;
-            color: #2C7DA0;
+            color: var(--accent);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -94,28 +265,23 @@
             width: 100%;
             padding: 8px 12px;
             border-radius: 20px;
-            border: 1px solid #D1DEC2;
+            border: 1px solid var(--input-border);
             font-family: inherit;
             font-size: 0.85rem;
             resize: vertical;
-            background: white;
-            color: #3E5C4A;
+            background: var(--surface);
+            color: var(--text);
         }
         .card-col textarea:focus {
             outline: none;
-            border-color: #2C7DA0;
-            box-shadow: 0 0 0 3px rgba(44,125,160,0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--focus-ring);
         }
 
         /* Изображение */
-        .image-controls {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+        .image-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
         .file-label {
-            background: #EEF2E9;
+            background: var(--soft-2);
             padding: 6px 14px;
             border-radius: 40px;
             cursor: pointer;
@@ -125,13 +291,13 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            color: var(--text);
         }
-        .file-label:hover { background: #DCE6D4; }
-        .file-label input[type="file"] { display: none; }
+        .file-label:hover { background: var(--surface); }
 
         .remove-image-btn {
-            background: #F4E2DE;
-            color: #B45F4B;
+            background: var(--danger-bg);
+            color: var(--danger);
             border: none;
             padding: 6px 12px;
             border-radius: 40px;
@@ -140,28 +306,24 @@
             font-family: inherit;
             transition: 0.2s;
         }
-        .remove-image-btn:hover { background: #EBD0C8; }
+        .remove-image-btn:hover { background: var(--danger-hover); }
 
         .image-preview {
             margin-top: 0.3rem;
             width: 100%;
             min-height: 70px;
-            background: #F9FBF8;
-            border: 2px dashed #D1DEC2;
+            background: var(--preview-bg);
+            border: 2px dashed var(--input-border);
             border-radius: 16px;
             padding: 0.5rem;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.72rem;
-            color: #8BA47B;
+            color: var(--preview-color);
             transition: 0.2s;
         }
-        .image-preview.has-image {
-            border-style: solid;
-            border-color: #A3B18A;
-            background: white;
-        }
+        .image-preview.has-image { border-style: solid; border-color: var(--secondary); background: var(--surface); }
         .image-preview img {
             max-width: 100%;
             max-height: 130px;
@@ -171,38 +333,40 @@
         }
 
         .remove-card {
-            background: #F4E2DE;
+            background: var(--danger-bg);
             border: none;
             border-radius: 30px;
             padding: 6px 14px;
             cursor: pointer;
-            color: #B45F4B;
+            color: var(--danger);
             font-size: 0.78rem;
             font-family: inherit;
             transition: 0.2s;
             align-self: center;
         }
-        .remove-card:hover { background: #EBD0C8; }
+        .remove-card:hover { background: var(--danger-hover); }
 
-        .info-text { font-size: 0.75rem; color: #8BA47B; margin-top: 1rem; }
+        .info-text { font-size: 0.75rem; color: var(--muted); margin-top: 1rem; }
 
         /* ===== Подпись автора на странице ===== */
         .vetsim-credit {
             margin-top: 1.5rem;
             padding: 1rem 1.2rem;
-            background: linear-gradient(135deg, #F3F6EF, #FDF8F0);
+            background: linear-gradient(135deg, var(--soft), var(--bg));
             border-radius: 24px;
-            border: 1px solid #E2EAD9;
+            border: 1px solid var(--border-soft);
             text-align: center;
             font-size: 0.85rem;
-            color: #3E5C4A;
+            color: var(--text);
         }
-        .vetsim-credit-title { font-weight: 700; color: #6B8E5C; font-size: 0.95rem; margin-bottom: 0.5rem; }
+        .vetsim-credit-title { font-weight: 700; color: var(--credit-title); font-size: 0.95rem; margin-bottom: 0.5rem; }
         .vetsim-credit-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.2rem 0; }
-        .vetsim-credit-label { color: #7C8F7C; font-weight: 600; }
-        .vetsim-credit-value { color: #1F4E6E; font-weight: 700; }
+        .vetsim-credit-label { color: var(--credit-label); font-weight: 600; }
+        .vetsim-credit-value { color: var(--credit-value); font-weight: 700; }
 
-        footer { margin-top: 2rem; text-align: center; font-size: 0.7rem; color: #A7B89A; }
+        .export-hint { background: var(--soft); border-radius: 20px; padding: 1rem; font-size: 0.88rem; color: var(--text); line-height: 1.55; }
+
+        footer { margin-top: 2rem; text-align: center; font-size: 0.7rem; color: var(--footer-color); }
 
         @media (max-width: 700px) {
             .card-row { flex-direction: column; }
@@ -218,6 +382,29 @@
     <div class="tabs">
         <button class="tab-btn active" data-tab="editor">✏️ Редактор</button>
         <button class="tab-btn" data-tab="export">🚀 Экспорт / Сохранение</button>
+    </div>
+
+    <!-- ===== ПАНЕЛЬ ВЫБОРА ТЕМЫ ОФОРМЛЕНИЯ (уходит в тренажёр по умолчанию) ===== -->
+    <div class="theme-panel">
+        <div class="theme-panel-title">🎨 Тема оформления<span class="hint">применяется сразу — и станет темой по умолчанию тренажёра</span></div>
+        <div class="theme-cards" id="themeCards">
+            <div class="theme-card" data-theme="light">
+                <div class="swatch" style="background:linear-gradient(90deg,#FDF8F0 0 50%,#2C7DA0 50% 100%);"></div>
+                <span class="theme-name">Светлая</span>
+            </div>
+            <div class="theme-card" data-theme="dark">
+                <div class="swatch" style="background:linear-gradient(90deg,#1A2A3A 0 50%,#5AB0D0 50% 100%);"></div>
+                <span class="theme-name">Тёмная</span>
+            </div>
+            <div class="theme-card" data-theme="bright">
+                <div class="swatch" style="background:linear-gradient(90deg,#FDF8F0 0 50%,#8E5A7E 50% 100%);"></div>
+                <span class="theme-name">Яркая</span>
+            </div>
+            <div class="theme-card" data-theme="vet">
+                <div class="swatch" style="background:linear-gradient(90deg,#F0F7F2 0 50%,#2E7D54 50% 100%);"></div>
+                <span class="theme-name">Ветеринарная</span>
+            </div>
+        </div>
     </div>
 
     <!-- Редактор -->
@@ -244,10 +431,12 @@
             <button id="saveProjectBtn" class="btn btn-secondary">💾 Сохранить проект (JSON)</button>
             <button id="loadProjectBtn" class="btn btn-secondary">📂 Загрузить проект</button>
             <button id="exportGameBtn" class="btn btn-primary">🚀 Экспорт в готовый тренажёр</button>
+            <input type="file" id="projectFileInput" accept=".json,application/json" style="display:none;">
         </div>
-        <div style="background:#F3F6EF; border-radius:20px; padding:1rem;">
-            <p>✔ Сохраните проект, чтобы отредактировать позже (включая изображения).<br>
-            ✔ Нажмите «Экспорт» – получите единый HTML-файл для студентов.</p>
+        <div class="export-hint">
+            <p>✔ Сохраните проект, чтобы отредактировать позже (включая изображения и тему оформления).<br>
+            ✔ Нажмите «Экспорт» – получите единый HTML-файл для студентов.<br>
+            ✔ В тренажёре собирается статистика «✅ Знаю / ❌ Не знаю», а после прохождения круга можно запустить второй круг только по карточкам «Не знаю».</p>
         </div>
     </div>
 
@@ -270,6 +459,168 @@
 <script>
     (function() {
         let cards = [];
+        let selectedTheme = 'light';
+        const THEME_KEYS = ['light', 'dark', 'bright', 'vet'];
+
+        // Этот CSS-блок уходит в итоговый тренажёр — темы идентичны
+        const THEME_CSS = `        :root {
+            --bg: #FDF8F0;
+            --text: #3E5C4A;
+            --title: #1F4E6E;
+            --muted: #7C8F7C;
+            --surface: #FFFFFF;
+            --surface-soft: #FEFCF9;
+            --border: #E7EDE2;
+            --border-soft: #E2EAD9;
+            --soft: #F3F6EF;
+            --soft-2: #EEF2E9;
+            --input-bg: #FFFEF7;
+            --input-border: #D1DEC2;
+            --accent: #2C7DA0;
+            --accent-hover: #236B8A;
+            --on-accent: #FFFFFF;
+            --secondary: #A3B18A;
+            --secondary-hover: #93A17A;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(44, 125, 160, 0.12);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --preview-bg: #F9FBF8;
+            --preview-color: #8BA47B;
+            --flip-front-border: #A3B18A;
+            --flip-front-text: #2C7DA0;
+            --flip-back-bg: #2C7DA0;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #7C8F7C;
+            --credit-value: #1F4E6E;
+            --credit-title: #6B8E5C;
+            --footer-color: #A7B89A;
+            --panel-overlay: rgba(31, 78, 110, 0.35);
+        }
+        [data-theme="dark"] {
+            --bg: #1A2A3A;
+            --text: #DCE6EE;
+            --title: #A0C8D8;
+            --muted: #A8B5C6;
+            --surface: #24384C;
+            --surface-soft: #223648;
+            --border: #34506B;
+            --border-soft: #3A5266;
+            --soft: #2A3F54;
+            --soft-2: #2E4258;
+            --input-bg: #2A3F54;
+            --input-border: #34506B;
+            --accent: #5AB0D0;
+            --accent-hover: #7AC4DE;
+            --on-accent: #0F1B26;
+            --secondary: #3D5A73;
+            --secondary-hover: #4A6A88;
+            --secondary-text: #D8E4EC;
+            --danger: #C97840;
+            --danger-bg: #4A3828;
+            --danger-hover: #5A4632;
+            --focus-ring: rgba(90, 176, 208, 0.2);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --preview-bg: #2A3F54;
+            --preview-color: #8FA6BC;
+            --flip-front-border: #3D5A73;
+            --flip-front-text: #7AC4DE;
+            --flip-back-bg: #2E4A63;
+            --know: #8ABE8A;
+            --dont: #E08A6A;
+            --credit-label: #A8B5C6;
+            --credit-value: #A0C8D8;
+            --credit-title: #8ABE8A;
+            --footer-color: #7A8FA3;
+            --panel-overlay: rgba(10, 20, 30, 0.6);
+        }
+        [data-theme="bright"] {
+            --bg: #FDF8F0;
+            --text: #5C4A66;
+            --title: #6E3A59;
+            --muted: #9A7B8E;
+            --surface: #FFFFFF;
+            --surface-soft: #FEFCF9;
+            --border: #EDE0E8;
+            --border-soft: #E8D8E2;
+            --soft: #F6ECF4;
+            --soft-2: #F1E3EE;
+            --input-bg: #FFFCF8;
+            --input-border: #DCC8D8;
+            --accent: #8E5A7E;
+            --accent-hover: #7B4A68;
+            --on-accent: #FFFFFF;
+            --secondary: #7B5EA7;
+            --secondary-hover: #6A4F92;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(142, 90, 126, 0.14);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            --preview-bg: #FAF4F8;
+            --preview-color: #A98BA3;
+            --flip-front-border: #B99AC8;
+            --flip-front-text: #8E5A7E;
+            --flip-back-bg: #7B5EA7;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #9A7B8E;
+            --credit-value: #6E3A59;
+            --credit-title: #8E5A7E;
+            --footer-color: #B8A3B0;
+            --panel-overlay: rgba(110, 58, 89, 0.35);
+        }
+        [data-theme="vet"] {
+            --bg: #F0F7F2;
+            --text: #2E4A3A;
+            --title: #1E5C43;
+            --muted: #7C8F7C;
+            --surface: #FFFFFF;
+            --surface-soft: #FCFEFC;
+            --border: #DCE9DF;
+            --border-soft: #D4E4D9;
+            --soft: #E6F2EA;
+            --soft-2: #DFEEE6;
+            --input-bg: #FBFFFC;
+            --input-border: #C4D9CB;
+            --accent: #2E7D54;
+            --accent-hover: #266A47;
+            --on-accent: #FFFFFF;
+            --secondary: #6B9E6B;
+            --secondary-hover: #5A8A5A;
+            --secondary-text: #FFFFFF;
+            --danger: #B45F4B;
+            --danger-bg: #F4E2DE;
+            --danger-hover: #EBD0C8;
+            --focus-ring: rgba(46, 125, 84, 0.12);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --preview-bg: #F5FAF6;
+            --preview-color: #7FA38B;
+            --flip-front-border: #8FBF9F;
+            --flip-front-text: #2E7D54;
+            --flip-back-bg: #2E7D54;
+            --know: #6B9E6B;
+            --dont: #B45F4B;
+            --credit-label: #7C8F7C;
+            --credit-value: #1E5C43;
+            --credit-title: #6B8E5C;
+            --footer-color: #9FB8A7;
+            --panel-overlay: rgba(30, 92, 67, 0.35);
+        }`;
+
+        function applyThemePreview(key) {
+            if (THEME_KEYS.indexOf(key) === -1) key = 'light';
+            selectedTheme = key;
+            document.documentElement.dataset.theme = key;
+            try { localStorage.setItem('flipcards_constructor_theme', key); } catch (e) {}
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.theme === key);
+            });
+        }
 
         const authorInput = document.getElementById('authorInput');
         const authorPreview = document.getElementById('authorPreview');
@@ -329,7 +680,7 @@
             container.innerHTML = '';
 
             if (cards.length === 0) {
-                container.innerHTML = '<div style="text-align:center; padding:2rem; color:#8BA47B;">✨ Нажмите «Добавить карточку»</div>';
+                container.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--muted);">✨ Нажмите «Добавить карточку»</div>';
                 return;
             }
 
@@ -466,11 +817,15 @@
             renderEditor();
         }
 
-        // ===== СОХРАНЕНИЕ / ЗАГРУЗКА =====
+        // ===== СОХРАНЕНИЕ / ЗАГРУЗКА ПРОЕКТА =====
         function saveProject() {
             if (!cards.length) { alert('Нет карточек для сохранения'); return; }
             const project = {
+                format: 'vetsim-flipcards',
+                version: 1,
+                savedAt: new Date().toISOString(),
                 author: authorInput.value || '',
+                theme: selectedTheme,
                 cards: cards
             };
             const blob = new Blob([JSON.stringify(project)], { type: 'application/json' });
@@ -482,82 +837,106 @@
         }
 
         function loadProject() {
-            const inp = document.createElement('input');
-            inp.type = 'file';
-            inp.accept = '.json';
-            inp.onchange = (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    try {
-                        const obj = JSON.parse(ev.target.result);
-                        if (obj.cards && Array.isArray(obj.cards)) {
-                            cards = obj.cards.map(c => ({
-                                front: c.front || '',
-                                back: c.back || '',
-                                frontImage: c.frontImage || '',
-                                backImage: c.backImage || ''
-                            }));
-                            if (obj.author !== undefined) {
-                                authorInput.value = obj.author;
-                                authorPreview.textContent = obj.author || 'не указан';
-                            }
-                            renderEditor();
-                            alert('✅ Проект загружен');
-                        } else alert('Неверный формат файла');
-                    } catch (err) { alert('Ошибка загрузки: ' + err.message); }
-                };
-                reader.readAsText(file);
-            };
-            inp.click();
+            document.getElementById('projectFileInput').click();
         }
 
-        // ===== ЭКСПОРТ =====
+        function handleProjectFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const obj = JSON.parse(ev.target.result);
+                    if (obj.cards && Array.isArray(obj.cards)) {
+                        cards = obj.cards.map(c => ({
+                            front: c.front || '',
+                            back: c.back || '',
+                            frontImage: c.frontImage || '',
+                            backImage: c.backImage || ''
+                        }));
+                        if (obj.author !== undefined) {
+                            authorInput.value = obj.author;
+                            authorPreview.textContent = obj.author || 'не указан';
+                        }
+                        if (obj.theme && THEME_KEYS.indexOf(obj.theme) !== -1) {
+                            applyThemePreview(obj.theme);
+                        }
+                        renderEditor();
+                        alert('✅ Проект загружен' + (obj.theme ? ' (тема: ' + obj.theme + ')' : ''));
+                    } else alert('Неверный формат файла');
+                } catch (err) { alert('Ошибка загрузки: ' + err.message); }
+            };
+            reader.readAsText(file);
+        }
+
+        // ===== ЭКСПОРТ ТРЕНАЖЁРА =====
         function exportGame() {
             if (!cards.length) { alert('Добавьте карточки'); return; }
 
             const authorName = authorInput.value.trim() || 'не указан';
-            const safeAuthorName = authorName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const exportCards = JSON.parse(JSON.stringify(cards));
+            // Защита: данные не должны «закрыть» тег <script> внутри сборки
+            const cardsJson = JSON.stringify(exportCards).replace(/<\/script/gi, '<\\/script');
+            const authorJson = JSON.stringify(authorName).replace(/<\/script/gi, '<\\/script');
+            const themeJson = JSON.stringify(selectedTheme);
 
             const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>Flip‑карточки | ВетСим</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+${THEME_CSS}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{background:#FDF8F0;font-family:system-ui,'Segoe UI',Roboto,sans-serif;padding:1.5rem;color:#3E5C4A;min-height:100vh;}
+body{background:var(--bg);font-family:'Montserrat',system-ui,'Segoe UI',Roboto,sans-serif;padding:1.5rem;color:var(--text);min-height:100vh;}
 .container{max-width:1000px;margin:0 auto;}
-h1{text-align:center;color:#1F4E6E;font-size:1.7rem;margin-bottom:0.3rem;}
-.sub{text-align:center;color:#7C8F7C;font-size:0.85rem;margin-bottom:1rem;}
-.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;background:#F3F6EF;border-radius:40px;padding:0.7rem 1.2rem;margin:1rem 0;align-items:center;font-size:0.9rem;font-weight:600;}
-.stats .learned{color:#6B9E6B;}
+h1{text-align:center;color:var(--title);font-size:1.7rem;margin-bottom:0.3rem;}
+.sub{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:1rem;}
+.theme-switch{display:flex;justify-content:center;gap:10px;margin-top:0.7rem;}
+.theme-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0;transition:0.15s;}
+.theme-dot:hover{transform:scale(1.12);}
+.theme-dot.active{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent);}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:0.5rem 0.9rem;background:var(--soft);border:1px solid var(--border-soft);border-radius:40px;padding:0.7rem 1.2rem;margin:1rem 0;align-items:center;font-size:0.88rem;font-weight:600;}
+.stats .know{color:var(--know);}
+.stats .dont{color:var(--dont);}
+.stats .btn{margin:0;}
 .card-container{perspective:1200px;margin:1.5rem auto;max-width:560px;cursor:pointer;width:100%;}
 .flip-card{position:relative;width:100%;aspect-ratio:4/3;transition:transform 0.7s;transform-style:preserve-3d;border-radius:28px;}
 .flip-card.flipped{transform:rotateY(180deg);}
 .front,.back{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;padding:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:1.05rem;line-height:1.5;overflow:hidden;}
-.front{background:white;border:2px solid #A3B18A;color:#2C7DA0;box-shadow:0 4px 16px rgba(0,0,0,0.06);}
-.back{background:#2C7DA0;color:white;transform:rotateY(180deg);box-shadow:0 4px 16px rgba(0,0,0,0.15);}
-.card-image{max-width:90%;max-height:60%;object-fit:contain;border-radius:14px;margin-bottom:0.8rem;background:#F9FBF8;padding:4px;pointer-events:none;-webkit-user-drag:none;user-select:none;}
-.back .card-image{background:rgba(255,255,255,0.1);}
+.front{background:var(--surface);border:2px solid var(--flip-front-border);color:var(--flip-front-text);box-shadow:var(--shadow);}
+.back{background:var(--flip-back-bg);color:var(--on-accent);transform:rotateY(180deg);box-shadow:var(--shadow);}
+.card-image{max-width:90%;max-height:60%;object-fit:contain;border-radius:14px;margin-bottom:0.8rem;background:var(--soft);padding:4px;pointer-events:none;-webkit-user-drag:none;user-select:none;}
+.back .card-image{background:rgba(255,255,255,0.12);}
 .card-text{font-size:1rem;line-height:1.45;font-weight:500;padding:0 0.3rem;}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:0.8rem;margin:1.5rem 0;}
-.btn{background:#EEF2E9;border:none;padding:0.6rem 1.2rem;border-radius:40px;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:500;transition:0.2s;color:#3E5C4A;}
+.btn{background:var(--soft-2);color:var(--text);border:1px solid var(--border);padding:0.6rem 1.2rem;border-radius:40px;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:500;transition:0.2s;}
 .btn:hover{opacity:0.85;transform:translateY(-1px);}
-.btn-primary{background:#2C7DA0;color:white;}
-.btn-secondary{background:#A3B18A;color:white;}
-.vetsim-credit{margin-top:1.5rem;padding:1rem 1.2rem;background:linear-gradient(135deg,#F3F6EF,#FDF8F0);border-radius:24px;border:1px solid #E2EAD9;text-align:center;font-size:0.85rem;color:#3E5C4A;}
-.vetsim-credit-title{font-weight:700;color:#6B8E5C;font-size:0.95rem;margin-bottom:0.5rem;}
+.btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-hover);}
+.btn-secondary{background:var(--secondary);color:var(--secondary-text);border-color:var(--secondary);}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+.round-panel{position:fixed;inset:0;background:var(--panel-overlay);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
+.round-panel.show{display:flex;}
+.round-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1.6rem 1.8rem;max-width:420px;width:100%;text-align:center;box-shadow:var(--shadow);}
+.round-box h2{color:var(--title);font-size:1.25rem;margin-bottom:0.5rem;}
+.round-box p{font-size:0.95rem;margin-bottom:1rem;line-height:1.5;}
+.round-actions{display:flex;flex-direction:column;gap:0.5rem;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--title);color:#fff;padding:10px 22px;border-radius:40px;font-size:0.85rem;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;max-width:90%;text-align:center;}
+.toast.show{opacity:1;}
+.vetsim-credit{margin-top:1.5rem;padding:1rem 1.2rem;background:linear-gradient(135deg,var(--soft),var(--bg));border-radius:24px;border:1px solid var(--border-soft);text-align:center;font-size:0.85rem;color:var(--text);}
+.vetsim-credit-title{font-weight:700;color:var(--credit-title);font-size:0.95rem;margin-bottom:0.5rem;}
 .vetsim-credit-row{display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin:0.2rem 0;}
-.vetsim-credit-label{color:#7C8F7C;font-weight:600;}
-.vetsim-credit-value{color:#1F4E6E;font-weight:700;}
-footer{text-align:center;font-size:0.7rem;color:#A7B89A;margin-top:1.5rem;}
+.vetsim-credit-label{color:var(--credit-label);font-weight:600;}
+.vetsim-credit-value{color:var(--credit-value);font-weight:700;}
+footer{text-align:center;font-size:0.7rem;color:var(--footer-color);margin-top:1.5rem;}
 @media (max-width:600px){
   .front,.back{font-size:0.95rem;padding:1rem;}
   .card-image{max-height:55%;}
+  .stats{font-size:0.78rem;gap:0.4rem 0.7rem;}
 }
 </style>
 </head>
@@ -566,11 +945,21 @@ footer{text-align:center;font-size:0.7rem;color:#A7B89A;margin-top:1.5rem;}
 <h1>🃏 Flip‑карточки</h1>
 <div class="sub">Нажмите на карточку, чтобы перевернуть</div>
 
+<div class="theme-switch" id="themeSwitch">
+    <button class="theme-dot" data-t="light" title="Светлая тема" style="background:#2C7DA0"></button>
+    <button class="theme-dot" data-t="dark" title="Тёмная тема" style="background:#1A2A3A"></button>
+    <button class="theme-dot" data-t="bright" title="Яркая тема" style="background:#8E5A7E"></button>
+    <button class="theme-dot" data-t="vet" title="Ветеринарная тема" style="background:#2E7D54"></button>
+</div>
+
 <div class="stats">
     <span>📊 Карточка <span id="currentIdx">1</span> из <span id="totalCount">0</span></span>
-    <span class="learned">✅ Выучено: <span id="learnedCount">0</span></span>
+    <span class="know">✅ Знаю: <span id="knowCount">0</span></span>
+    <span class="dont">❌ Не знаю: <span id="dontCount">0</span></span>
+    <span>🕘 Осталось: <span id="leftCount">0</span></span>
+    <button id="onlyUnknownBtn" class="btn" disabled>🎯 Только «Не знаю»</button>
     <button id="shuffleBtn" class="btn">🔀 Перемешать</button>
-    <button id="resetLearnedBtn" class="btn">🔄 Сбросить</button>
+    <button id="resetBtn" class="btn">🔄 Сбросить</button>
 </div>
 
 <div class="card-container" id="cardContainer">
@@ -588,6 +977,18 @@ footer{text-align:center;font-size:0.7rem;color:#A7B89A;margin-top:1.5rem;}
     <button id="dontKnowBtn" class="btn">❌ Не знаю</button>
 </div>
 
+<div class="round-panel" id="roundPanel">
+    <div class="round-box">
+        <h2>🏁 Круг завершён!</h2>
+        <p id="roundStats"></p>
+        <div class="round-actions">
+            <button id="repeatUnknownBtn" class="btn btn-primary">🔁 Повторить «Не знаю»</button>
+            <button id="restartBtn" class="btn btn-secondary">🔄 Пройти все заново</button>
+            <button id="closePanelBtn" class="btn">✖ Закрыть</button>
+        </div>
+    </div>
+</div>
+
 <div class="vetsim-credit">
     <div class="vetsim-credit-title">🎓 Создано с помощью конструкторов проекта «ВетСим»</div>
     <div class="vetsim-credit-row">
@@ -596,79 +997,151 @@ footer{text-align:center;font-size:0.7rem;color:#A7B89A;margin-top:1.5rem;}
     </div>
     <div class="vetsim-credit-row">
         <span class="vetsim-credit-label">Автор тренажёра:</span>
-        <span class="vetsim-credit-value">${safeAuthorName}</span>
+        <span class="vetsim-credit-value" id="authorCredit">не указан</span>
     </div>
 </div>
 
 <footer>© ВетСим — интерактивные карточки · CC BY-NC</footer>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-const cardsData = ${JSON.stringify(exportCards)};
-let cards = cardsData.map(c => ({
-    front: c.front || '',
-    back: c.back || '',
-    frontImage: c.frontImage || '',
-    backImage: c.backImage || '',
-    learned: false
-}));
-let idx = 0, flipped = false;
+var cardsData = ${cardsJson};
+var DEFAULT_THEME = ${themeJson};
+var AUTHOR = ${authorJson};
+var cards = cardsData.map(function(c){ return { front:c.front||'', back:c.back||'', frontImage:c.frontImage||'', backImage:c.backImage||'', mark:null }; });
+var idx = 0, flipped = false;
+var toastTimer = null;
 
 function escapeHtml(s){
     if(!s) return '';
-    return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+    return String(s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[m]);
 }
 
 function buildFace(text, image, side){
-    let html = '';
-    if (image) {
-        html += '<img class="card-image" src="' + image + '" alt="">';
-    }
-    if (text) {
-        html += '<div class="card-text">' + escapeHtml(text) + '</div>';
-    }
-    if (!image && !text) {
-        html = '<div class="card-text" style="opacity:0.5;">(' + side + ')</div>';
-    }
+    var html = '';
+    if (image) html += '<img class="card-image" src="' + image + '" alt="">';
+    if (text) html += '<div class="card-text">' + escapeHtml(text) + '</div>';
+    if (!image && !text) html = '<div class="card-text" style="opacity:0.5;">(' + side + ')</div>';
     return html;
 }
+
+function countMark(m){ var n=0; for (var i=0;i<cards.length;i++) if (cards[i].mark===m) n++; return n; }
+function allMarked(){ for (var i=0;i<cards.length;i++) if (!cards[i].mark) return false; return true; }
 
 function update(){
     document.getElementById('frontSide').innerHTML = buildFace(cards[idx].front, cards[idx].frontImage, 'пусто');
     document.getElementById('backSide').innerHTML = buildFace(cards[idx].back, cards[idx].backImage, 'пусто');
-    const card = document.getElementById('flipCard');
+    var card = document.getElementById('flipCard');
     if (flipped) card.classList.add('flipped'); else card.classList.remove('flipped');
-    document.getElementById('currentIdx').innerHTML = idx + 1;
-    document.getElementById('totalCount').innerHTML = cards.length;
-    let l = cards.filter(c => c.learned).length;
-    document.getElementById('learnedCount').innerHTML = l;
+    document.getElementById('currentIdx').textContent = idx + 1;
+    document.getElementById('totalCount').textContent = cards.length;
+    var know = countMark('know'), dont = countMark('dontknow');
+    document.getElementById('knowCount').textContent = know;
+    document.getElementById('dontCount').textContent = dont;
+    document.getElementById('leftCount').textContent = cards.length - know - dont;
+    var ou = document.getElementById('onlyUnknownBtn');
+    ou.disabled = dont === 0;
+    ou.textContent = dont ? '🎯 Только «Не знаю» (' + dont + ')' : '🎯 Только «Не знаю»';
 }
 
 function flip(){ flipped = !flipped; update(); }
 function next(){ if (idx + 1 < cards.length) { idx++; flipped = false; update(); } }
 function prev(){ if (idx > 0) { idx--; flipped = false; update(); } }
-function mark(l){
-    cards[idx].learned = l;
+
+function mark(kind){
+    cards[idx].mark = kind;
+    update();
     if (idx + 1 < cards.length) { idx++; flipped = false; update(); }
-    else { alert('Все карточки пройдены!'); update(); }
+    else if (allMarked()) { finishRound(); }
+    else { showToast('Ещё не все карточки отмечены — вернитесь к пропущенным'); }
 }
-function shuffle(){
-    for (let i = cards.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [cards[i], cards[j]] = [cards[j], cards[i]];
+
+function finishRound(){
+    var know = countMark('know'), dont = countMark('dontknow');
+    document.getElementById('roundStats').textContent =
+        '✅ Знаю: ' + know + ' · ❌ Не знаю: ' + dont + '.' +
+        (dont ? ' Второй круг покажет только карточки «Не знаю».' : ' Все карточки выучены — отличная работа!');
+    var rep = document.getElementById('repeatUnknownBtn');
+    rep.style.display = dont ? '' : 'none';
+    rep.textContent = '🔁 Повторить «Не знаю» (' + dont + ')';
+    document.getElementById('roundPanel').classList.add('show');
+}
+
+function hidePanel(){ document.getElementById('roundPanel').classList.remove('show'); }
+
+function pluralCards(n){
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return 'карточка';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'карточки';
+    return 'карточек';
+}
+
+// Второй круг: только карточки, отмеченные «Не знаю»
+function startUnknownRound(){
+    var dont = cards.filter(function(c){ return c.mark === 'dontknow'; });
+    if (!dont.length) { hidePanel(); showToast('Нет карточек «Не знаю»'); return; }
+    cards = dont.map(function(c){ var cp = {}; for (var k in c) cp[k] = c[k]; cp.mark = null; return cp; });
+    idx = 0; flipped = false; hidePanel(); update();
+    showToast('🎯 Второй круг: только «Не знаю» — ' + cards.length + ' ' + pluralCards(cards.length));
+}
+
+function restartAll(){
+    cards = cardsData.map(function(c){ return { front:c.front||'', back:c.back||'', frontImage:c.frontImage||'', backImage:c.backImage||'', mark:null }; });
+    idx = 0; flipped = false; hidePanel(); update();
+    showToast('🔄 Прогресс сброшен');
+}
+
+function shuffleCards(){
+    for (var i = cards.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = cards[i]; cards[i] = cards[j]; cards[j] = t;
     }
     idx = 0; flipped = false; update();
 }
-function resetLearn(){ cards.forEach(c => c.learned = false); idx = 0; flipped = false; update(); }
+
+function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
 
 document.getElementById('flipBtn').onclick = flip;
 document.getElementById('nextBtn').onclick = next;
 document.getElementById('prevBtn').onclick = prev;
-document.getElementById('knowBtn').onclick = () => mark(true);
-document.getElementById('dontKnowBtn').onclick = () => mark(false);
-document.getElementById('shuffleBtn').onclick = shuffle;
-document.getElementById('resetLearnedBtn').onclick = resetLearn;
+document.getElementById('knowBtn').onclick = function(){ mark('know'); };
+document.getElementById('dontKnowBtn').onclick = function(){ mark('dontknow'); };
+document.getElementById('shuffleBtn').onclick = shuffleCards;
+document.getElementById('resetBtn').onclick = restartAll;
+document.getElementById('onlyUnknownBtn').onclick = startUnknownRound;
 document.getElementById('cardContainer').onclick = flip;
+document.getElementById('repeatUnknownBtn').onclick = startUnknownRound;
+document.getElementById('restartBtn').onclick = restartAll;
+document.getElementById('closePanelBtn').onclick = hidePanel;
+
+// --- Темы оформления ---
+var currentTheme = DEFAULT_THEME;
+try { currentTheme = localStorage.getItem('flipcards_theme') || DEFAULT_THEME; } catch (e) {}
+var THEME_KEYS = ['light', 'dark', 'bright', 'vet'];
+
+function applyTheme(key){
+    if (THEME_KEYS.indexOf(key) === -1) key = 'light';
+    currentTheme = key;
+    document.documentElement.dataset.theme = key;
+    try { localStorage.setItem('flipcards_theme', key); } catch (e) {}
+    document.querySelectorAll('.theme-dot').forEach(function(d){
+        d.classList.toggle('active', d.dataset.t === key);
+    });
+}
+document.querySelectorAll('.theme-dot').forEach(function(d){
+    d.addEventListener('click', function(){ applyTheme(this.dataset.t); });
+});
+applyTheme(currentTheme);
+
+document.getElementById('authorCredit').textContent = AUTHOR;
 
 update();
 <\/script>
@@ -681,15 +1154,30 @@ update();
             a.download = 'flipcards_game.html';
             a.click();
             URL.revokeObjectURL(a.href);
-            alert("✅ Flip-карточки экспортированы!\n\nФайл: flipcards_game.html");
+            alert('✅ Flip-карточки экспортированы!\n\nФайл: flipcards_game.html\nТема по умолчанию: ' + selectedTheme);
         }
 
         function init() {
             loadDemo();
+
+            // Тема: восстановление + живой предпросмотр
+            try { selectedTheme = localStorage.getItem('flipcards_constructor_theme') || 'light'; } catch (e) {}
+            applyThemePreview(selectedTheme);
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    applyThemePreview(this.dataset.theme);
+                });
+            });
+
             document.getElementById('addCardBtn').onclick = addCard;
             document.getElementById('loadDemoBtn').onclick = loadDemo;
             document.getElementById('saveProjectBtn').onclick = saveProject;
             document.getElementById('loadProjectBtn').onclick = loadProject;
+            document.getElementById('projectFileInput').onchange = function(e) {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (file) handleProjectFile(file);
+            };
             document.getElementById('exportGameBtn').onclick = exportGame;
 
             const btns = document.querySelectorAll('.tab-btn');
@@ -703,6 +1191,8 @@ update();
                     if (tab === 'editor') renderEditor();
                 };
             });
+
+            renderEditor();
         }
 
         init();
@@ -710,3 +1200,4 @@ update();
 </script>
 </body>
 </html>
+
